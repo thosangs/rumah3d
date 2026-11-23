@@ -85,7 +85,7 @@ baris('Jalur kabel CAT6 (per kamera/router, sebelum +10 %) — m', L1.kabel.cat6
 md += `\n`;
 
 md += `## Cara hitung\n\n`;
-md += `- Jalur lampu mengikuti garis di denah listrik (dari DED). Stop kontak dan fase lampu dirangkai dari box MCB (KT1, h ${MCB.h} m) ke kotak terdekat berikutnya, lewat bawah dak. Kotak yang berdampingan di tembok yang sama (≤ 50 cm) memakai **satu pipa turun**; di atasnya ada **T-dus** tempat kabel rangkaian disambung lalu turun ke kotak.\n`;
+md += `- Jalur lampu mengikuti garis di denah listrik (dari DED). Jalur stop kontak dan fase lampu tidak ada di DED: diusulkan sebagai pohon terpendek dari box MCB (KT1, h ${MCB.h} m) ke tiap kelompok kotak, lewat bawah dak, bercabang di T-dus (maks 3 arah mendatar), dan tidak lewat plafon di atas tangga (void lt2, tidak ada dak) — kotak di lemari bawah tangga keluar dulu menyusur tembok kanan. Kotak yang berdampingan di tembok yang sama (≤ 50 cm) memakai **satu pipa turun**; di atasnya ada **T-dus** tempat kabel rangkaian disambung lalu turun ke kotak.\n`;
 md += `- AC dan water heater: kabel sendiri langsung dari box MCB (grup MCB sendiri). Lantai 2 naik lewat riser di tembok dekat box MCB.\n`;
 md += `- 1 kabel NYM per pipa 20 mm. Karena itu dari box MCB naik ${T.nPipaMCB} pipa dan riser ke lt2 ada ${T.nPipaRiser} pipa. Kalau di lt2 dipasang box MCB kedua, riser cukup 1 pipa kabel NYM 3×4/3×6 → hemat ±${Math.round((T.nPipaRiser - 2) * RISER)} m pipa dan kabel.\n`;
 md += `- T-dus dipasang di tiap titik lampu plafon, di tiap percabangan jalur lampu (termasuk persilangan = T-dus 4 arah), dan di atas tiap turunan ke kotak. Belokan pipa ditekuk pakai per, tidak dihitung elbow.\n`;

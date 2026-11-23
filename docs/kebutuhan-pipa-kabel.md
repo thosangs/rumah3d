@@ -6,23 +6,23 @@ Dihitung otomatis oleh `scripts/pipa-listrik.mjs` dari data titik & jalur di mod
 
 | Barang | Butuh | Sudah dibeli | Kurang | Taksiran sisa | Keterangan |
 |---|---:|---:|---:|---:|---|
-| Pipa conduit 20 mm (3/4"), 2,9 m/btg | 168 btg | 20 btg | **148 btg** | Rp 2.072.000 | 461 m + 5 % potongan |
+| Pipa conduit 20 mm (3/4"), 2,9 m/btg | 156 btg | 20 btg | **136 btg** | Rp 1.904.000 | 430 m + 5 % potongan |
 | Pipa conduit 25 mm (1") — trunk kabel LAN (3–5 kabel) | 4 btg | – | **4 btg** | ≈ Rp 80.000 | 10,2 m: lemari bawah tangga → simpang kabel CCTV |
-| Sok sambungan pipa 20 mm | 89 pcs | – | **89 pcs** | ≈ Rp 133.500 | ruas yang lebih panjang dari 1 batang, termasuk turunan > 2,9 m |
-| T-dus (dos cabang) putih | 96 pcs | 20 pcs | **76 pcs** | Rp 266.000 | 41 titik lampu plafon + 10 percabangan + 41 di atas turunan saklar/stop kontak + 4 data/coax |
-| Klem pipa 20 mm (jarak ±1 m) | 299 pcs | cek isi | cek | ≈ Rp 89.700 | pipa mendatar di bawah dak/kanopi; pipa tanam di tembok tidak perlu klem. Cek isi per bungkus No. 10 & No. 17/19 |
+| Sok sambungan pipa 20 mm | 76 pcs | – | **76 pcs** | ≈ Rp 114.000 | ruas yang lebih panjang dari 1 batang, termasuk turunan > 2,9 m |
+| T-dus (dos cabang) putih | 97 pcs | 20 pcs | **77 pcs** | Rp 269.500 | 41 titik lampu plafon + 11 percabangan + 41 di atas turunan saklar/stop kontak + 4 data/coax |
+| Klem pipa 20 mm (jarak ±1 m) | 268 pcs | cek isi | cek | ≈ Rp 80.400 | pipa mendatar di bawah dak/kanopi; pipa tanam di tembok tidak perlu klem. Cek isi per bungkus No. 10 & No. 17/19 |
 | Inbow dos kotak (stop kontak/saklar Panasonic) | 55 pcs | – | **55 pcs** | ≈ Rp 220.000 | lihat daftar-kotak.md |
 | Dos lampu dinding outdoor (inbow bulat / T-dus di tembok) | 10 pcs | – | **10 pcs** | ≈ Rp 35.000 | 10 lampu dinding |
 | Dos sambung tahan air IP65 (lampu sorot taman / tanam) | 3 pcs | – | **3 pcs** | ≈ Rp 75.000 | roster jemur, bak tanaman sisi jalan, carport |
 | Junction box kamera CCTV | 4 pcs | – | **4 pcs** | ≈ Rp 140.000 | tempat sambungan RJ45 di belakang kamera |
-| Kabel NYM 2×1,5 — lampu (atau NYA 1×1,5 sepasang di pipa) | 337 m | 100 m | **237 m** | Rp 3.114.180 | 50 m NYM 2×1,5 + 50 m pasangan NYA 1×1,5 (hitam + merah/kuning) = 100 m sirkit |
-| Kabel NYM 3×2,5 — stop kontak, AC, water heater | 225 m | 100 m | **125 m** | ≈ Rp 3.125.000 | harga ≈ NYM 2×2,5 nota × 1,35. Stop kontak 168 m, AC 30 m, water heater 26 m. Yang sudah dibeli NYM 2×2,5 (tanpa arde) → lihat catatan grounding |
+| Kabel NYM 2×1,5 — lampu (atau NYA 1×1,5 sepasang di pipa) | 325 m | 100 m | **225 m** | Rp 2.956.500 | 50 m NYM 2×1,5 + 50 m pasangan NYA 1×1,5 (hitam + merah/kuning) = 100 m sirkit |
+| Kabel NYM 3×2,5 — stop kontak, AC, water heater | 203 m | 100 m | **103 m** | ≈ Rp 2.575.000 | harga ≈ NYM 2×2,5 nota × 1,35. Stop kontak 147 m, AC 30 m, water heater 26 m. Yang sudah dibeli NYM 2×2,5 (tanpa arde) → lihat catatan grounding |
 | Kabel NYA 1×2,5 hijau-kuning (arde untuk NYM 2×2,5 yang sudah dibeli) | 100 m | – | **100 m** | ≈ Rp 780.000 | harga ≈ NYA 1×1,5 nota × 1,6. Ditarik di pipa yang sama dengan NYM 2×2,5 |
 | Kabel NYM 3×1,5 — traveller saklar tukar tangga | 14 m | – | **14 m** | ≈ Rp 280.000 | saklar pintu belakang lt1 ↔ atas tangga lt2 |
 | Kabel NYM 3×4 — kWh meter → box MCB | 5 m | – | **5 m** | ≈ Rp 200.000 |  |
 | Kabel LAN CAT6 tembaga murni (bukan CCA) | 95 m | – | **95 m** | ≈ Rp 760.000 | 4 kamera + 1 router, tiap perangkat 1 kabel utuh dari switch PoE |
 | Kabel coax RG6 antena TV | 24 m | – | **24 m** | ≈ Rp 120.000 | antena di atap → splitter plafon lt2 → 2 titik |
-| **Total taksiran sisa belanja** | | | | **≈ Rp 11.490.380** | harga nota untuk barang yang sama, sisanya (≈) perkiraan pasar |
+| **Total taksiran sisa belanja** | | | | **≈ Rp 10.589.400** | harga nota untuk barang yang sama, sisanya (≈) perkiraan pasar |
 
 Belanja 23-11 untuk listrik: Rp 3.493.500 (besi beton Rp 1.310.000 tidak dihitung di sini). Isolasi: Rp 12.000 sudah ada, tambah sesuai kebutuhan. Lasdop/terminal sambungan kabel di T-dus belum dihitung (±2 per T-dus).
 
@@ -30,25 +30,25 @@ Belanja 23-11 untuk listrik: Rp 3.493.500 (besi beton Rp 1.310.000 tidak dihitun
 
 | | Lantai 1 | Lantai 2 | Total |
 |---|---:|---:|---:|
-| Pipa mendatar listrik (plafon, kanopi, tembok pagar) — m | 175,5 | 113,2 | 288,7 |
+| Pipa mendatar listrik (plafon, kanopi, tembok pagar) — m | 160,2 | 97,3 | 257,5 |
 | Pipa turun ke kotak saklar / stop kontak / lampu dinding — m | 54,4 | 42,9 | 97,3 |
 | Pipa data & coax 20 mm — m | 25,9 | 6,3 | 32,2 |
 | Pipa naik dari box MCB ke plafon (9 kabel × 1,9 m) — m | 16,7 | | 16,7 |
 | Riser lt1 → lt2 (6 pipa × 3.8 m: fase lampu, stop kontak, AC, water heater, traveller) + coax antar lantai — m | 26,4 | | 26,4 |
-| **Pipa 20 mm total** | | | **461,3 m → 168 btg** |
+| **Pipa 20 mm total** | | | **430,1 m → 156 btg** |
 | Pipa 25 mm trunk LAN | 10,2 | – | 10,2 m → 4 btg |
 | T-dus titik lampu plafon | 22 | 19 | 41 |
-| T-dus percabangan jalur lampu | 8 | 2 | 10 |
+| T-dus percabangan jalur lampu | 9 | 2 | 11 |
 | T-dus di atas turunan (saklar, stop kontak, AC, water heater, lampu fasad) | 22 | 19 | 41 |
 | T-dus data / splitter antena | 3 | 1 | 4 |
 | Inbow dos kotak | 32 | 23 | 55 |
-| Jalur kabel lampu (sebelum +10 %) — m | 160,8 | 113,6 | 274,4 |
-| Jalur kabel stop kontak + AC + WH (sebelum +10 %) — m | 96,3 | 90,7 | 187 |
+| Jalur kabel lampu (sebelum +10 %) — m | 155,9 | 106,8 | 262,8 |
+| Jalur kabel stop kontak + AC + WH (sebelum +10 %) — m | 85,8 | 81,6 | 167,4 |
 | Jalur kabel CAT6 (per kamera/router, sebelum +10 %) — m | 82,1 | 0 | 82,1 |
 
 ## Cara hitung
 
-- Jalur lampu mengikuti garis di denah listrik (dari DED). Stop kontak dan fase lampu dirangkai dari box MCB (KT1, h 1.75 m) ke kotak terdekat berikutnya, lewat bawah dak. Kotak yang berdampingan di tembok yang sama (≤ 50 cm) memakai **satu pipa turun**; di atasnya ada **T-dus** tempat kabel rangkaian disambung lalu turun ke kotak.
+- Jalur lampu mengikuti garis di denah listrik (dari DED). Jalur stop kontak dan fase lampu tidak ada di DED: diusulkan sebagai pohon terpendek dari box MCB (KT1, h 1.75 m) ke tiap kelompok kotak, lewat bawah dak, bercabang di T-dus (maks 3 arah mendatar), dan tidak lewat plafon di atas tangga (void lt2, tidak ada dak) — kotak di lemari bawah tangga keluar dulu menyusur tembok kanan. Kotak yang berdampingan di tembok yang sama (≤ 50 cm) memakai **satu pipa turun**; di atasnya ada **T-dus** tempat kabel rangkaian disambung lalu turun ke kotak.
 - AC dan water heater: kabel sendiri langsung dari box MCB (grup MCB sendiri). Lantai 2 naik lewat riser di tembok dekat box MCB.
 - 1 kabel NYM per pipa 20 mm. Karena itu dari box MCB naik 9 pipa dan riser ke lt2 ada 6 pipa. Kalau di lt2 dipasang box MCB kedua, riser cukup 1 pipa kabel NYM 3×4/3×6 → hemat ±15 m pipa dan kabel.
 - T-dus dipasang di tiap titik lampu plafon, di tiap percabangan jalur lampu (termasuk persilangan = T-dus 4 arah), dan di atas tiap turunan ke kotak. Belokan pipa ditekuk pakai per, tidak dihitung elbow.

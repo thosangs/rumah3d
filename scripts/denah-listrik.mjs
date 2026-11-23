@@ -369,8 +369,8 @@ function legendaPipa(lvl) {
   const m = (v) => r1(v) + ' m';
   const rows = [
     [garis('#222', 2.2), 'Pipa jalur lampu (saklar → lampu), kabel NYM 2×1,5 / NYA 1×1,5', m(L.runs.filter((r) => r.jenis === 'lampu').reduce((a, r) => a + r.pts.slice(1).reduce((b, p, i) => b + Math.abs(p.x - r.pts[i].x) + Math.abs(p.z - r.pts[i].z) + Math.abs(p.h - r.pts[i].h), 0), 0))],
-    [garis('#222', 1.6, '7,4'), 'Pipa fase lampu: box MCB → saklar ke saklar (rangkaian)', ''],
-    [garis(WP.sk, 2.2), 'Pipa stop kontak: box MCB → kelompok kotak ke kelompok kotak, NYM 3×2,5', ''],
+    [garis('#222', 1.6, '7,4'), 'Pipa fase lampu: box MCB → saklar, bercabang di T-dus', ''],
+    [garis(WP.sk, 2.2), 'Pipa stop kontak: box MCB → kelompok kotak, bercabang di T-dus, NYM 3×2,5', ''],
     [garis(WP.ac, 2.2, '9,3,2,3'), 'Pipa AC & water heater: langsung dari box MCB (grup sendiri)', ''],
     [garis(BLUE, 2.2), 'Pipa LAN CAT6 20 mm (1–2 kabel); garis tebal = pipa 25 mm (3–5 kabel)', lvl === 'lt1' ? m(L.pipa.data20) + ' + ' + m(L.pipa.data25) : ''],
     [garis(UNGU, 1.6, '2,3'), 'Pipa coax antena TV (boleh satu pipa dengan LAN, terpisah dari listrik)', ''],
@@ -427,7 +427,7 @@ function legendaPipa(lvl) {
     'NYM 2×2,5 yang sudah dibeli tanpa arde: tarik NYA 1×2,5 hijau-kuning di pipa yang sama. Netral biru, arde hijau-kuning (PUIL).',
     'Pipa LAN & antena terpisah dari pipa listrik, T-dus-nya juga terpisah. Tinggalkan senar penarik di tiap pipa.',
     `Turunan stop kontak dari plafon ±3,2 m > 1 batang (${String(PIPA.panjang).replace('.', ',')} m) → 1 sok. Belokan pakai per, maks 2 belokan 90° antar T-dus.`,
-    'Rute digambar skematis (ortogonal); tukang boleh menggeser selama titik T-dus & turunan tetap. Rincian: docs/kebutuhan-pipa-kabel.md.',
+    'Jalur lampu dari DED. Jalur stop kontak, fase & AC = usulan rute terpendek yang tidak lewat atas tangga (void, tidak ada dak); tukang boleh menggeser selama titik T-dus & turunan tetap. Rincian: docs/kebutuhan-pipa-kabel.md.',
   ];
   for (const t of cat) { for (const line of wrap('• ' + t, 92)) { s += `<text x="${x0 + 16}" y="${y}" font-size="9.5" fill="${INK}">${esc(line)}</text>`; y += 13; } y += 3; }
   // skala batang

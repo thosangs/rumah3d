@@ -171,7 +171,7 @@ export const LAMPU_SKP_DIBUANG = [
 export const JALUR = [
   // lantai 1
   { lvl: 'lt1', pts: [[7.70, 3.564], [7.70, 3.6], [8.19, 3.6], [8.19, 2.72]] },
-  { lvl: 'lt1', pts: [[7.80, 3.564], [7.80, 3.7], [9.6, 3.7]] }, // traveller two-way ke saklar tukar lt2 (naik di pojok belakang kanan)
+  { lvl: 'lt1', pts: [[7.80, 3.564], [9.6, 3.564]] }, // traveller two-way ke saklar tukar lt2: di dalam tembok belakang (di atas tangga tidak ada dak), naik di pojok belakang kanan
   // lampu pagar belakang: di bawah kanopi belakang (x ≥ 6.5, ±2,95 m) lalu turun ke puncak pagar (1,95 m) dan menyusur muka pagar
   { lvl: 'lt1', pts: [[7.95, 3.6], [7.95, 0.2], [7.95, 0.2, 1.5], [3.84, 0.2, 1.5], [3.84, 0.125, 1.5]] },
   { lvl: 'lt1', pts: [[3.84, 0.2, 1.5], [0.15, 0.2, 1.5], [0.15, 0.30, 1.5]] },
@@ -218,7 +218,7 @@ export const JALUR = [
   { lvl: 'lt2', pts: [[6.575, 8.15], [7.09, 8.15], [7.09, 8.98]] }, // saklar ganda selasar → lampu depan pintu KTU
   { lvl: 'lt2', pts: [[7.09, 8.15], [7.09, 6.98], [7.09, 4.99]] }, // … dan 2 lampu selasar
   { lvl: 'lt2', pts: [[9.876, 9.45], [9.42, 9.45], [9.42, 8.98], [9.42, 4.99]] }, // lampu void/tangga dari saklar tukar lt2
-  { lvl: 'lt2', pts: [[9.6, 3.7], [9.42, 3.7], [9.42, 4.99]] }, // traveller two-way dari saklar triple lt1 (riser di pojok belakang kanan)
+  { lvl: 'lt2', pts: [[9.6, 3.564], [9.6, 3.7], [9.42, 3.7], [9.42, 4.99]] }, // traveller two-way dari saklar triple lt1 (riser di pojok belakang kanan)
   { lvl: 'lt2', pts: [[5.66, 7.74], [6.3, 7.74], [6.3, 8.15], [6.575, 8.15]] },
   { lvl: 'lt2', pts: [[3.87, 7.74], [3.87, 8.6], [4.07, 8.6], [4.07, 8.575]] },
   { lvl: 'lt2', pts: [[2.14, 9.58], [2.14, 8.72], [4.07, 8.72], [4.07, 8.6]] },

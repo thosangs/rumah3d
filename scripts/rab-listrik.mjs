@@ -1,6 +1,6 @@
 // Estimasi biaya instalasi listrik (BoQ) dari data model: jumlah titik dari src/layout/elektrik.js, panjang kabel &
-// pipa dihitung dari geometri (jalur lampu = polyline JALUR + turunan ke saklar; stop kontak = rantai terdekat per
-// lantai dari box MCB, kabel naik ke bawah dak lalu turun ke tiap titik; AC = home-run ke box MCB).
+// pipa dari scripts/jaringan-listrik.mjs (jalur lampu = polyline JALUR; stop kontak & fase = pohon terpendek dari box MCB
+// ke tiap kelompok kotak, menghindari plafon di atas tangga; AC & water heater = home-run ke box MCB).
 // Harga satuan: RAB V3 (RAB RUMAH MBAK ALFI BREAKDOWN V3.pdf, bagian IX) untuk item yang sama; item baru = perkiraan pasar
 // Okt 2026 (ditandai *). Jalankan: node scripts/rab-listrik.mjs → docs/rab-listrik.md
 import { writeFileSync } from 'node:fs';
@@ -103,7 +103,7 @@ md += `| Stop kontak biasa (DED ${Q.sk - Q.skBaru} + revisi ${Q.skBaru}) | ${Q.s
 md += `### Panjang jalur (dari geometri model, sebelum +10 %)\n\n| Jalur | Lantai 1 | Lantai 2 | Keterangan |\n|---|---:|---:|---|\n`;
 md += `| Jalur lampu (polyline denah + turunan ke sakelar/lampu dinding) | ${r1(JN.lvl.lt1.kabel.lampu)} m | ${r1(JN.lvl.lt2.kabel.lampu)} m | NYM 2×1,5 |\n`;
 md += `| Fase bersama lampu (box MCB → semua sakelar) | ${r1(JN.lvl.lt1.kabel.fase)} m | ${r1(JN.lvl.lt2.kabel.fase)} m | NYM 2×1,5, lt2 termasuk riser ${RISER} m |\n`;
-md += `| Rantai stop kontak (box MCB → T-dus di atas tiap kelompok kotak → turun) | ${r1(JN.lvl.lt1.kabel.sk)} m | ${r1(JN.lvl.lt2.kabel.sk)} m | NYM 3×2,5 |\n`;
+md += `| Jalur stop kontak (pohon dari box MCB → T-dus di atas tiap kelompok kotak → turun) | ${r1(JN.lvl.lt1.kabel.sk)} m | ${r1(JN.lvl.lt2.kabel.sk)} m | NYM 3×2,5 |\n`;
 md += `| Home-run AC | ${r1(JN.lvl.lt1.kabel.ac)} m | ${r1(JN.lvl.lt2.kabel.ac)} m | NYM 3×2,5 |\n`;
 md += `| Home-run water heater | ${r1(JN.lvl.lt1.kabel.wh)} m | ${r1(JN.lvl.lt2.kabel.wh)} m | NYM 3×2,5 |\n`;
 md += `| **Kabel dibeli** (+10 % potongan, +0,5 m/titik) | | | NYM 2×1,5 **${Math.round(mLampu)} m** → ${roll(mLampu)} roll; NYM 3×2,5 **${Math.round(mSK + mAC + mWH)} m** → ${roll(mSK + mAC + mWH)} roll |\n`;
@@ -123,7 +123,7 @@ md += `| **Total RAB V3 (14 baris listrik, harga satuan)** | **${RP(rabTotal)}**
 md += `## E. Catatan\n\n`;
 md += `- RAB memakai kabel 2 inti (NYM 2×2,5 / 2×1,5) tanpa grounding; estimasi ini memakai **NYM 3×2,5 untuk stop kontak & AC plus elektroda arde** sesuai PUIL — itu penyumbang selisih terbesar. Titik ${Q.titik} vs 65 di RAB: ${Q.titik - 12 - 65} titik sudah ada di gambar DED tapi tidak terhitung di RAB (lampu carport, lampu pagar, selisih hitung), 12 titik tambahan revisi.\n`;
 md += `- RAB mengalokasikan 12 roll kabel (1.200 m) tapi hanya 32,5 batang pipa (130 m); perhitungan geometri memberi ±${Math.round(mLampu + mSK + mAC + mWH)} m kabel dan ±${Math.round(JT.pipa20)} m pipa — RAB kelebihan kabel, kekurangan pipa.\n`;
-md += `- Panjang kabel dihitung dari rute ortogonal di bawah dak/plat (tinggi ${CEIL.lt1} m lt1, ${CEIL.lt2} m lt2) dengan turunan vertikal ke tiap perangkat; rantai stop kontak memakai urutan tetangga terdekat dari box MCB — realisasi tukang bisa ±15 %.\n`;
+md += `- Panjang kabel dihitung dari rute ortogonal di bawah dak/plat (tinggi ${CEIL.lt1} m lt1, ${CEIL.lt2} m lt2) dengan turunan vertikal ke tiap perangkat; jalur stop kontak & fase = pohon terpendek dari box MCB yang menghindari plafon di atas tangga — realisasi tukang bisa ±15 %.\n`;
 md += `- Harga RAB "Pasang …" dianggap sudah termasuk material + pemasangan; aksesori dan jasa per titik (Rp ${H.aks.toLocaleString('id-ID')} + Rp ${H.jasa.toLocaleString('id-ID')}) mengikuti angka RAB.\n`;
 md += `- Water heater: daya 2200 VA hanya cukup untuk pemanas tangki low-watt (≤ 500 W, mis. 15 L); pemanas instan 2–3,5 kW butuh 3500 VA ke atas. Unit pemanasnya sendiri (±Rp 1,6–2 jt/bh) masuk pekerjaan sanitasi, tidak dihitung di sini.\n`;
 md += `- Stop kontak & sakelar: Panasonic seri baru model inbow kotak (1 kotak = 1 stop kontak / 1 sakelar / 2 sakelar; daftar & ID per kotak di \`daftar-kotak.md\`). Harga satuan "Pasang stop kontak / sakelar" masih memakai angka RAB V3; sesuaikan kalau harga kotak Panasonic berbeda.\n`;

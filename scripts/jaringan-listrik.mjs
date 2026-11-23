@@ -3,8 +3,8 @@
 //
 // Model:
 // - Jalur lampu = polyline JALUR (di bawah dak/plafon; titik [x, z, h] = ruas di tembok/tanah pada tinggi tetap).
-// - Fase lampu & stop kontak = rantai tetangga terdekat dari box MCB lewat tiap KLASTER (kotak bersebelahan di tembok yang sama
-//   ≤ 50 cm = satu turunan pipa). Di atas tiap turunan ada T-dus tempat kabel rantai disambung lalu turun ke kotak.
+// - Fase lampu & stop kontak = pohon terpendek (MST) dari box MCB ke tiap KLASTER (kotak bersebelahan di tembok yang sama
+//   ≤ 50 cm = satu turunan pipa), bercabang di T-dus di atas tiap turunan; rute tidak boleh lewat plafon di atas tangga (void).
 // - AC & water heater = home-run sendiri dari box MCB. Lantai 2 naik lewat riser dekat box MCB.
 // - Data CAT6 = pohon JALUR data dari switch PoE (lemari bawah tangga); tiap kamera / router punya kabel sendiri, jadi ruas
 //   batang (trunk) berisi beberapa kabel → pipa 25 mm kalau > 2 kabel.
@@ -99,11 +99,46 @@ function klaster(lvl, fam, devs) {
   }
   return out;
 }
-const lpath = (lvl, a, b) => [p3(lvl, [a.x, a.z]), p3(lvl, [b.x, a.z]), p3(lvl, [b.x, b.z])].filter((p, i, arr) => i === 0 || len3(arr[i - 1], p) > E);
-function rantai(lvl, items, start) {
-  let cur = start; const left = [...items], hops = [];
-  while (left.length) { left.sort((a, b) => man(cur, a) - man(cur, b)); const nx = left.shift(); hops.push({ dari: cur, ke: nx, pts: lpath(lvl, cur, nx) }); cur = nx; }
-  return hops;
+// Zona tanpa dak untuk menggantung pipa: lt1 di atas tangga (void lt2, SKP mulai x ±8,0; tangga z 3,56–9,06).
+// Titik di dalam zona (kotak di lemari bawah tangga) keluar dulu menyusur tembok sampai lewat tepi zona, seperti jalur CAT6.
+export const LARANG = { lt1: [{ x1: 8.0, x2: 9.95, z1: 3.6, z2: 9.06 }], lt2: [] };
+const dalamZona = (lvl, p) => LARANG[lvl].find((r) => p.x > r.x1 && p.x < r.x2 && p.z > r.z1 && p.z < r.z2);
+const kenaZona = (a, b, r) => (Math.abs(a.z - b.z) < E
+  ? a.z > r.z1 && a.z < r.z2 && Math.max(a.x, b.x) > r.x1 && Math.min(a.x, b.x) < r.x2
+  : a.x > r.x1 && a.x < r.x2 && Math.max(a.z, b.z) > r.z1 && Math.min(a.z, b.z) < r.z2);
+/** Rute ortogonal di bidang plafon dari a ke b yang tidak melintas zona tanpa dak; pilih yang terpendek. */
+export function rute(lvl, a, b) {
+  let A = { x: a.x, z: a.z }, B = { x: b.x, z: b.z }; const pre = [], post = [];
+  const ra = dalamZona(lvl, A); if (ra) { pre.push(A); A = { x: A.x, z: ra.z2 + 0.44 }; }
+  const rb = dalamZona(lvl, B); if (rb) { post.push(B); B = { x: B.x, z: rb.z2 + 0.44 }; }
+  const kand = [[A, { x: B.x, z: A.z }, B], [A, { x: A.x, z: B.z }, B]];
+  for (const r of LARANG[lvl]) for (const cx of [r.x1 - 0.15]) kand.push([A, { x: cx, z: A.z }, { x: cx, z: B.z }, B]);
+  for (const r of LARANG[lvl]) for (const cz of [r.z1 - 0.1, r.z2 + 0.44]) kand.push([A, { x: A.x, z: cz }, { x: B.x, z: cz }, B]);
+  const ok = kand.filter((k) => k.every((p, i) => i === 0 || LARANG[lvl].every((r) => !kenaZona(k[i - 1], p, r))));
+  const pilih = (ok.length ? ok : kand).sort((p, q) => man2(p) - man2(q))[0];
+  return [...pre, ...pilih, ...post].map((p) => p3(lvl, [p.x, p.z])).filter((p, i, arr) => i === 0 || len3(arr[i - 1], p) > E);
+}
+const man2 = (k) => k.slice(1).reduce((m, p, i) => m + Math.abs(p.x - k[i].x) + Math.abs(p.z - k[i].z), 0);
+/** Pohon jalur (minimum spanning tree, Prim) dari box MCB ke klaster: bercabang di T-dus atas turunan.
+ *  Box MCB: 1 kabel keluar per grup; T-dus: maks 3 arah mendatar (1 lubang lagi untuk turun). */
+function pohon(lvl, items, start, capStart = 1, cap = 3) {
+  const nodes = [start, ...items], masuk = new Set([0]), deg = new Map(), out = [];
+  while (masuk.size < nodes.length) {
+    let best = null;
+    for (const relax of [false, true]) {
+      for (const i of masuk) {
+        if (!relax && (deg.get(i) || 0) >= (i === 0 ? capStart : cap)) continue;
+        for (let j = 0; j < nodes.length; j++) if (!masuk.has(j)) {
+          const pts = rute(lvl, nodes[i], nodes[j]), L = panjang(pts);
+          if (!best || L < best.L - 1e-9) best = { i, j, pts, L };
+        }
+      }
+      if (best) break;
+    }
+    masuk.add(best.j); deg.set(best.i, (deg.get(best.i) || 0) + 1); deg.set(best.j, 1);
+    out.push({ dari: nodes[best.i], ke: nodes[best.j], pts: best.pts });
+  }
+  return out;
 }
 
 // ---------- hitung ----------
@@ -136,14 +171,14 @@ export function hitungJaringan() {
     // fase lampu (rantai ke klaster yang berisi saklar) & rantai stop kontak
     const naik = lvl === 'lt1' ? naikMCB : naikMCB + RISER;
     const kSaklar = kLampu.filter((c) => c.devs.some(isSaklar));
-    const hf = rantai(lvl, kSaklar, start), hs = rantai(lvl, kSK, start);
+    const hf = pohon(lvl, kSaklar, start), hs = pohon(lvl, kSK, start);
     for (const h of hf) L.runs.push({ jenis: 'fase', pts: h.pts });
     for (const h of hs) L.runs.push({ jenis: 'sk', pts: h.pts });
     const mFase = naik + hf.reduce((m, h) => m + panjang(h.pts), 0) + kSaklar.reduce((m, c) => m + c.turun + c.link, 0);
     const mSK = naik + hs.reduce((m, h) => m + panjang(h.pts), 0) + kSK.reduce((m, c) => m + c.turun + c.link, 0);
     let mAC = 0, mWH = 0;
     for (const c of [...kAC, ...kWH]) {
-      const pts = lpath(lvl, start, c); L.runs.push({ jenis: c.fam, pts });
+      const pts = rute(lvl, start, c); L.runs.push({ jenis: c.fam, pts });
       const m = naik + panjang(pts) + c.turun; if (c.fam === 'ac') mAC += m; else mWH += m;
     }
     const nKabelLv = 2 + kAC.length + kWH.length; // fase lampu + rantai stop kontak + home-run
