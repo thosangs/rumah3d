@@ -1,4 +1,4 @@
-# Estimasi Biaya Instalasi Listrik — Rumah Mbak Alfi (revisi 06-10-2026)
+# Estimasi Biaya Instalasi Listrik — Rumah Mbak Alfi (revisi 23-11-2026)
 
 Dihitung otomatis oleh `scripts/rab-listrik.mjs` dari data model 3D (`src/layout/elektrik.js`). Harga satuan mengikuti **RAB V3 bagian IX** untuk item yang sama; item bertanda \* adalah perkiraan harga pasar (Okt 2026) karena tidak ada di RAB.
 
@@ -14,17 +14,17 @@ Dihitung otomatis oleh `scripts/rab-listrik.mjs` dari data model 3D (`src/layout
 | Lampu dinding outdoor / titik lampu gantung | 10 / 2 |
 | **Titik instalasi (lampu + stop kontak + sakelar)** | **107** (RAB: 65) |
 
-### Panjang jalur (dari geometri model)
+### Panjang jalur (dari geometri model, sebelum +10 %)
 
 | Jalur | Lantai 1 | Lantai 2 | Keterangan |
 |---|---:|---:|---|
-| Cabang lampu (polyline denah + turunan ke sakelar) | 148 m | 69.7 m | NYM 2×1,5 |
-| Fase bersama lampu (box MCB → semua sakelar) | 57.3 m | 63.1 m | NYM 2×1,5, lt2 termasuk riser 3.8 m |
-| Rantai stop kontak (box MCB → tiap titik, naik–turun dak) | 161.8 m | 94.5 m | NYM 3×2,5 |
-| Home-run AC (5.8 + 12.7 + 7.8 m) | | | 26.3 m, NYM 3×2,5 |
-| Home-run water heater (9.4 + 13 m) | | | 22.4 m, NYM 3×2,5 |
-| **Kabel dibeli** (+10 % potongan, +0,5 m/titik) | | | NYM 2×1,5 **406 m** → 5 roll; NYM 3×2,5 **354 m** → 4 roll |
-| **Pipa 5/8"** (90 % jalur, +5 % potongan) | | | **608 m** → 152 batang @4 m |
+| Jalur lampu (polyline denah + turunan ke sakelar/lampu dinding) | 123 m | 66.4 m | NYM 2×1,5 |
+| Fase bersama lampu (box MCB → semua sakelar) | 37.9 m | 47.2 m | NYM 2×1,5, lt2 termasuk riser 3.8 m |
+| Rantai stop kontak (box MCB → T-dus di atas tiap kelompok kotak → turun) | 81.1 m | 57.2 m | NYM 3×2,5 |
+| Home-run AC | 5.8 m | 20.5 m | NYM 3×2,5 |
+| Home-run water heater | 9.4 m | 13 m | NYM 3×2,5 |
+| **Kabel dibeli** (+10 % potongan, +0,5 m/titik) | | | NYM 2×1,5 **337 m** → 4 roll; NYM 3×2,5 **224 m** → 3 roll |
+| **Pipa conduit 20 mm** (+5 % potongan) | | | **461 m** → 168 batang @2,9 m; pipa 25 mm trunk LAN 4 batang; T-dus 96 |
 
 ## B. Rencana anggaran (revisi)
 
@@ -45,20 +45,21 @@ Dihitung otomatis oleh `scripts/rab-listrik.mjs` dari data model 3D (`src/layout
 | 13 | Pasang lampu sorot tanam lantai 5 W IP67 drive-over — carport sisi gerbang \* | 1 | bh | Rp 275.000 | Rp 275.000 |
 | 14 | Titik lampu gantung (fitting plafon + kabel; armatur dari furnitur) \* | 2 | titik | Rp 85.000 | Rp 170.000 |
 | 15 | Pasang stop kontak antena TV (titik coax: bawah TV lt1, bawah meja kerja lt2) | 2 | bh | Rp 155.000 | Rp 310.000 |
-| 16 | Splitter antena 2 way + kabel coax RG6 (1 antena di atap → splitter plafon lt2 → 2 titik, ±22 m) — antena & tiang di luar (±Rp 250–400 rb) \* | 1 | ls | Rp 220.000 | Rp 220.000 |
+| 16 | Splitter antena 2 way + kabel coax RG6 (1 antena di atap → splitter plafon lt2 → 2 titik, ±24 m) — antena & tiang di luar (±Rp 250–400 rb) \* | 1 | ls | Rp 220.000 | Rp 220.000 |
 | 17 | Box MCB 8 group (pengganti 4 group) \* | 1 | bh | Rp 185.000 | Rp 185.000 |
 | 18 | MCB 1 fasa 10 A / 16 A (penerangan lt1, lt2; stop kontak lt1, lt2; AC lt1; AC lt2; water heater) | 7 | bh | Rp 132.500 | Rp 927.500 |
-| 19 | Kabel NYM 2×1,5 mm² — jalur lampu (406 m) | 5 | roll | Rp 375.000 | Rp 1.875.000 |
-| 20 | Kabel NYM 3×2,5 mm² — stop kontak (298 m) + AC (30 m) + water heater (26 m) \* | 4 | roll | Rp 850.000 | Rp 3.400.000 |
+| 19 | Kabel NYM 2×1,5 mm² — jalur lampu (337 m) | 4 | roll | Rp 1.314.000 | Rp 5.256.000 |
+| 20 | Kabel NYM 3×2,5 mm² — stop kontak (168 m) + AC (30 m) + water heater (26 m) \* | 3 | roll | Rp 2.540.000 | Rp 7.620.000 |
 | 21 | Kabel NYM 3×4 mm² — kWh meter → box MCB \* | 5 | m | Rp 15.000 | Rp 75.000 |
-| 22 | Pipa PVC listrik 5/8" (608 m) | 152 | batang | Rp 12.000 | Rp 1.824.000 |
-| 23 | Aksesori (inbow/tee-dos, klem, isolasi) per titik | 107 | titik | Rp 8.750 | Rp 936.250 |
-| 24 | Jasa tukang instalasi per titik | 107 | titik | Rp 40.000 | Rp 4.280.000 |
-| 25 | Grounding: elektroda arde + kabel BC 6 mm² + klem \* | 1 | ls | Rp 450.000 | Rp 450.000 |
-| 26 | kWh meter PLN 2200 VA (pasang baru, SLO) | 1 | unit | Rp 3.250.000 | Rp 3.250.000 |
-| | **Total (harga satuan, tanpa overhead)** | | | | **Rp 27.205.750** |
-| | Overhead 5 % & profit 10 % (skema RAB) | | | | Rp 4.080.863 |
-| | **Total setara RAB** | | | | **Rp 31.286.612** |
+| 22 | Pipa conduit 20 mm Lesso, 2,9 m/btg (461 m termasuk pipa data/coax 20 mm; rincian di kebutuhan-pipa-kabel.md) | 168 | batang | Rp 14.000 | Rp 2.352.000 |
+| 23 | T-dus (titik lampu, percabangan, atas turunan, data) \* | 96 | bh | Rp 3.500 | Rp 336.000 |
+| 24 | Aksesori (inbow dos, klem, sok, isolasi, lasdop) per titik | 107 | titik | Rp 8.750 | Rp 936.250 |
+| 25 | Jasa tukang instalasi per titik | 107 | titik | Rp 40.000 | Rp 4.280.000 |
+| 26 | Grounding: elektroda arde + kabel BC 6 mm² + klem \* | 1 | ls | Rp 450.000 | Rp 450.000 |
+| 27 | kWh meter PLN 2200 VA (pasang baru, SLO) | 1 | unit | Rp 3.250.000 | Rp 3.250.000 |
+| | **Total (harga satuan, tanpa overhead)** | | | | **Rp 35.670.750** |
+| | Overhead 5 % & profit 10 % (skema RAB) | | | | Rp 5.350.613 |
+| | **Total setara RAB** | | | | **Rp 41.021.363** |
 
 Opsional (direkomendasikan):
 
@@ -66,23 +67,22 @@ Opsional (direkomendasikan):
 |---|---:|
 | Upgrade daya ke 3500 VA (selisih dari 2200 VA) \* | Rp 1.050.000 |
 | ELCB/RCBO 2P 30 mA untuk grup stop kontak (keamanan) \* | Rp 450.000 |
-| **Total dengan opsional** | **Rp 28.705.750** |
+| **Total dengan opsional** | **Rp 37.170.750** |
 
-## C. CCTV (revisi 06-10-2026, semua harga perkiraan pasar)
+## C. CCTV (revisi 23-11-2026, harga Tokopedia Nov 2026)
 
 | No | Uraian | Vol | Sat | Harga satuan | Jumlah |
 |---:|---|---:|---|---:|---:|
-| 1 | Kamera CCTV bullet IP PoE 2 MP outdoor (IR, IP66) | 4 | bh | Rp 450.000 | Rp 1.800.000 |
-| 2 | NVR 4 channel PoE | 1 | unit | Rp 1.500.000 | Rp 1.500.000 |
-| 3 | HDD surveillance 1 TB | 1 | bh | Rp 850.000 | Rp 850.000 |
-| 4 | Kabel CAT6 outdoor (41 m) + 1 CAT6 ke router di dinding TV (±8 m) | 49 | m | Rp 4.500 | Rp 220.500 |
-| 5 | Pipa PVC 3/4" untuk kabel data | 13 | batang | Rp 15.000 | Rp 195.000 |
-| 6 | Konektor RJ45, box, aksesori | 1 | ls | Rp 150.000 | Rp 150.000 |
-| 7 | Jasa pasang & setting per kamera | 4 | titik | Rp 150.000 | Rp 600.000 |
-| | **Subtotal CCTV** | | | | **Rp 5.315.500** |
-| | **Total listrik + CCTV (harga satuan)** | | | | **Rp 32.521.250** |
+| 1 | Kamera CCTV IP PoE 4 MP outdoor IP67, IR (mis. TP-Link VIGI C340I 2,8 mm; RTSP/ONVIF) | 4 | bh | Rp 570.000 | Rp 2.280.000 |
+| 2 | Switch PoE 4 port + uplink gigabit (mis. TP-Link TL-SG1005P) — rekaman di mini server CasaOS/Frigate, tanpa NVR | 1 | unit | Rp 486.000 | Rp 486.000 |
+| 3 | Kabel CAT6 tembaga murni (95 m: tiap kamera & router 1 kabel utuh dari switch) | 95 | m | Rp 8.000 | Rp 760.000 |
+| 4 | Pipa conduit 25 mm untuk trunk LAN (10 m; ruas 1–2 kabel ikut pipa 20 mm di bagian B) | 4 | batang | Rp 20.000 | Rp 80.000 |
+| 5 | Konektor RJ45, junction box kamera, aksesori | 1 | ls | Rp 250.000 | Rp 250.000 |
+| 6 | Jasa pasang & setting per kamera | 4 | titik | Rp 150.000 | Rp 600.000 |
+| | **Subtotal CCTV** | | | | **Rp 4.456.000** |
+| | **Total listrik + CCTV (harga satuan)** | | | | **Rp 40.126.750** |
 
-Stop kontak NVR sudah termasuk di bagian B. Kamera IP PoE: listrik & data lewat 1 kabel CAT6, tidak perlu stop kontak di tiap kamera. Pipa data ditanam sekarang sebelum plester.
+Stop kontak switch PoE / mini server (lemari bawah tangga) sudah termasuk di bagian B. Kamera IP PoE: listrik & data lewat 1 kabel CAT6, tidak perlu stop kontak di tiap kamera. Pipa data ditanam sekarang sebelum plester, terpisah dari pipa listrik.
 
 ## D. Pembanding: RAB V3 bagian IX (listrik saja)
 
@@ -104,16 +104,17 @@ Stop kontak NVR sudah termasuk di bagian B. Kamera IP PoE: listrik & data lewat 
 | kWh meter 2200 VA | Rp 3.250.000 |
 | **Total RAB V3 (14 baris listrik, harga satuan)** | **Rp 20.662.750** |
 | Total RAB V3 setelah overhead & profit (sub total IX) | Rp 23.762.163 |
-| **Selisih estimasi revisi − RAB V3** (basis harga satuan) | **Rp 6.543.000** (+32 %) |
-| Selisih setelah overhead & profit | Rp 7.524.450 |
+| **Selisih estimasi revisi − RAB V3** (basis harga satuan) | **Rp 15.008.000** (+73 %) |
+| Selisih setelah overhead & profit | Rp 17.259.200 |
 
 ## E. Catatan
 
 - RAB memakai kabel 2 inti (NYM 2×2,5 / 2×1,5) tanpa grounding; estimasi ini memakai **NYM 3×2,5 untuk stop kontak & AC plus elektroda arde** sesuai PUIL — itu penyumbang selisih terbesar. Titik 107 vs 65 di RAB: 30 titik sudah ada di gambar DED tapi tidak terhitung di RAB (lampu carport, lampu pagar, selisih hitung), 12 titik tambahan revisi.
-- RAB mengalokasikan 12 roll kabel (1.200 m) tapi hanya 32,5 batang pipa (130 m); perhitungan geometri memberi ±600 m kabel dan ±480 m pipa — RAB kelebihan kabel, kekurangan pipa.
+- RAB mengalokasikan 12 roll kabel (1.200 m) tapi hanya 32,5 batang pipa (130 m); perhitungan geometri memberi ±561 m kabel dan ±461 m pipa — RAB kelebihan kabel, kekurangan pipa.
 - Panjang kabel dihitung dari rute ortogonal di bawah dak/plat (tinggi 3.6 m lt1, 3.4 m lt2) dengan turunan vertikal ke tiap perangkat; rantai stop kontak memakai urutan tetangga terdekat dari box MCB — realisasi tukang bisa ±15 %.
 - Harga RAB "Pasang …" dianggap sudah termasuk material + pemasangan; aksesori dan jasa per titik (Rp 8.750 + Rp 40.000) mengikuti angka RAB.
 - Water heater: daya 2200 VA hanya cukup untuk pemanas tangki low-watt (≤ 500 W, mis. 15 L); pemanas instan 2–3,5 kW butuh 3500 VA ke atas. Unit pemanasnya sendiri (±Rp 1,6–2 jt/bh) masuk pekerjaan sanitasi, tidak dihitung di sini.
 - Stop kontak & sakelar: Panasonic seri baru model inbow kotak (1 kotak = 1 stop kontak / 1 sakelar / 2 sakelar; daftar & ID per kotak di `daftar-kotak.md`). Harga satuan "Pasang stop kontak / sakelar" masih memakai angka RAB V3; sesuaikan kalau harga kotak Panasonic berbeda.
 - Lampu sudah mengikuti revisi 09-10-2026 (`daftar-lampu.md`): 6 lampu taman di tembok batas kiri dan lampu pagar dari DED kini terhitung, carport memakai downlight tempel, 2 titik lampu gantung furnitur. Armatur lampu gantung sendiri tidak termasuk.
+- Harga kabel & pipa mengikuti nota toko 23-11-2026: Eterna NYM 2×1,5 Rp 657.000 / 50 m (→ Rp 1.314.000 per 100 m; RAB V3 menulis Rp 375.000 per roll), pipa conduit Lesso 20 mm Rp 14.000 / btg. NYM 3×2,5 diperkirakan dari NYM 2×2,5 nota (Rp 18.800/m) × 1,35. Rincian pipa, T-dus & kabel vs yang sudah dibeli di `kebutuhan-pipa-kabel.md`.
 - Belum termasuk: biaya PLN di luar pasang baru (UJL).

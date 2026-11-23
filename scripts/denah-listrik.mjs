@@ -33,6 +33,7 @@ const WALLS = [
   { x1: 6.5, y1: 12, x2: 6.5, y2: 13.5, level: 'lt2', openings: [door(0.36, 0.9)] },
 ];
 import { PERANGKAT, LAMPU, JALUR, KOTAK, TITIK_LAMPU, LAMPU_SKP_DIBUANG } from '../src/layout/elektrik.js';
+import { hitungJaringan, PIPA, MCB, RISER } from './jaringan-listrik.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(root, 'docs'); mkdirSync(OUT, { recursive: true });
@@ -169,15 +170,15 @@ function grid() {
   s += `<text x="${X(5)}" y="${Y(0) - 24}" font-size="10" text-anchor="middle" fill="${GREY}">BELAKANG (x, meter dari batas kiri kavling)</text><text x="${X(5)}" y="${Y(20) + 34}" font-size="10" text-anchor="middle" fill="${GREY}">DEPAN / JALAN</text>`;
   return s;
 }
-function perangkat(lvl) {
+function perangkat(lvl, polos = false) {
   let s = '';
   // kerucut pandang CCTV (FOV 100°, jangkauan 5 m) di bawah semua simbol
-  for (const d of PERANGKAT.filter((q) => q.lvl === lvl && q.t === 'cctv')) {
+  for (const d of PERANGKAT.filter((q) => !polos && q.lvl === lvl && q.t === 'cctv')) {
     const [dx, dz] = aimDir(d), a = Math.atan2(dx, dz), R5 = 7 * S, half = (50 * Math.PI) / 180;
     const p1 = [X(d.x) + R5 * Math.sin(a - half), Y(d.z) + R5 * Math.cos(a - half)], p2 = [X(d.x) + R5 * Math.sin(a + half), Y(d.z) + R5 * Math.cos(a + half)];
     s += `<path d="M${X(d.x)} ${Y(d.z)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${R5} ${R5} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} Z" fill="${BLUE}" fill-opacity="0.10" stroke="${BLUE}" stroke-width="0.8" stroke-dasharray="2,3"/>`;
   }
-  for (const j of JALUR.filter((q) => q.lvl === lvl)) s += `<polyline points="${j.pts.map(([x, z]) => `${X(x)},${Y(z)}`).join(' ')}" fill="none" stroke="${j.data ? BLUE : j.coax ? UNGU : '#444'}" stroke-width="1.4" stroke-dasharray="${j.data ? '8,3,2,3' : j.coax ? '2,3' : '6,4'}"/>`;
+  for (const j of JALUR.filter((q) => !polos && q.lvl === lvl)) s += `<polyline points="${j.pts.map(([x, z]) => `${X(x)},${Y(z)}`).join(' ')}" fill="none" stroke="${j.data ? BLUE : j.coax ? UNGU : '#444'}" stroke-width="1.4" stroke-dasharray="${j.data ? '8,3,2,3' : j.coax ? '2,3' : '6,4'}"/>`;
   for (const l of LAMPU.filter((q) => q.lvl === lvl)) {
     const col = l.baru || l.rev ? RED : INK;
     s += l.j === 'gantung' ? sym.gantung(X(l.x), Y(l.z), col) : l.j === 'uplight' || l.j === 'tanam' ? sym.uplight(X(l.x), Y(l.z), col) : sym.lampu(X(l.x), Y(l.z), col, l.w);
@@ -190,7 +191,7 @@ function perangkat(lvl) {
     const [nx, nz] = NV[d.n]; const col = d.baru || d.rev ? RED : INK;
     const cx = X(d.x + nx * 0.2), cy = Y(d.z + nz * 0.2);
     s += `<line x1="${X(d.x)}" y1="${Y(d.z)}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="1.4"/>`;
-    if (d.t === 'stopkontak') s += sym.stopkontak(cx, cy, col, d.ac ? 'AC' : d.wh ? 'WH' : d.nvr ? 'NVR' : '', ROT[d.n]);
+    if (d.t === 'stopkontak') s += sym.stopkontak(cx, cy, col, d.ac ? 'AC' : d.wh ? 'WH' : d.nvr ? 'PoE' : '', ROT[d.n]);
     else if (d.t === 'antena') s += sym.stopkontak(cx, cy, UNGU, 'TV', ROT[d.n]);
     else if (d.t === 'saklar1') s += sym.saklar(cx, cy, col, 1, ROT[d.n], d.tukar);
     else if (d.t === 'saklar2') s += sym.saklar(cx, cy, col, 2, ROT[d.n], d.tukar);
@@ -237,10 +238,10 @@ function legenda(lvl) {
     ['idlampu', `Angka L${lvl === 'lt1' ? 1 : 2}-xx = ID titik lampu (${TITIK_LAMPU.filter((t) => t.lvl === lvl).length} titik, lihat Daftar Titik Lampu)`, null, null],
     ['mcb', 'Box MCB 4 group × 10 A, h 175 cm', n((d) => d.t === 'mcb'), 0],
     ['kwh', 'kWh meter PLN 2200 VA (sisi luar), h 170 cm', n((d) => d.t === 'kwh'), 0],
-    ['jalur', 'Jalur kabel NYM 2×2,5 mm² dalam pipa, di bawah dak/plafon', null, null],
-    ['cctv', 'CCTV IP PoE 2 MP outdoor (kerucut = sudut pandang 100°, 7 m)', 0, n((d) => d.t === 'cctv')],
-    ['nvr', 'NVR 4 ch PoE + HDD di lemari bawah tangga (stop kontak ganda)', 0, n((d) => d.nvr)],
-    ['data', 'Kabel data CAT6 ke NVR, dalam pipa 3/4"', null, null],
+    ['jalur', 'Jalur kabel lampu NYM 2×1,5 mm² dalam pipa conduit 20 mm, di bawah dak/plafon (jalur stop kontak: lihat denah pipa)', null, null],
+    ['cctv', 'CCTV IP PoE 4 MP outdoor (kerucut = sudut pandang 100°, 7 m)', 0, n((d) => d.t === 'cctv')],
+    ['nvr', 'Switch PoE + mini server (CasaOS, rekam CCTV) di lemari bawah tangga (2 stop kontak)', 0, n((d) => d.nvr)],
+    ['data', 'Kabel LAN CAT6 ke switch PoE (1 kabel per kamera/router), pipa 20 mm, trunk 25 mm', null, null],
     ['coax', 'Kabel coax RG6 antena (splitter di plafon r. keluarga lt2)', null, null],
   ].filter(([k]) => lvl === 'lt1' || !['cctv', 'nvr', 'data'].includes(k));
   const x0 = M + PLAN_W + 40, y0 = M;
@@ -272,7 +273,7 @@ function legenda(lvl) {
     else if (k === 'kwh') s += sym.kwh(cx, cy, col);
     else if (k === 'jalur') s += `<line x1="${cx - 14}" y1="${cy}" x2="${cx + 14}" y2="${cy}" stroke="#444" stroke-width="1.4" stroke-dasharray="6,4"/>`;
     else if (k === 'cctv') s += sym.cctv(cx, cy, BLUE, 0, 0);
-    else if (k === 'nvr') s += sym.stopkontak(cx, cy, RED, 'NVR');
+    else if (k === 'nvr') s += sym.stopkontak(cx, cy, RED, 'PoE');
     else if (k === 'data') s += `<line x1="${cx - 14}" y1="${cy}" x2="${cx + 14}" y2="${cy}" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="8,3,2,3"/>`;
     { const ls = wrap(ket, 78); ls.forEach((t, i) => { s += `<text x="${x0 + 64}" y="${y + i * 12}" font-size="10" fill="${INK}">${esc(t)}</text>`; }); if (ls.length > 1) y += (ls.length - 1) * 12; }
     if (ada != null) s += `<text x="${x0 + LEG_W - 70}" y="${y}" font-size="10.5" font-weight="700" fill="${INK}" text-anchor="end">${ada}</text><text x="${x0 + LEG_W - 18}" y="${y}" font-size="10.5" font-weight="700" fill="${RED}" text-anchor="end">${baru ? '+' + baru : '–'}</text>`;
@@ -283,7 +284,7 @@ function legenda(lvl) {
   s += `<text x="${x0 + 16}" y="${y}" font-size="10.5" font-weight="700" fill="${RED}">REVISI ${TGL} (merah = tambahan / perubahan dari DED)</text>`; y += 18;
   const cat = [
     'Posisi simbol dari gambar DED 1:100 yang dikalibrasi ke tembok model 3D; titik dinding digambar di muka tembok. Tinggi pasang (dari lantai jadi) mengikuti praktik umum/PUIL karena DED tidak mencantumkan tinggi.',
-    'Angka +h.hh di samping simbol = tinggi yang menyimpang dari standar. Jalur kabel digambar skematis (ortogonal) mengikuti DED; kabel NYM dalam pipa PVC 5/8".',
+    'Angka +h.hh di samping simbol = tinggi yang menyimpang dari standar. Jalur kabel digambar skematis (ortogonal) mengikuti DED; kabel dalam pipa conduit 20 mm (rincian di denah pipa).',
     lvl === 'lt1' ? 'Rekomendasi: grup MCB dipisah (penerangan lt1/lt2, stop kontak lt1/lt2, AC lt1, AC lt2, water heater) → box 8 group, 7 MCB; 2200 VA cukup untuk ≤ 2 AC ½ PK + water heater tangki low-watt, kalau 3 AC + pompa sebaiknya 3500 VA.' : 'Rekomendasi: 2 stop kontak AC lt2 dan water heater KTU masing-masing ke grup MCB tersendiri (box ke-2 bisa di selasar lt2). Saklar tunggal = 1 kelompok lampu, ganda = 2 kelompok.',
   ];
   // 4 stop kontak dinding TV digabung jadi satu butir supaya daftar tidak terlalu panjang
@@ -322,6 +323,128 @@ function denah(lvl) {
 <rect width="${W}" height="${H}" fill="#fff"/>
 ${tapak(lvl)}${grid()}${tangga(lvl)}${tembok(lvl)}${ruang(lvl)}${perangkat(lvl)}${legenda(lvl)}
 <text x="${M}" y="${H - 14}" font-size="9" fill="${GREY}">Dibuat otomatis dari data model 3D (scripts/denah-listrik.mjs) · ${TGL}</text>
+</svg>`;
+}
+
+// ---- DENAH PIPA: jalur pipa conduit, T-dus, turunan & kabel per lantai (angka dari scripts/jaringan-listrik.mjs) ----
+const JNG = hitungJaringan();
+const WP = { lampu: '#222', fase: '#222', sk: '#e8590c', ac: '#c2255c', wh: '#c2255c', data: BLUE, coax: UNGU };
+const DASH = { fase: '7,4', ac: '9,3,2,3', wh: '9,3,2,3' };
+const tdusSym = (cx, cy, jenis, col) => jenis === 'cabang' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="${INK}"/>`
+  : jenis === 'lampu' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`
+  : jenis === 'data' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="${BLUE}"/>`
+  : `<rect x="${cx - 5}" y="${cy - 5}" width="10" height="10" fill="#fff" stroke="${col}" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="${col}"/>`;
+function pipaLantai(lvl) {
+  const L = JNG.lvl[lvl];
+  let s = '';
+  const poly = (pts, col, w, dash) => `<polyline points="${pts.map((p) => `${X(p.x)},${Y(p.z)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  for (const j of ['sk', 'ac', 'wh', 'fase', 'lampu']) for (const r of L.runs.filter((q) => q.jenis === j)) s += poly(r.pts, WP[j], j === 'fase' ? 1.6 : 2.2, DASH[j]);
+  for (const q of L.pipaData.filter((q) => !q.turun)) s += poly([q.a, q.b], q.coax ? UNGU : BLUE, q.n > 2 ? 4.5 : 2.2, q.coax ? '2,3' : null);
+  // label trunk LAN 25 mm
+  const t25 = L.pipaData.filter((q) => !q.turun && q.n > 2);
+  if (t25.length) { const q = t25.sort((a, b) => b.panjang - a.panjang)[0]; const tx = X(q.a.x) + 11, ty = Y((q.a.z + q.b.z) / 2); s += `<text x="${tx}" y="${ty}" font-size="9" font-weight="700" fill="${BLUE}" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">pipa 25 mm · 3–5 kabel LAN</text>`; }
+  // pipa turun data (kamera di tembok, switch PoE, kotak TV)
+  for (const q of L.pipaData.filter((q) => q.turun)) s += `<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="3.2" fill="${q.n > 2 ? BLUE : '#fff'}" stroke="${BLUE}" stroke-width="1.4"/>`;
+  // T-dus
+  for (const t of L.tdus) s += tdusSym(X(t.x), Y(t.z), t.jenis, WP[t.fam] || INK);
+  // lampu dinding (dos di tembok) & sorot outdoor
+  for (const d of L.dosDinding) s += `<circle cx="${X(d.x)}" cy="${Y(d.z)}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`;
+  for (const d of L.dosOutdoor) s += `<rect x="${X(d.x) - 4.5}" y="${Y(d.z) - 4.5}" width="9" height="9" fill="#fff" stroke="#2f9e44" stroke-width="1.8"/>`;
+  // box MCB / riser
+  if (lvl === 'lt1') s += `<text x="${X(MCB.x) + 42}" y="${Y(MCB.z) + 8}" font-size="9" font-weight="700" fill="${INK}">↑ ${JNG.tot.nPipaMCB} pipa naik dari box MCB</text><text x="${X(MCB.x) + 42}" y="${Y(MCB.z) + 20}" font-size="9" fill="${INK}">(${JNG.tot.nPipaRiser} terus ke lt2 = riser)</text>`;
+  else s += `<circle cx="${X(MCB.x)}" cy="${Y(MCB.z)}" r="7" fill="#fff" stroke="${INK}" stroke-width="1.8"/><text x="${X(MCB.x)}" y="${Y(MCB.z) + 3}" font-size="8" font-weight="700" text-anchor="middle" fill="${INK}">R</text><text x="${X(MCB.x) + 12}" y="${Y(MCB.z) + 18}" font-size="9" font-weight="700" fill="${INK}">riser ${JNG.tot.nPipaRiser} pipa dari box MCB lt1</text>`;
+  return s;
+}
+function legendaPipa(lvl) {
+  const L = JNG.lvl[lvl], T = JNG.tot, x0 = M + PLAN_W + 40, y0 = M;
+  const nT = (j) => L.tdus.filter((t) => t.jenis === j).length;
+  const r1 = (v) => (Math.round(v * 10) / 10).toLocaleString('id-ID');
+  let s = `<rect x="${x0}" y="${y0}" width="${LEG_W}" height="${PLAN_H}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+  s += `<text x="${x0 + 16}" y="${y0 + 30}" font-size="16" font-weight="700" fill="${INK}">DENAH PIPA, T-DUS &amp; KABEL</text>`;
+  s += `<text x="${x0 + 16}" y="${y0 + 52}" font-size="14" font-weight="700" fill="${INK}">${lvl === 'lt1' ? 'LANTAI 1' : 'LANTAI 2'} — 23-11-2026</text>`;
+  s += `<text x="${x0 + 16}" y="${y0 + 72}" font-size="10" fill="${GREY}">Rumah Mbak Alfi · pipa conduit 20 mm (Lesso, 2,9 m/btg) · 1 m = 60 px · titik &amp; jalur = denah listrik</text>`;
+  s += `<line x1="${x0 + 16}" y1="${y0 + 84}" x2="${x0 + LEG_W - 16}" y2="${y0 + 84}" stroke="${INK}" stroke-width="0.8"/>`;
+  s += `<text x="${x0 + 16}" y="${y0 + 104}" font-size="10" font-weight="700" fill="${INK}">SIMBOL</text><text x="${x0 + 64}" y="${y0 + 104}" font-size="10" font-weight="700" fill="${INK}">KETERANGAN</text><text x="${x0 + LEG_W - 18}" y="${y0 + 104}" font-size="10" font-weight="700" fill="${INK}" text-anchor="end">LANTAI INI</text>`;
+  const garis = (col, w, dash) => (cx, cy) => `<line x1="${cx - 16}" y1="${cy}" x2="${cx + 16}" y2="${cy}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  const m = (v) => r1(v) + ' m';
+  const rows = [
+    [garis('#222', 2.2), 'Pipa jalur lampu (saklar → lampu), kabel NYM 2×1,5 / NYA 1×1,5', m(L.runs.filter((r) => r.jenis === 'lampu').reduce((a, r) => a + r.pts.slice(1).reduce((b, p, i) => b + Math.abs(p.x - r.pts[i].x) + Math.abs(p.z - r.pts[i].z) + Math.abs(p.h - r.pts[i].h), 0), 0))],
+    [garis('#222', 1.6, '7,4'), 'Pipa fase lampu: box MCB → saklar ke saklar (rangkaian)', ''],
+    [garis(WP.sk, 2.2), 'Pipa stop kontak: box MCB → kelompok kotak ke kelompok kotak, NYM 3×2,5', ''],
+    [garis(WP.ac, 2.2, '9,3,2,3'), 'Pipa AC & water heater: langsung dari box MCB (grup sendiri)', ''],
+    [garis(BLUE, 2.2), 'Pipa LAN CAT6 20 mm (1–2 kabel); garis tebal = pipa 25 mm (3–5 kabel)', lvl === 'lt1' ? m(L.pipa.data20) + ' + ' + m(L.pipa.data25) : ''],
+    [garis(UNGU, 1.6, '2,3'), 'Pipa coax antena TV (boleh satu pipa dengan LAN, terpisah dari listrik)', ''],
+    [(cx, cy) => tdusSym(cx, cy, 'lampu'), 'T-dus di titik lampu plafon (sambungan ke lampu)', nT('lampu')],
+    [(cx, cy) => tdusSym(cx, cy, 'cabang'), 'T-dus percabangan jalur lampu (termasuk persilangan 4 arah)', nT('cabang')],
+    [(cx, cy) => tdusSym(cx, cy, 'turun', INK), 'T-dus di atas turunan ke saklar / lampu fasad → 1 pipa turun ke kotak', L.tdus.filter((t) => t.jenis === 'turun' && t.fam === 'lampu').length],
+    [(cx, cy) => tdusSym(cx, cy, 'turun', WP.sk), 'T-dus di atas turunan ke stop kontak (kotak berdampingan ≤ 50 cm = 1 turunan)', L.tdus.filter((t) => t.jenis === 'turun' && t.fam === 'sk').length],
+    [(cx, cy) => tdusSym(cx, cy, 'turun', WP.ac), 'T-dus di atas turunan AC / water heater', L.tdus.filter((t) => t.jenis === 'turun' && (t.fam === 'ac' || t.fam === 'wh')).length],
+    [(cx, cy) => tdusSym(cx, cy, 'data'), 'T-dus cabang kabel LAN / splitter antena', nT('data')],
+    [(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`, 'Dos lampu dinding outdoor (di tembok)', L.dosDinding.length],
+    ...(L.dosOutdoor.length ? [[(cx, cy) => `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="#fff" stroke="#2f9e44" stroke-width="1.8"/>`, 'Dos sambung tahan air IP65 (lampu sorot taman / tanam)', L.dosOutdoor.length]] : []),
+    ...(lvl === 'lt1' ? [[(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="${BLUE}" stroke-width="1.4"/>`, 'Pipa LAN turun ke kamera di tembok / kotak TV; isi biru = turun ke switch PoE (5 kabel)', '']] : []),
+  ];
+  let y = y0 + 128;
+  for (const [f, ket, q] of rows) {
+    s += f(x0 + 34, y - 4);
+    const ls = wrap(ket, 74); ls.forEach((t, i) => { s += `<text x="${x0 + 64}" y="${y + i * 12}" font-size="10" fill="${INK}">${esc(t)}</text>`; });
+    if (q !== '') s += `<text x="${x0 + LEG_W - 18}" y="${y}" font-size="10.5" font-weight="700" fill="${INK}" text-anchor="end">${q}</text>`;
+    y += 14 + ls.length * 12;
+  }
+  // rekap lantai ini
+  y += 4; s += `<line x1="${x0 + 16}" y1="${y}" x2="${x0 + LEG_W - 16}" y2="${y}" stroke="${INK}" stroke-width="0.8"/>`; y += 20;
+  s += `<text x="${x0 + 16}" y="${y}" font-size="10.5" font-weight="700" fill="${INK}">REKAP ${lvl === 'lt1' ? 'LANTAI 1' : 'LANTAI 2'}</text>`; y += 16;
+  const pipaLv = L.pipa.run + L.pipa.turun + L.pipa.data20 + (lvl === 'lt1' ? T.pipaMCB + T.pipaRiser + T.pipaCoaxAntar : 0);
+  const rek = [
+    ['Pipa 20 mm (mendatar ' + m(L.pipa.run) + ', turun ke kotak ' + m(L.pipa.turun) + ', LAN/coax ' + m(L.pipa.data20) + (lvl === 'lt1' ? ', naik dari MCB + riser ' + m(T.pipaMCB + T.pipaRiser + T.pipaCoaxAntar) : '') + ')', m(pipaLv) + ' ≈ ' + Math.ceil((pipaLv * 1.05) / PIPA.panjang) + ' btg'],
+    ...(lvl === 'lt1' ? [['Pipa 25 mm trunk LAN', m(L.pipa.data25) + ' ≈ ' + T.batang25 + ' btg']] : []),
+    ['T-dus (lampu + cabang + atas turunan + LAN)', L.tdus.length + ' pcs'],
+    ['Sok sambungan 20 mm', L.sok + ' pcs'],
+    ['Kabel lampu NYM 2×1,5 (jalur + fase, +10 %)', m((L.kabel.lampu + L.kabel.fase) * 1.1)],
+    ['Kabel stop kontak/AC/WH NYM 3×2,5 (+10 %)', m((L.kabel.sk + L.kabel.ac + L.kabel.wh) * 1.1)],
+    ...(L.kabel.cat6 ? [['Kabel LAN CAT6 (4 kamera + router, +10 %)', m(L.kabel.cat6 * 1.1)]] : []),
+  ];
+  for (const [a, b] of rek) { const ls = wrap(a, 64); ls.forEach((t, i) => { s += `<text x="${x0 + 16}" y="${y + i * 12}" font-size="9.5" fill="${INK}">${esc(t)}</text>`; }); s += `<text x="${x0 + LEG_W - 18}" y="${y}" font-size="10" font-weight="700" fill="${INK}" text-anchor="end">${esc(b)}</text>`; y += 6 + ls.length * 12; }
+  // total rumah vs sudah dibeli
+  y += 6; s += `<line x1="${x0 + 16}" y1="${y}" x2="${x0 + LEG_W - 16}" y2="${y}" stroke="${INK}" stroke-width="0.8"/>`; y += 20;
+  s += `<text x="${x0 + 16}" y="${y}" font-size="10.5" font-weight="700" fill="${RED}">TOTAL RUMAH vs SUDAH DIBELI (nota 23-11)</text>`; y += 16;
+  const K = T.kabel;
+  const tot = [
+    ['Pipa conduit 20 mm', `${T.batang20} btg`, '20 btg', `kurang ${T.batang20 - 20} btg`],
+    ['Pipa 25 mm trunk LAN', `${T.batang25} btg`, '–', `kurang ${T.batang25} btg`],
+    ['T-dus', `${T.tdus} pcs`, '20 pcs', `kurang ${T.tdus - 20} pcs`],
+    ['NYM 2×1,5 / pasangan NYA 1×1,5', `${Math.ceil(K.nym215)} m`, '100 m', `kurang ${Math.ceil(K.nym215) - 100} m`],
+    ['NYM 3×2,5 (sudah: NYM 2×2,5)', `${Math.ceil(K.nym325)} m`, '100 m', `kurang ${Math.ceil(K.nym325) - 100} m + arde`],
+    ['CAT6 / coax RG6', `${Math.ceil(K.cat6 / 5) * 5} / ${Math.ceil(K.coax)} m`, '–', 'belum'],
+  ];
+  const cx = [x0 + 16, x0 + 230, x0 + 320, x0 + LEG_W - 18];
+  s += `<text x="${cx[0]}" y="${y}" font-size="9" font-weight="700" fill="${GREY}">BARANG</text><text x="${cx[1]}" y="${y}" font-size="9" font-weight="700" fill="${GREY}">BUTUH</text><text x="${cx[2]}" y="${y}" font-size="9" font-weight="700" fill="${GREY}">DIBELI</text><text x="${cx[3]}" y="${y}" font-size="9" font-weight="700" fill="${GREY}" text-anchor="end">SISA</text>`; y += 14;
+  for (const [a, b, c, d] of tot) { s += `<text x="${cx[0]}" y="${y}" font-size="9.5" fill="${INK}">${esc(a)}</text><text x="${cx[1]}" y="${y}" font-size="9.5" font-weight="700" fill="${INK}">${esc(b)}</text><text x="${cx[2]}" y="${y}" font-size="9.5" fill="${INK}">${esc(c)}</text><text x="${cx[3]}" y="${y}" font-size="9.5" font-weight="700" fill="${RED}" text-anchor="end">${esc(d)}</text>`; y += 14; }
+  y += 8; s += `<line x1="${x0 + 16}" y1="${y}" x2="${x0 + LEG_W - 16}" y2="${y}" stroke="${INK}" stroke-width="0.8"/>`; y += 20;
+  s += `<text x="${x0 + 16}" y="${y}" font-size="10.5" font-weight="700" fill="${INK}">CATATAN</text>`; y += 16;
+  const cat = [
+    '1 kabel NYM per pipa 20 mm. Turunan saklar berisi fase masuk-keluar + kabel ke lampu: lebih praktis NYA 1×1,5 (±8 kabel per pipa).',
+    'NYM 2×2,5 yang sudah dibeli tanpa arde: tarik NYA 1×2,5 hijau-kuning di pipa yang sama. Netral biru, arde hijau-kuning (PUIL).',
+    'Pipa LAN & antena terpisah dari pipa listrik, T-dus-nya juga terpisah. Tinggalkan senar penarik di tiap pipa.',
+    `Turunan stop kontak dari plafon ±3,2 m > 1 batang (${String(PIPA.panjang).replace('.', ',')} m) → 1 sok. Belokan pakai per, maks 2 belokan 90° antar T-dus.`,
+    'Rute digambar skematis (ortogonal); tukang boleh menggeser selama titik T-dus & turunan tetap. Rincian: docs/kebutuhan-pipa-kabel.md.',
+  ];
+  for (const t of cat) { for (const line of wrap('• ' + t, 92)) { s += `<text x="${x0 + 16}" y="${y}" font-size="9.5" fill="${INK}">${esc(line)}</text>`; y += 13; } y += 3; }
+  // skala batang
+  const sy = Y(19.25), sx = X(0.3);
+  for (let i = 0; i < 5; i++) s += `<rect x="${sx + i * S}" y="${sy}" width="${S}" height="8" fill="${i % 2 ? '#fff' : INK}" stroke="${INK}" stroke-width="0.8"/>`;
+  for (let i = 0; i <= 5; i++) s += `<text x="${sx + i * S}" y="${sy + 22}" font-size="9" text-anchor="middle" fill="${INK}">${i} m</text>`;
+  return s;
+}
+function denahPipa(lvl) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Helvetica, Arial, sans-serif">
+<defs>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="${INK}" stroke-width="1.2"/></pattern>
+  <pattern id="voidfill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="8" height="8" fill="#fff"/><line x1="0" y1="0" x2="0" y2="8" stroke="#bbb" stroke-width="0.8"/></pattern>
+</defs>
+<rect width="${W}" height="${H}" fill="#fff"/>
+${tapak(lvl)}${grid()}${tangga(lvl)}${tembok(lvl)}${ruang(lvl)}<g opacity="0.3">${perangkat(lvl, true)}</g>${pipaLantai(lvl)}${legendaPipa(lvl)}
+<text x="${M}" y="${H - 14}" font-size="9" fill="${GREY}">Dibuat otomatis dari data model 3D (scripts/denah-listrik.mjs + jaringan-listrik.mjs) · 23-11-2026</text>
 </svg>`;
 }
 
@@ -409,11 +532,11 @@ tr.rev td.id, tr.rev td.ket { color: #c8102e; } .kecil { font-size: 9px; color: 
   writeFileSync(join(OUT, 'daftar-lampu.md'), mdL); console.log('tulis daftar-lampu.md', TITIK_LAMPU.length, 'titik');
   daftarHtml = html; // dicetak setelah SVG denah jadi (lihat bawah): daftar (A4) + denah lt1 & lt2 (A3)
 }
-for (const lvl of ['lt1', 'lt2']) {
-  const svg = join(OUT, `denah-listrik-${lvl}.svg`); writeFileSync(svg, denah(lvl));
+for (const [nama, fn] of [['denah-listrik', denah], ['denah-pipa', denahPipa]]) for (const lvl of ['lt1', 'lt2']) {
+  const svg = join(OUT, `${nama}-${lvl}.svg`); writeFileSync(svg, fn(lvl));
   console.log('tulis', svg);
   if (existsSync(chrome)) {
-    const png = join(OUT, `denah-listrik-${lvl}.png`);
+    const png = join(OUT, `${nama}-${lvl}.png`);
     spawnSync(chrome, ['--headless=new', '--hide-scrollbars', `--window-size=${W},${H}`, '--force-device-scale-factor=1.5', `--screenshot=${png}`, `--user-data-dir=/tmp/rumah-denah-${process.pid}`, `file://${svg}`], { stdio: 'ignore', timeout: 60000 });
     console.log(existsSync(png) ? 'png ok' : 'png gagal', png);
   }
@@ -421,10 +544,10 @@ for (const lvl of ['lt1', 'lt2']) {
 // ---- PDF cetak gabungan: daftar kotak (A4 tegak) + denah listrik lt1 & lt2 (A3 tegak, halaman bernama CSS) ----
 {
   const svgB64 = (lvl) => Buffer.from(denah(lvl)).toString('base64');
-  const halamanDenah = (lvl) => `<section class="denah"><img alt="Denah instalasi listrik ${lvl}" src="data:image/svg+xml;base64,${svgB64(lvl)}"></section>`;
+  const halamanDenah = (lvl, fn = denah) => `<section class="denah"><img alt="Denah ${lvl}" src="data:image/svg+xml;base64,${Buffer.from(fn(lvl)).toString('base64')}"></section>`;
   const cetak = daftarHtml.replace('</style>', `@page denah { size: A3 portrait; margin: 8mm; }
 section.denah { page: denah; page-break-before: always; } section.denah img { width: 100%; height: auto; display: block; }
-</style>`).replace('</body>', `${halamanDenah('lt1')}${halamanDenah('lt2')}</body>`);
+</style>`).replace('</body>', `${halamanDenah('lt1')}${halamanDenah('lt2')}${halamanDenah('lt1', denahPipa)}${halamanDenah('lt2', denahPipa)}</body>`);
   const htmlPath = join(OUT, 'daftar-kotak.html'); writeFileSync(htmlPath, cetak);
   if (existsSync(chrome)) {
     const pdf = join(OUT, 'daftar-kotak.pdf');

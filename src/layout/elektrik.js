@@ -205,6 +205,8 @@ export const JALUR = [
   { lvl: 'lt1', data: true, pts: [[7.85, 13.4], [6.6, 13.4], [6.6, 13.25], [3.4, 13.25]] },
   { lvl: 'lt1', data: true, pts: [[3.4, 13.25], [2.9, 13.25], [2.25, 13.25], [2.25, 11.3]] }, // CCTV-3 lewat plafon teras depan lalu bawah balkon samping
   { lvl: 'lt1', data: true, pts: [[7.85, 9.5], [7.85, 3.56], [7.85, 2.6], [9.876, 2.6]] },
+  // CAT6 router di dinding TV ↔ switch PoE / mini server di lemari bawah tangga: cabang dari trunk, turun di pipa yang sama dengan coax antena (keduanya kabel lemah)
+  { lvl: 'lt1', data: true, router: true, pts: [[7.85, 11.18], [6.6, 11.18], [6.679, 11.18]] },
   // coax antena TV: splitter 2 way di plafon r. keluarga lt2 (9.44, 12.19); kabel dari antena di atap turun ke splitter.
   // Cabang 1 → stop kontak antena bawah meja lt2; cabang 2 → menyusur plafon lt2 ke tembok TV (x 6,5–6,68), turun di dalam tembok ke plafon lt1, lalu ke stop kontak antena bawah TV.
   { lvl: 'lt2', coax: true, pts: [[9.44, 12.19], [9.876, 12.19]] },
@@ -252,7 +254,7 @@ for (const lvl of ['lt1', 'lt2']) {
   list.forEach((k, i) => {
     const id = `${lvl === 'lt1' ? 1 : 2}-${String(i + 1).padStart(2, '0')}`;
     k.d.id = id;
-    KOTAK.push({ id, lvl, ruang: k.ruang, t: k.d.t, isi: ISI[k.d.t] + (k.d.tukar ? ' tukar' : k.d.ac ? ' AC' : k.d.wh ? ' water heater (IP44)' : k.d.nvr ? ' (NVR/router)' : ''), x: k.d.x, z: k.d.z, n: k.d.n, h: k.d.h, baru: !!k.d.baru, rev: !!k.d.rev, r: k.d.r });
+    KOTAK.push({ id, lvl, ruang: k.ruang, t: k.d.t, isi: ISI[k.d.t] + (k.d.tukar ? ' tukar' : k.d.ac ? ' AC' : k.d.wh ? ' water heater (IP44)' : k.d.nvr ? ' (switch PoE / mini server)' : ''), x: k.d.x, z: k.d.z, n: k.d.n, h: k.d.h, baru: !!k.d.baru, rev: !!k.d.rev, r: k.d.r });
   });
 }
 

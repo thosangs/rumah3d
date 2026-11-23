@@ -21,8 +21,8 @@ ID kotak yang sama dipakai di tiga tempat supaya bisa dicocokkan saat evaluasi: 
 | **1-11** | R. makan | 2 saklar | 1.40 | 6.30, 6.94 | tembok depan ruang (muka ke −z / ke belakang) | ruang makan, tembok toilet → lampu dapur, r. makan, lorong |
 | **1-12** | Pintu belakang (r. makan) | 2 saklar | 1.40 | 7.70, 3.56 | tembok belakang ruang (muka ke +z / ke depan) | 🔴 REVISI: saklar ganda di kanan pintu belakang → lampu teras belakang + area jemur (DED: ganda; kotak Panasonic 2 saklar) |
 | **1-13** | Pintu belakang (r. makan) | 1 saklar tukar | 1.40 | 7.80, 3.56 | tembok belakang ruang (muka ke +z / ke depan) | 🔴 BARU: saklar tukar (two-way) lampu tangga/void, kotak kedua di kanan saklar ganda pintu belakang |
-| **1-14** | Lemari bawah tangga | 1 stop kontak (NVR/router) | 0.40 | 9.88, 8.35 | tembok kanan (muka ke kiri) | 🔴 BARU: stop kontak NVR 4 ch PoE, di dalam lemari bawah tangga (bagian tinggi dekat r. keluarga) |
-| **1-15** | Lemari bawah tangga | 1 stop kontak (NVR/router) | 0.40 | 9.88, 8.45 | tembok kanan (muka ke kiri) | 🔴 BARU: stop kontak router/switch, kotak kedua di samping stop kontak NVR |
+| **1-14** | Lemari bawah tangga | 1 stop kontak (switch PoE / mini server) | 0.40 | 9.88, 8.35 | tembok kanan (muka ke kiri) | 🔴 BARU: stop kontak NVR 4 ch PoE, di dalam lemari bawah tangga (bagian tinggi dekat r. keluarga) |
+| **1-15** | Lemari bawah tangga | 1 stop kontak (switch PoE / mini server) | 0.40 | 9.88, 8.45 | tembok kanan (muka ke kiri) | 🔴 BARU: stop kontak router/switch, kotak kedua di samping stop kontak NVR |
 | **1-16** | Toilet | 1 stop kontak water heater (IP44) | 1.82 | 4.45, 7.09 | tembok belakang ruang (muka ke +z / ke depan) | 🔴 BARU: stop kontak water heater toilet lt1 (IP44), tembok sisi r. makan, kanan unit; 1,9 m di atas lantai toilet (−0,03) |
 | **1-17** | Lorong | 1 saklar | 1.40 | 5.42, 8.44 | tembok depan ruang (muka ke −z / ke belakang) | lorong depan toilet → lampu toilet |
 | **1-18** | KT1 | 1 stop kontak | 0.40 | 4.99, 8.56 | tembok belakang ruang (muka ke +z / ke depan) | KT1, tembok belakang (kiri pintu) |
@@ -73,7 +73,7 @@ ID kotak yang sama dipakai di tiga tempat supaya bisa dicocokkan saat evaluasi: 
 
 | Isi kotak | Jumlah |
 |---|---|
-| Kotak 1 stop kontak (termasuk 3 AC, 2 water heater IP44, 2 NVR) | 37 |
+| Kotak 1 stop kontak (termasuk 3 AC, 2 water heater IP44, 0 NVR) | 37 |
 | Kotak 1 saklar (termasuk 2 saklar tukar) | 7 |
 | Kotak 2 saklar | 9 |
 | Kotak stop kontak antena TV (coax) | 2 |
