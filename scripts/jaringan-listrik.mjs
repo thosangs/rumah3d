@@ -238,11 +238,12 @@ export function hitungJaringan() {
         }
       }
     }
-    if (jc.length && lvl === 'lt2') L.tdus.push({ x: jc[0].pts[0].x, z: jc[0].pts[0].z, jenis: 'data', splitter: true });
+    if (jc.length && lvl === 'lt2') L.tdus.push({ x: jc[0].pts[0].x, z: jc[0].pts[0].z, jenis: 'coax' }); // dos splitter antena 2 way
     // ---- pipa 20 / 25 mm ----
     const pipaRun = L.runs.reduce((m, r) => m + panjang(r.pts), 0);
     const pipaTurun = kAll.reduce((m, c) => m + c.turun + c.link, 0);
     const p20d = L.pipaData.filter((q) => q.n <= 2).reduce((m, q) => m + q.panjang, 0);
+    const pCoax = L.pipaData.filter((q) => q.coax && !(q.turun && q.n > 1)).reduce((m, q) => m + q.panjang, 0); // turunan bersama LAN dihitung di LAN
     const p25d = L.pipaData.filter((q) => q.n > 2).reduce((m, q) => m + q.panjang, 0);
     // sok: ruas pipa lebih panjang dari 1 batang perlu disambung (ruas putus di tiap T-dus / kotak)
     const sok = (m) => Math.max(0, Math.ceil((m * POTONG) / PIPA.panjang) - 1);
@@ -250,7 +251,7 @@ export function hitungJaringan() {
     L.sok = L.runs.flatMap((r) => potong(r.pts)).reduce((m, x) => m + sok(x), 0) + kAll.reduce((m, c) => m + sok(c.turun), 0) + L.pipaData.reduce((m, q) => m + sok(q.panjang), 0);
     const klem = L.runs.reduce((m, r) => m + datar(r.pts), 0) + L.pipaData.filter((q) => !q.turun).reduce((m, q) => m + Math.abs(q.a.x - q.b.x) + Math.abs(q.a.z - q.b.z), 0);
     Object.assign(L, {
-      klaster: kAll, pipa: { run: pipaRun, turun: pipaTurun, data20: p20d, data25: p25d },
+      klaster: kAll, pipa: { run: pipaRun, turun: pipaTurun, data20: p20d, data25: p25d, lan20: p20d - pCoax, coax: pCoax },
       kabel: { lampu: mLampu, fase: mFase, sk: mSK, ac: mAC, wh: mWH, cat6: mCat6, coax: mCoax },
       klemM: klem, titikLampu: LAMPU.filter((l) => l.lvl === lvl).length + L.dosDinding.length,
       titikKotak: PERANGKAT.filter((d) => d.lvl === lvl && (isSaklar(d) || d.t === 'stopkontak')).length,
@@ -258,7 +259,7 @@ export function hitungJaringan() {
     out.lvl[lvl] = L;
     tot.pipa20 += pipaRun + pipaTurun + p20d; tot.pipa25 += p25d; tot.klemM += klem;
     tot.tdusLampu += L.tdus.filter((t) => t.jenis === 'lampu').length; tot.tdusCabang += L.tdus.filter((t) => t.jenis === 'cabang').length;
-    tot.tdusTurun += L.tdus.filter((t) => t.jenis === 'turun').length; tot.tdusData += L.tdus.filter((t) => t.jenis === 'data').length;
+    tot.tdusTurun += L.tdus.filter((t) => t.jenis === 'turun').length; tot.tdusData += L.tdus.filter((t) => t.jenis === 'data' || t.jenis === 'coax').length;
     tot.sok = (tot.sok || 0) + L.sok; tot.dosDinding += L.dosDinding.length; tot.dosOutdoor += L.dosOutdoor.length;
     tot.mLampu += mLampu; tot.mFase += mFase; tot.mSK += mSK; tot.mAC += mAC; tot.mWH += mWH; tot.mCat6 += mCat6; tot.mCoax += mCoax;
     tot.titikLampu += L.titikLampu; tot.titikKotak += L.titikKotak;

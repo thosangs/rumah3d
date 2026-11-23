@@ -36,7 +36,7 @@ const R = [
   [`${PIPA.d20}, 2,9 m/btg`, T.batang20, 'btg', 20, 14000, 'nota', `${m(T.pipa20)} + 5 % potongan`],
   [`${PIPA.d25} — trunk kabel LAN (3–5 kabel)`, T.batang25, 'btg', 0, 20000, '≈', `${r1(T.pipa25)} m: lemari bawah tangga → simpang kabel CCTV`],
   ['Sok sambungan pipa 20 mm', T.sok, 'pcs', 0, 1500, '≈', 'ruas yang lebih panjang dari 1 batang, termasuk turunan > 2,9 m'],
-  ['T-dus (dos cabang) putih', T.tdus, 'pcs', 20, 3500, 'nota', `${T.tdusLampu} titik lampu plafon + ${T.tdusCabang} percabangan + ${T.tdusTurun} di atas turunan saklar/stop kontak + ${T.tdusData} data/coax`],
+  ['T-dus (dos cabang) putih', T.tdus, 'pcs', 20, 3500, 'nota', `${T.tdusLampu} titik lampu plafon + ${T.tdusCabang} percabangan + ${T.tdusTurun} di atas turunan saklar/stop kontak + ${T.tdusData} LAN/splitter antena`],
   ['Klem pipa 20 mm (jarak ±1 m)', T.klem, 'pcs', null, 300, '≈', 'pipa mendatar di bawah dak/kanopi; pipa tanam di tembok tidak perlu klem. Cek isi per bungkus No. 10 & No. 17/19'],
   ['Inbow dos kotak (stop kontak/saklar Panasonic)', nKotak, 'pcs', 0, 4000, '≈', 'lihat daftar-kotak.md'],
   ['Dos lampu dinding outdoor (inbow bulat / T-dus di tembok)', T.dosDinding, 'pcs', 0, 3500, '≈', `${nSconce} lampu dinding`],
@@ -68,7 +68,8 @@ const L1 = J.lvl.lt1, L2 = J.lvl.lt2;
 const baris = (label, a, b, fmt = r1, tot) => { md += `| ${label} | ${fmt(a)} | ${fmt(b)} | ${fmt(tot ?? a + b)} |\n`; };
 baris('Pipa mendatar listrik (plafon, kanopi, tembok pagar) — m', L1.pipa.run, L2.pipa.run);
 baris('Pipa turun ke kotak saklar / stop kontak / lampu dinding — m', L1.pipa.turun, L2.pipa.turun);
-baris('Pipa data & coax 20 mm — m', L1.pipa.data20, L2.pipa.data20);
+baris('Pipa LAN 20 mm — m (lt2 tidak ada kabel LAN)', L1.pipa.lan20, L2.pipa.lan20);
+baris('Pipa coax antena 20 mm — m', L1.pipa.coax, L2.pipa.coax);
 md += `| Pipa naik dari box MCB ke plafon (${T.nPipaMCB} kabel × ${r1(T.pipaMCB / T.nPipaMCB)} m) — m | ${r1(T.pipaMCB)} | | ${r1(T.pipaMCB)} |\n`;
 md += `| Riser lt1 → lt2 (${T.nPipaRiser} pipa × ${RISER} m: fase lampu, stop kontak, AC, water heater, traveller) + coax antar lantai — m | ${r1(T.pipaRiser + T.pipaCoaxAntar)} | | ${r1(T.pipaRiser + T.pipaCoaxAntar)} |\n`;
 md += `| **Pipa 20 mm total** | | | **${r1(T.pipa20)} m → ${T.batang20} btg** |\n`;
@@ -77,7 +78,7 @@ const nT = (L, j) => L.tdus.filter((t) => t.jenis === j).length;
 baris('T-dus titik lampu plafon', nT(L1, 'lampu'), nT(L2, 'lampu'), String);
 baris('T-dus percabangan jalur lampu', nT(L1, 'cabang'), nT(L2, 'cabang'), String);
 baris('T-dus di atas turunan (saklar, stop kontak, AC, water heater, lampu fasad)', nT(L1, 'turun'), nT(L2, 'turun'), String);
-baris('T-dus data / splitter antena', nT(L1, 'data'), nT(L2, 'data'), String);
+baris('T-dus cabang LAN / dos splitter antena', nT(L1, 'data') + nT(L1, 'coax'), nT(L2, 'data') + nT(L2, 'coax'), String);
 baris('Inbow dos kotak', KOTAK.filter((k) => k.lvl === 'lt1').length, KOTAK.filter((k) => k.lvl === 'lt2').length, String);
 baris('Jalur kabel lampu (sebelum +10 %) — m', L1.kabel.lampu + L1.kabel.fase, L2.kabel.lampu + L2.kabel.fase);
 baris('Jalur kabel stop kontak + AC + WH (sebelum +10 %) — m', L1.kabel.sk + L1.kabel.ac + L1.kabel.wh, L2.kabel.sk + L2.kabel.ac + L2.kabel.wh);

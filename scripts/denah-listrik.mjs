@@ -333,6 +333,7 @@ const DASH = { fase: '7,4', ac: '9,3,2,3', wh: '9,3,2,3' };
 const tdusSym = (cx, cy, jenis, col) => jenis === 'cabang' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="${INK}"/>`
   : jenis === 'lampu' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`
   : jenis === 'data' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="${BLUE}"/>`
+  : jenis === 'coax' ? `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="${UNGU}"/>`
   : `<rect x="${cx - 5}" y="${cy - 5}" width="10" height="10" fill="#fff" stroke="${col}" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="${col}"/>`;
 function pipaLantai(lvl) {
   const L = JNG.lvl[lvl];
@@ -344,7 +345,7 @@ function pipaLantai(lvl) {
   const t25 = L.pipaData.filter((q) => !q.turun && q.n > 2);
   if (t25.length) { const q = t25.sort((a, b) => b.panjang - a.panjang)[0]; const tx = X(q.a.x) + 11, ty = Y((q.a.z + q.b.z) / 2); s += `<text x="${tx}" y="${ty}" font-size="9" font-weight="700" fill="${BLUE}" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">pipa 25 mm · 3–5 kabel LAN</text>`; }
   // pipa turun data (kamera di tembok, switch PoE, kotak TV)
-  for (const q of L.pipaData.filter((q) => q.turun)) s += `<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="3.2" fill="${q.n > 2 ? BLUE : '#fff'}" stroke="${BLUE}" stroke-width="1.4"/>`;
+  for (const q of L.pipaData.filter((q) => q.turun)) { const coaxSaja = q.coax && q.n === 1, col = coaxSaja ? UNGU : BLUE; s += `<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="3.2" fill="${q.n > 2 ? BLUE : '#fff'}" stroke="${col}" stroke-width="1.4"/>`; if (q.tv && !coaxSaja) s += `<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="1.3" fill="${UNGU}"/>`; }
   // T-dus
   for (const t of L.tdus) s += tdusSym(X(t.x), Y(t.z), t.jenis, WP[t.fam] || INK);
   // lampu dinding (dos di tembok) & sorot outdoor
@@ -372,17 +373,19 @@ function legendaPipa(lvl) {
     [garis('#222', 1.6, '7,4'), 'Pipa fase lampu: box MCB → saklar, bercabang di T-dus', ''],
     [garis(WP.sk, 2.2), 'Pipa stop kontak: box MCB → kelompok kotak, bercabang di T-dus, NYM 3×2,5', ''],
     [garis(WP.ac, 2.2, '9,3,2,3'), 'Pipa AC & water heater: langsung dari box MCB (grup sendiri)', ''],
-    [garis(BLUE, 2.2), 'Pipa LAN CAT6 20 mm (1–2 kabel); garis tebal = pipa 25 mm (3–5 kabel)', lvl === 'lt1' ? m(L.pipa.data20) + ' + ' + m(L.pipa.data25) : ''],
-    [garis(UNGU, 1.6, '2,3'), 'Pipa coax antena TV (boleh satu pipa dengan LAN, terpisah dari listrik)', ''],
+    ...(L.pipa.lan20 + L.pipa.data25 > 0 ? [[garis(BLUE, 2.2), 'Pipa LAN CAT6 20 mm (1–2 kabel); garis tebal = pipa 25 mm (3–5 kabel)', m(L.pipa.lan20) + ' + ' + m(L.pipa.data25)]] : []),
+    [garis(UNGU, 1.6, '2,3'), lvl === 'lt1' ? 'Pipa coax antena TV dari lt2, turun bersama kabel LAN router di dinding TV (terpisah dari listrik)' : 'Pipa coax antena TV: antena di atap → splitter → kotak antena meja kerja lt2 & dinding TV lt1. Lantai 2 tidak ada kabel LAN.', m(L.pipa.coax)],
     [(cx, cy) => tdusSym(cx, cy, 'lampu'), 'T-dus di titik lampu plafon (sambungan ke lampu)', nT('lampu')],
     [(cx, cy) => tdusSym(cx, cy, 'cabang'), 'T-dus percabangan jalur lampu (termasuk persilangan 4 arah)', nT('cabang')],
     [(cx, cy) => tdusSym(cx, cy, 'turun', INK), 'T-dus di atas turunan ke saklar / lampu fasad → 1 pipa turun ke kotak', L.tdus.filter((t) => t.jenis === 'turun' && t.fam === 'lampu').length],
     [(cx, cy) => tdusSym(cx, cy, 'turun', WP.sk), 'T-dus di atas turunan ke stop kontak (kotak berdampingan ≤ 50 cm = 1 turunan)', L.tdus.filter((t) => t.jenis === 'turun' && t.fam === 'sk').length],
     [(cx, cy) => tdusSym(cx, cy, 'turun', WP.ac), 'T-dus di atas turunan AC / water heater', L.tdus.filter((t) => t.jenis === 'turun' && (t.fam === 'ac' || t.fam === 'wh')).length],
-    [(cx, cy) => tdusSym(cx, cy, 'data'), 'T-dus cabang kabel LAN / splitter antena', nT('data')],
+    ...(nT('data') ? [[(cx, cy) => tdusSym(cx, cy, 'data'), 'T-dus cabang kabel LAN', nT('data')]] : []),
+    ...(nT('coax') ? [[(cx, cy) => tdusSym(cx, cy, 'coax'), 'Dos splitter antena TV 2 arah (di plafon)', nT('coax')]] : []),
     [(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`, 'Dos lampu dinding outdoor (di tembok)', L.dosDinding.length],
     ...(L.dosOutdoor.length ? [[(cx, cy) => `<rect x="${cx - 4.5}" y="${cy - 4.5}" width="9" height="9" fill="#fff" stroke="#2f9e44" stroke-width="1.8"/>`, 'Dos sambung tahan air IP65 (lampu sorot taman / tanam)', L.dosOutdoor.length]] : []),
-    ...(lvl === 'lt1' ? [[(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="${BLUE}" stroke-width="1.4"/>`, 'Pipa LAN turun ke kamera di tembok / kotak TV; isi biru = turun ke switch PoE (5 kabel)', '']] : []),
+    ...(lvl === 'lt1' ? [[(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="${BLUE}" stroke-width="1.4"/>`, 'Pipa LAN turun ke kamera di tembok / kotak TV (titik ungu = coax ikut di pipa ini); isi biru = turun ke switch PoE (5 kabel)', '']]
+      : [[(cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="${UNGU}" stroke-width="1.4"/>`, 'Pipa coax turun ke kotak antena TV', '']]),
   ];
   let y = y0 + 128;
   for (const [f, ket, q] of rows) {
@@ -396,9 +399,9 @@ function legendaPipa(lvl) {
   s += `<text x="${x0 + 16}" y="${y}" font-size="10.5" font-weight="700" fill="${INK}">REKAP ${lvl === 'lt1' ? 'LANTAI 1' : 'LANTAI 2'}</text>`; y += 16;
   const pipaLv = L.pipa.run + L.pipa.turun + L.pipa.data20 + (lvl === 'lt1' ? T.pipaMCB + T.pipaRiser + T.pipaCoaxAntar : 0);
   const rek = [
-    ['Pipa 20 mm (mendatar ' + m(L.pipa.run) + ', turun ke kotak ' + m(L.pipa.turun) + ', LAN/coax ' + m(L.pipa.data20) + (lvl === 'lt1' ? ', naik dari MCB + riser ' + m(T.pipaMCB + T.pipaRiser + T.pipaCoaxAntar) : '') + ')', m(pipaLv) + ' ≈ ' + Math.ceil((pipaLv * 1.05) / PIPA.panjang) + ' btg'],
+    ['Pipa 20 mm (mendatar ' + m(L.pipa.run) + ', turun ke kotak ' + m(L.pipa.turun) + (L.pipa.lan20 ? ', LAN ' + m(L.pipa.lan20) : '') + ', coax ' + m(L.pipa.coax) + (lvl === 'lt1' ? ', naik dari MCB + riser ' + m(T.pipaMCB + T.pipaRiser + T.pipaCoaxAntar) : '') + ')', m(pipaLv) + ' ≈ ' + Math.ceil((pipaLv * 1.05) / PIPA.panjang) + ' btg'],
     ...(lvl === 'lt1' ? [['Pipa 25 mm trunk LAN', m(L.pipa.data25) + ' ≈ ' + T.batang25 + ' btg']] : []),
-    ['T-dus (lampu + cabang + atas turunan + LAN)', L.tdus.length + ' pcs'],
+    [lvl === 'lt1' ? 'T-dus (lampu + cabang + atas turunan + LAN)' : 'T-dus (lampu + cabang + atas turunan + splitter antena)', L.tdus.length + ' pcs'],
     ['Sok sambungan 20 mm', L.sok + ' pcs'],
     ['Kabel lampu NYM 2×1,5 (jalur + fase, +10 %)', m((L.kabel.lampu + L.kabel.fase) * 1.1)],
     ['Kabel stop kontak/AC/WH NYM 3×2,5 (+10 %)', m((L.kabel.sk + L.kabel.ac + L.kabel.wh) * 1.1)],

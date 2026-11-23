@@ -9,7 +9,7 @@ Dihitung otomatis oleh `scripts/pipa-listrik.mjs` dari data titik & jalur di mod
 | Pipa conduit 20 mm (3/4"), 2,9 m/btg | 156 btg | 20 btg | **136 btg** | Rp 1.904.000 | 430 m + 5 % potongan |
 | Pipa conduit 25 mm (1") — trunk kabel LAN (3–5 kabel) | 4 btg | – | **4 btg** | ≈ Rp 80.000 | 10,2 m: lemari bawah tangga → simpang kabel CCTV |
 | Sok sambungan pipa 20 mm | 76 pcs | – | **76 pcs** | ≈ Rp 114.000 | ruas yang lebih panjang dari 1 batang, termasuk turunan > 2,9 m |
-| T-dus (dos cabang) putih | 97 pcs | 20 pcs | **77 pcs** | Rp 269.500 | 41 titik lampu plafon + 11 percabangan + 41 di atas turunan saklar/stop kontak + 4 data/coax |
+| T-dus (dos cabang) putih | 97 pcs | 20 pcs | **77 pcs** | Rp 269.500 | 41 titik lampu plafon + 11 percabangan + 41 di atas turunan saklar/stop kontak + 4 LAN/splitter antena |
 | Klem pipa 20 mm (jarak ±1 m) | 268 pcs | cek isi | cek | ≈ Rp 80.400 | pipa mendatar di bawah dak/kanopi; pipa tanam di tembok tidak perlu klem. Cek isi per bungkus No. 10 & No. 17/19 |
 | Inbow dos kotak (stop kontak/saklar Panasonic) | 55 pcs | – | **55 pcs** | ≈ Rp 220.000 | lihat daftar-kotak.md |
 | Dos lampu dinding outdoor (inbow bulat / T-dus di tembok) | 10 pcs | – | **10 pcs** | ≈ Rp 35.000 | 10 lampu dinding |
@@ -32,7 +32,8 @@ Belanja 23-11 untuk listrik: Rp 3.493.500 (besi beton Rp 1.310.000 tidak dihitun
 |---|---:|---:|---:|
 | Pipa mendatar listrik (plafon, kanopi, tembok pagar) — m | 160,2 | 97,3 | 257,5 |
 | Pipa turun ke kotak saklar / stop kontak / lampu dinding — m | 54,4 | 42,9 | 97,3 |
-| Pipa data & coax 20 mm — m | 25,9 | 6,3 | 32,2 |
+| Pipa LAN 20 mm — m (lt2 tidak ada kabel LAN) | 22 | 0 | 22 |
+| Pipa coax antena 20 mm — m | 3,9 | 6,3 | 10,2 |
 | Pipa naik dari box MCB ke plafon (9 kabel × 1,9 m) — m | 16,7 | | 16,7 |
 | Riser lt1 → lt2 (6 pipa × 3.8 m: fase lampu, stop kontak, AC, water heater, traveller) + coax antar lantai — m | 26,4 | | 26,4 |
 | **Pipa 20 mm total** | | | **430,1 m → 156 btg** |
@@ -40,7 +41,7 @@ Belanja 23-11 untuk listrik: Rp 3.493.500 (besi beton Rp 1.310.000 tidak dihitun
 | T-dus titik lampu plafon | 22 | 19 | 41 |
 | T-dus percabangan jalur lampu | 9 | 2 | 11 |
 | T-dus di atas turunan (saklar, stop kontak, AC, water heater, lampu fasad) | 22 | 19 | 41 |
-| T-dus data / splitter antena | 3 | 1 | 4 |
+| T-dus cabang LAN / dos splitter antena | 3 | 1 | 4 |
 | Inbow dos kotak | 32 | 23 | 55 |
 | Jalur kabel lampu (sebelum +10 %) — m | 155,9 | 106,8 | 262,8 |
 | Jalur kabel stop kontak + AC + WH (sebelum +10 %) — m | 85,8 | 81,6 | 167,4 |
