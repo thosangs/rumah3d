@@ -74,6 +74,25 @@ export const AREA = [
     render: [{ kotak: true, x0: 2.902, x1: 3.282, z0: 13.402, z1: 13.602, y0: 3.80, y1: 6.25 }] },
 ];
 
+// Opsi plafon INDOOR dengan WPC (spek sama dengan outdoor). Ukuran bersih ruangan dari model (as tembok ± 7,5 cm; tepi tangga
+// & void lt1 dari model SKP: void mulai x ±8,0, tepi lantai lt2 z ±9,3). bujur = arah papan = bentang pendek ruangan (tanpa
+// sambungan), semua papan sejajar sumbu x supaya ruang yang menyambung tanpa tembok (dapur – sisi tangga – r. keluarga) searah.
+// lis = tepi yang perlu lis (pertemuan dengan tembok / tepi bebas); tepi terbuka ke ruang sebelah (papan menerus) tidak.
+export const AREA_INDOOR = [
+  { id: 'I1', lvl: 'lt1', nama: 'Dapur + r. makan', ukur: [{ lintang: 3.35, bujur: 3.35 }], lis: [3.35, 3.35, 3.35], catatan: 'terbuka ke sisi tangga (x 6,5)' },
+  { id: 'I2', lvl: 'lt1', nama: 'Toilet lt1', ukur: [{ lintang: 1.35, bujur: 1.60 }], lis: [1.35, 1.35, 1.60, 1.60] },
+  { id: 'I3', lvl: 'lt1', nama: 'Lorong depan toilet', ukur: [{ lintang: 1.35, bujur: 1.60 }], lis: [1.60, 1.60, 1.35], catatan: 'terbuka ke sisi tangga' },
+  { id: 'I4', lvl: 'lt1', nama: 'Kamar tidur 1', ukur: [{ lintang: 3.35, bujur: 3.35 }], lis: [3.35, 3.35, 3.35, 3.35] },
+  { id: 'I5', lvl: 'lt1', nama: 'R. makan sisi tangga (x 6,5–8,0)', ukur: [{ lintang: 5.725, bujur: 1.425 }], memanjang: [{ lintang: 1.425, bujur: 5.725 }], lis: [5.725, 5.725, 1.425], catatan: 'tepi tangga (x 8,0) = tepi bebas, pakai lis' },
+  { id: 'I6', lvl: 'lt1', nama: 'Ruang keluarga', ukur: [{ lintang: 4.125, bujur: 3.35 }], memanjang: [{ lintang: 3.35, bujur: 4.125 }], lis: [4.125, 4.125, 3.35, 3.35 - 1.425], catatan: 'dari tepi lantai lt2 (z 9,3) sampai tembok depan' },
+  { id: 'I7', lvl: 'lt2', nama: 'Kamar tidur 2', ukur: [{ lintang: 3.35, bujur: 3.35 }], lis: [3.35, 3.35, 3.35, 3.35] },
+  { id: 'I8', lvl: 'lt2', nama: 'Toilet kiri (KTU)', ukur: [{ lintang: 1.35, bujur: 1.60 }], lis: [1.35, 1.35, 1.60, 1.60] },
+  { id: 'I9', lvl: 'lt2', nama: 'Toilet kanan', ukur: [{ lintang: 1.35, bujur: 1.60 }], lis: [1.35, 1.35, 1.60, 1.60] },
+  { id: 'I10', lvl: 'lt2', nama: 'KT utama', ukur: [{ lintang: 3.35, bujur: 3.35 }], lis: [3.35, 3.35, 3.35, 3.35] },
+  { id: 'I11', lvl: 'lt2', nama: 'Selasar + atas void tangga + r. keluarga lt2', ukur: [{ lintang: 9.85, bujur: 3.35 }], memanjang: [{ lintang: 3.35, bujur: 9.85 }], lis: [9.85, 9.85, 3.35, 3.35, 9.85], catatan: 'plafon sisi kanan (x ≥ 8,6) turun ke 3,05 m: + lis siku di sudut luar' },
+  { id: 'I12', lvl: 'lt2', nama: 'Sisi tegak plafon turun lt2 (x 8,6, tinggi 0,35)', ukur: [{ lintang: 9.85, bujur: 0.35 }], lis: [], catatan: 'potongan pendek dari sisa potong' },
+];
+
 // Lis profil Duma (aksesoris, dipesan per lonjor). Panjang lis plafon dari tukang.
 export const LIS = {
   panjang: 145, sumber: 'tukang',

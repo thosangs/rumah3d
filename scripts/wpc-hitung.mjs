@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRODUK, AREA, LIS } from '../src/layout/wpc.js';
+import { PRODUK, AREA, LIS, AREA_INDOOR } from '../src/layout/wpc.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const POTONG = 0.01; // tambahan per potongan: rapikan ujung / gergaji
@@ -56,10 +56,10 @@ function paket({ tetap, panjang }, ambang) {
 }
 const luas = (rects) => rects.reduce((s, r) => s + r.lintang * r.bujur, 0);
 /** Semua variasi ambang 3 m / 5 m → + cadangan → dibulatkan ke box; ambil yang termurah (seri: box paling sedikit). */
-function hitung(k, skenario, filter = () => true) {
+function hitung(k, skenario, filter = () => true, daftar = PLAFON) {
   const P = PRODUK[k];
-  const items = PLAFON.filter(filter);
-  const rect = (a) => (skenario === 'hemat' ? a.hemat || a.ukur : a[skenario]);
+  const items = daftar.filter(filter);
+  const rect = (a) => (skenario === 'hemat' ? a.hemat || a.ukur : skenario === 'memanjang' ? a.memanjang || a.ukur : a[skenario]);
   const lj = items.map((a) => lajurBidang(rect(a), P.eff));
   const lajur = { tetap: lj.flatMap((l) => l.tetap), panjang: lj.flatMap((l) => l.panjang) };
   let best = null, semua5 = null;
@@ -161,6 +161,41 @@ for (const a of DINDING) {
 }
 md += `| | **Total** | | **${f2(luas(DINDING.flatMap((a) => a.ukur)))} m²** | | |\n\n`;
 md += `Lebar tiap muka dihitung lajurnya sendiri (lajur tepi dibelah di sudut). Kirim daftar harga wall panel (lebar efektif, panjang, harga, isi box) untuk menghitung box.\n\n`;
+
+// ---------- opsi plafon indoor dengan WPC (spek sama dengan outdoor) ----------
+{
+  const IN = AREA_INDOOR, K = 'm100', P = PRODUK[K], LS = LIS.produk.siku21;
+  const r = hitung(K, 'ukur', () => true, IN), r150 = hitung('m150', 'ukur', () => true, IN), rm = hitung(K, 'memanjang', () => true, IN);
+  const sisi = IN.flatMap((a) => a.lis), mLis = sisi.reduce((s, x) => s + x, 0);
+  let li = null;
+  for (const ambang of [0, 1, 1.5, 2, 2.5, 3]) {
+    const q = paket({ tetap: sisi.filter((x) => x <= 5 + 1e-9), panjang: sisi.filter((x) => x > 5 + 1e-9) }, ambang);
+    const c3 = Math.ceil(q.n3 * (1 + CADANGAN) - 1e-9), c5 = Math.ceil(q.n5 * (1 + CADANGAN) - 1e-9), meter = c3 * 3 + c5 * 5;
+    if (!li || meter < li.meter - 1e-9 || (Math.abs(meter - li.meter) < 1e-9 && c3 + c5 < li.c3 + li.c5)) li = { ...q, c3, c5, meter };
+  }
+  const lisTxt = [li.c3 && `${li.c3} lonjor 3 m`, li.c5 && `${li.c5} lonjor 5 m`].filter(Boolean).join(' + ');
+  const hLis = li.c3 * LS.harga[3] + li.c5 * LS.harga[5];
+  const out = { papan: hb.harga, lis: lis.c3 * LS.harga[3] + lis.c5 * LS.harga[5] };
+  const nota = 25000000, faktor = nota / (out.papan + out.lis);
+  const L = { lt1: luas(IN.filter((a) => a.lvl === 'lt1').flatMap((a) => a.ukur)), lt2: luas(IN.filter((a) => a.lvl === 'lt2').flatMap((a) => a.ukur)) };
+  md += `## Opsi: plafon indoor pakai WPC (spek sama: ${P.nama}, lis ${LS.nama})\n\n`;
+  md += `Ukuran bersih tiap ruangan dari model 3D (belum diukur tukang). Semua papan sejajar sumbu x (bentang pendek ruangan, tanpa sambungan); `;
+  md += `ruang yang menyambung tanpa tembok (dapur – sisi tangga – ruang keluarga lt1) papannya menerus, jadi tepi itu tanpa lis. Kontrak (V.5) menulis plafon gypsum indoor 117,75 m²; model ${f2(L.lt1 + L.lt2)} m² (lt1 ${f2(L.lt1)}, lt2 ${f2(L.lt2)}; bawah tangga & void lt1 tidak berplafon).\n\n`;
+  md += `| Lantai | Ruang | Ukuran (lintang × panjang papan, m) | Luas | Lis (m) | Catatan |\n|---|---|---|---|---|---|\n`;
+  for (const a of IN) md += `| ${a.lvl} | ${a.nama} | ${a.ukur.map((q) => `${f2(q.lintang)} × ${f2(q.bujur)}`).join(' + ')} | ${f2(luas(a.ukur))} m² | ${f2(a.lis.reduce((s, x) => s + x, 0))} | ${a.catatan || ''} |\n`;
+  md += `| | **Total** | | **${f2(luas(IN.flatMap((a) => a.ukur)))} m²** | **${f2(mLis)} m** | |\n\n`;
+  md += `| Barang | Beli | Harga daftar |\n|---|---|---|\n`;
+  md += `| ${P.nama}, C2 | **${kotak(r)}** (terpakai ${btg(r)}, cadangan ${r.cadangan} batang) | **${rp(r.harga)}** |\n`;
+  md += `| ${LS.nama}, C2 | **${lisTxt}** (${li.meter} m) | **${rp(hLis)}** |\n`;
+  md += `| **Total indoor** | | **${rp(r.harga + hLis)}** |\n`;
+  md += `| Kalau dapat potongan seperti outdoor (nota ±${rp(nota)} dari daftar ${rp(out.papan + out.lis)} = ×${faktor.toFixed(2).replace('.', ',')}) | | ≈ ${rp(Math.round(((r.harga + hLis) * faktor) / 100000) * 100000)} |\n`;
+  md += `| **Opsi hemat: papan memanjang** di r. keluarga lt2 (9,85 m), sisi tangga (5,72 m) & r. keluarga lt1 (4,13 m), sambungan selang-seling di atas rangka (±${rm.sambungan} sambungan) | ${kotak(rm)} (terpakai ${btg(rm)}) | ${rp(rm.harga)} + lis = **${rp(rm.harga + hLis)}** (≈ ${rp(Math.round(((rm.harga + hLis) * faktor) / 100000) * 100000)} dengan potongan) |\n`;
+  md += `| Pembanding: ${PRODUK.m150.nama} | ${kotak(r150)} | ${rp(r150.harga + hLis)} (dengan lis) |\n\n`;
+  md += `Kenapa boros di opsi tanpa sambungan: ruangan rata-rata 3,35 m, jadi tiap lajur makan 1 batang 5 m dan sisa ±1,64 m. Sisa itu hanya sebagian terpakai (lajur toilet 1,6 m, sisi tangga 1,43 m, sisi tegak plafon turun 0,35 m). Opsi memanjang memakai sisa itu sebagai ujung lajur panjang.\n\n`;
+  md += `Belum termasuk rangka hollow (±1,1 batang 4 m per m² ≈ ${Math.round(luas(IN.flatMap((a) => a.ukur)) * 1.1)} batang, ±Rp 2,5–3 jt; sudah ada di RAB plafon gypsum sebagai material pemilik), sekrup, dan ongkos pasang (kontrak borongan menulis plafon gypsum, jadi tanyakan ke mandor apakah ganti WPC ada tambahan upah). `;
+  md += `Sisa cadangan box outdoor (±${hb.cadangan} batang 5 m) bisa dipakai untuk indoor setelah outdoor selesai. Beli indoor dalam satu pesanan supaya satu batch warna; beda batch dengan outdoor tidak terlalu terlihat karena ruangnya terpisah.\n\n`;
+  console.log('INDOOR', f2(luas(IN.flatMap((a) => a.ukur))), 'm2 |', kotak(r), rp(r.harga), btg(r), 'cad', r.cadangan, '| lis', f2(mLis), 'm', lisTxt, rp(hLis), '| total', rp(r.harga + hLis), 'x', faktor.toFixed(3), rp((r.harga + hLis) * faktor), '| m150', kotak(r150), rp(r150.harga));
+}
 
 md += `## Belum termasuk\n\n`;
 md += `- Rangka hollow galvalum 2×4 / 4×4 (jarak 40–60 cm), sekrup, sealant, ongkos pasang.\n`;

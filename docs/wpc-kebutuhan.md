@@ -115,6 +115,39 @@ Bidang yang bersebelahan di ketinggian sama (teras depan – dak depan, balkon d
 
 Lebar tiap muka dihitung lajurnya sendiri (lajur tepi dibelah di sudut). Kirim daftar harga wall panel (lebar efektif, panjang, harga, isi box) untuk menghitung box.
 
+## Opsi: plafon indoor pakai WPC (spek sama: Duma Modern 100, lis Lis Siku 21 × 21)
+
+Ukuran bersih tiap ruangan dari model 3D (belum diukur tukang). Semua papan sejajar sumbu x (bentang pendek ruangan, tanpa sambungan); ruang yang menyambung tanpa tembok (dapur – sisi tangga – ruang keluarga lt1) papannya menerus, jadi tepi itu tanpa lis. Kontrak (V.5) menulis plafon gypsum indoor 117,75 m²; model 111,95 m² (lt1 48,74, lt2 63,21; bawah tangga & void lt1 tidak berplafon).
+
+| Lantai | Ruang | Ukuran (lintang × panjang papan, m) | Luas | Lis (m) | Catatan |
+|---|---|---|---|---|---|
+| lt1 | Dapur + r. makan | 3,35 × 3,35 | 11,22 m² | 10,05 | terbuka ke sisi tangga (x 6,5) |
+| lt1 | Toilet lt1 | 1,35 × 1,60 | 2,16 m² | 5,90 |  |
+| lt1 | Lorong depan toilet | 1,35 × 1,60 | 2,16 m² | 4,55 | terbuka ke sisi tangga |
+| lt1 | Kamar tidur 1 | 3,35 × 3,35 | 11,22 m² | 13,40 |  |
+| lt1 | R. makan sisi tangga (x 6,5–8,0) | 5,72 × 1,43 | 8,16 m² | 12,88 | tepi tangga (x 8,0) = tepi bebas, pakai lis |
+| lt1 | Ruang keluarga | 4,13 × 3,35 | 13,82 m² | 13,53 | dari tepi lantai lt2 (z 9,3) sampai tembok depan |
+| lt2 | Kamar tidur 2 | 3,35 × 3,35 | 11,22 m² | 13,40 |  |
+| lt2 | Toilet kiri (KTU) | 1,35 × 1,60 | 2,16 m² | 5,90 |  |
+| lt2 | Toilet kanan | 1,35 × 1,60 | 2,16 m² | 5,90 |  |
+| lt2 | KT utama | 3,35 × 3,35 | 11,22 m² | 13,40 |  |
+| lt2 | Selasar + atas void tangga + r. keluarga lt2 | 9,85 × 3,35 | 33,00 m² | 36,25 | plafon sisi kanan (x ≥ 8,6) turun ke 3,05 m: + lis siku di sudut luar |
+| lt2 | Sisi tegak plafon turun lt2 (x 8,6, tinggi 0,35) | 9,85 × 0,35 | 3,45 m² | 0,00 | potongan pendek dari sisa potong |
+| | **Total** | | **111,95 m²** | **135,15 m** | |
+
+| Barang | Beli | Harga daftar |
+|---|---|---|
+| Duma Modern 100, C2 | **30 box 5 m** (terpakai 277 × 5 m, cadangan 23 batang) | **Rp 42.450.000** |
+| Lis Siku 21 × 21, C2 | **3 lonjor 3 m + 29 lonjor 5 m** (154 m) | **Rp 3.465.000** |
+| **Total indoor** | | **Rp 45.915.000** |
+| Kalau dapat potongan seperti outdoor (nota ±Rp 25.000.000 dari daftar Rp 26.352.500 = ×0,95) | | ≈ Rp 43.600.000 |
+| **Opsi hemat: papan memanjang** di r. keluarga lt2 (9,85 m), sisi tangga (5,72 m) & r. keluarga lt1 (4,13 m), sambungan selang-seling di atas rangka (±98 sambungan) | 3 box 3 m + 24 box 5 m (terpakai 26 × 3 m + 227 × 5 m) | Rp 36.507.000 + lis = **Rp 39.972.000** (≈ Rp 37.900.000 dengan potongan) |
+| Pembanding: Duma Modern 150 | 20 box 5 m | Rp 50.665.000 (dengan lis) |
+
+Kenapa boros di opsi tanpa sambungan: ruangan rata-rata 3,35 m, jadi tiap lajur makan 1 batang 5 m dan sisa ±1,64 m. Sisa itu hanya sebagian terpakai (lajur toilet 1,6 m, sisi tangga 1,43 m, sisi tegak plafon turun 0,35 m). Opsi memanjang memakai sisa itu sebagai ujung lajur panjang.
+
+Belum termasuk rangka hollow (±1,1 batang 4 m per m² ≈ 123 batang, ±Rp 2,5–3 jt; sudah ada di RAB plafon gypsum sebagai material pemilik), sekrup, dan ongkos pasang (kontrak borongan menulis plafon gypsum, jadi tanyakan ke mandor apakah ganti WPC ada tambahan upah). Sisa cadangan box outdoor (±14 batang 5 m) bisa dipakai untuk indoor setelah outdoor selesai. Beli indoor dalam satu pesanan supaya satu batch warna; beda batch dengan outdoor tidak terlalu terlihat karena ruangnya terpisah.
+
 ## Belum termasuk
 
 - Rangka hollow galvalum 2×4 / 4×4 (jarak 40–60 cm), sekrup, sealant, ongkos pasang.
