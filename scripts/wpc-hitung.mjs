@@ -28,7 +28,7 @@ function lajurBidang(rects, eff) {
 }
 /** Rencana potong. Lajur utuh dipaketkan best-fit decreasing ke batang 3 m / 5 m (batang baru 5 m kalau potongan > ambang),
  *  lalu lajur panjang disusun dari sisa potongan ≥ MIN_SAMBUNG dulu, baru batang baru. */
-function paket({ tetap, panjang }, ambang) {
+function paket({ tetap, panjang }, ambang, bebas = false, urut = 'desc') { // bebas: susun bata, tiap lajur boleh disambung (potongan ≥ MIN_SAMBUNG), tanpa batas jumlah sambungan
   const bins = [];
   const baru = (p) => { const L = p > 3 + 1e-9 || p > ambang ? 5 : 3; const b = { L, sisa: L }; bins.push(b); return b; };
   for (const len of [...tetap].sort((a, b) => b - a)) {
@@ -37,10 +37,11 @@ function paket({ tetap, panjang }, ambang) {
     (best || baru(p)).sisa -= p;
   }
   let sambungan = 0;
-  for (const len of [...panjang].sort((a, b) => b - a)) {
+  const antre = urut === 'asli' ? [...panjang] : urut === 'asc' ? [...panjang].sort((a, b) => a - b) : [...panjang].sort((a, b) => b - a);
+  for (const len of antre) {
     let rem = len, potong = 0;
-    const maks = Math.ceil(len / (5 - POTONG) - 1e-9) + 1; // paling banyak 1 sambungan lebih dari minimum
-    const cukup = (r) => Math.ceil(r / (5 - POTONG) - 1e-9) <= maks - potong - 1; // sisa lajur masih bisa ditutup
+    const maks = bebas ? Infinity : Math.ceil(len / (5 - POTONG) - 1e-9) + 1; // paling banyak 1 sambungan lebih dari minimum
+    const cukup = (r) => bebas || Math.ceil(r / (5 - POTONG) - 1e-9) <= maks - potong - 1; // sisa lajur masih bisa ditutup
     while (rem > 1e-9) {
       let fit = null; for (const b of bins) if (b.sisa >= rem + POTONG - 1e-9 && (!fit || b.sisa < fit.sisa)) fit = b;
       if (fit) { fit.sisa -= rem + POTONG; rem = 0; break; } // ujung lajur dari sisa yang pas
@@ -59,15 +60,16 @@ const luas = (rects) => rects.reduce((s, r) => s + r.lintang * r.bujur, 0);
 function hitung(k, skenario, filter = () => true, daftar = PLAFON) {
   const P = PRODUK[k];
   const items = daftar.filter(filter);
-  const rect = (a) => (skenario === 'hemat' ? a.hemat || a.ukur : skenario === 'memanjang' ? a.memanjang || a.ukur : a[skenario]);
+  const rect = (a) => (skenario === 'hemat' ? a.hemat || a.ukur : skenario === 'memanjang' ? a.memanjang || a.ukur : skenario === 'bata' ? a.ukur : a[skenario]);
   const lj = items.map((a) => lajurBidang(rect(a), P.eff));
-  const lajur = { tetap: lj.flatMap((l) => l.tetap), panjang: lj.flatMap((l) => l.panjang) };
+  const semua = lj.flatMap((l) => [...l.tetap, ...l.panjang]);
+  const lajur = skenario === 'bata' ? { tetap: [], panjang: semua } : { tetap: lj.flatMap((l) => l.tetap), panjang: lj.flatMap((l) => l.panjang) };
   let best = null, semua5 = null;
-  for (const ambang of [0, 1, 1.5, 2, 2.5, 3]) {
-    const r = paket(lajur, ambang);
+  for (const [ambang, urut] of [0, 1, 1.5, 2, 2.5, 3].flatMap((a) => (skenario === 'bata' ? ['desc', 'asc', 'asli'] : ['desc']).map((u) => [a, u]))) {
+    const r = paket(lajur, ambang, skenario === 'bata', urut);
     const b3 = Math.ceil(Math.ceil(r.n3 * (1 + CADANGAN) - 1e-9) / P.isiBox), b5 = Math.ceil(Math.ceil(r.n5 * (1 + CADANGAN) - 1e-9) / P.isiBox);
     const v = { ...r, b3, b5, box: b3 + b5, harga: (b3 * P.harga[3] + b5 * P.harga[5]) * P.isiBox };
-    if (ambang === 0) semua5 = v; // batang baru selalu 5 m
+    if (ambang === 0 && (!semua5 || v.harga < semua5.harga)) semua5 = v; // batang baru selalu 5 m
     if (!best || v.harga < best.harga - 1 || (Math.abs(v.harga - best.harga) <= 1 && v.box < best.box)) best = v;
   }
   const L = items.reduce((s, a) => s + luas(rect(a)), 0);
@@ -165,7 +167,7 @@ md += `Lebar tiap muka dihitung lajurnya sendiri (lajur tepi dibelah di sudut). 
 // ---------- opsi plafon indoor dengan WPC (spek sama dengan outdoor) ----------
 {
   const IN = AREA_INDOOR, K = 'm100', P = PRODUK[K], LS = LIS.produk.siku21;
-  const r = hitung(K, 'ukur', () => true, IN), r150 = hitung('m150', 'ukur', () => true, IN), rm = hitung(K, 'memanjang', () => true, IN);
+  const r = hitung(K, 'ukur', () => true, IN), r150 = hitung('m150', 'ukur', () => true, IN), rm = hitung(K, 'memanjang', () => true, IN), rb = hitung(K, 'bata', () => true, IN);
   const sisi = IN.flatMap((a) => a.lis), mLis = sisi.reduce((s, x) => s + x, 0);
   let li = null;
   for (const ambang of [0, 1, 1.5, 2, 2.5, 3]) {
@@ -189,8 +191,11 @@ md += `Lebar tiap muka dihitung lajurnya sendiri (lajur tepi dibelah di sudut). 
   md += `| ${LS.nama}, C2 | **${lisTxt}** (${li.meter} m) | **${rp(hLis)}** |\n`;
   md += `| **Total indoor** | | **${rp(r.harga + hLis)}** |\n`;
   md += `| Kalau dapat potongan seperti outdoor (nota ±${rp(nota)} dari daftar ${rp(out.papan + out.lis)} = ×${faktor.toFixed(2).replace('.', ',')}) | | ≈ ${rp(Math.round(((r.harga + hLis) * faktor) / 100000) * 100000)} |\n`;
+  md += `| **Opsi susun bata (disarankan)**: semua lajur boleh disambung, sambungan selang-seling ≥ ${f2(MIN_SAMBUNG)} m antar lajur, potongan terpendek ${f2(MIN_SAMBUNG)} m (±${rb.sambungan} sambungan) | **${kotak(rb)}** (terpakai ${btg(rb)}, sisa potong ${f2(rb.sisa)} m) | ${rp(rb.harga)} + lis = **${rp(rb.harga + hLis)}** (≈ ${rp(Math.round(((rb.harga + hLis) * faktor) / 100000) * 100000)} dengan potongan) |\n`;
+  md += `| Susun bata, semua batang 5 m (pesan lebih simpel) | ${kotak(rb.semua5)} | ${rp(rb.semua5.harga)} + lis = ${rp(rb.semua5.harga + hLis)} (≈ ${rp(Math.round(((rb.semua5.harga + hLis) * faktor) / 100000) * 100000)}) |\n`;
   md += `| **Opsi hemat: papan memanjang** di r. keluarga lt2 (9,85 m), sisi tangga (5,72 m) & r. keluarga lt1 (4,13 m), sambungan selang-seling di atas rangka (±${rm.sambungan} sambungan) | ${kotak(rm)} (terpakai ${btg(rm)}) | ${rp(rm.harga)} + lis = **${rp(rm.harga + hLis)}** (≈ ${rp(Math.round(((rm.harga + hLis) * faktor) / 100000) * 100000)} dengan potongan) |\n`;
   md += `| Pembanding: ${PRODUK.m150.nama} | ${kotak(r150)} | ${rp(r150.harga + hLis)} (dengan lis) |\n\n`;
+  md += `Susun bata: tiap sambungan harus jatuh di atas rangka. Minta tukang pasang rangka melintang arah papan tiap ±50 cm dan potong papan di garis rangka; pemotongan ke garis rangka menambah sisa sedikit, tertutup cadangan ${CADANGAN * 100} % + sisa cadangan box outdoor. Harga per meter batang 3 m dan 5 m sama, jadi banyak batang 3 m tidak menambah biaya.\n\n`;
   md += `Kenapa boros di opsi tanpa sambungan: ruangan rata-rata 3,35 m, jadi tiap lajur makan 1 batang 5 m dan sisa ±1,64 m. Sisa itu hanya sebagian terpakai (lajur toilet 1,6 m, sisi tangga 1,43 m, sisi tegak plafon turun 0,35 m). Opsi memanjang memakai sisa itu sebagai ujung lajur panjang.\n\n`;
   md += `Belum termasuk rangka hollow (±1,1 batang 4 m per m² ≈ ${Math.round(luas(IN.flatMap((a) => a.ukur)) * 1.1)} batang, ±Rp 2,5–3 jt; sudah ada di RAB plafon gypsum sebagai material pemilik), sekrup, dan ongkos pasang (kontrak borongan menulis plafon gypsum, jadi tanyakan ke mandor apakah ganti WPC ada tambahan upah). `;
   md += `Sisa cadangan box outdoor (±${hb.cadangan} batang 5 m) bisa dipakai untuk indoor setelah outdoor selesai. Beli indoor dalam satu pesanan supaya satu batch warna; beda batch dengan outdoor tidak terlalu terlihat karena ruangnya terpisah.\n\n`;

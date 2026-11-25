@@ -141,8 +141,12 @@ Ukuran bersih tiap ruangan dari model 3D (belum diukur tukang). Semua papan seja
 | Lis Siku 21 × 21, C2 | **3 lonjor 3 m + 29 lonjor 5 m** (154 m) | **Rp 3.465.000** |
 | **Total indoor** | | **Rp 45.915.000** |
 | Kalau dapat potongan seperti outdoor (nota ±Rp 25.000.000 dari daftar Rp 26.352.500 = ×0,95) | | ≈ Rp 43.600.000 |
+| **Opsi susun bata (disarankan)**: semua lajur boleh disambung, sambungan selang-seling ≥ 1,00 m antar lajur, potongan terpendek 1,00 m (±272 sambungan) | **33 box 3 m + 5 box 5 m** (terpakai 310 × 3 m + 45 × 5 m, sisa potong 12,53 m) | Rp 35.092.000 + lis = **Rp 38.557.000** (≈ Rp 36.600.000 dengan potongan) |
+| Susun bata, semua batang 5 m (pesan lebih simpel) | 26 box 5 m | Rp 36.790.000 + lis = Rp 40.255.000 (≈ Rp 38.200.000) |
 | **Opsi hemat: papan memanjang** di r. keluarga lt2 (9,85 m), sisi tangga (5,72 m) & r. keluarga lt1 (4,13 m), sambungan selang-seling di atas rangka (±98 sambungan) | 3 box 3 m + 24 box 5 m (terpakai 26 × 3 m + 227 × 5 m) | Rp 36.507.000 + lis = **Rp 39.972.000** (≈ Rp 37.900.000 dengan potongan) |
 | Pembanding: Duma Modern 150 | 20 box 5 m | Rp 50.665.000 (dengan lis) |
+
+Susun bata: tiap sambungan harus jatuh di atas rangka. Minta tukang pasang rangka melintang arah papan tiap ±50 cm dan potong papan di garis rangka; pemotongan ke garis rangka menambah sisa sedikit, tertutup cadangan 5 % + sisa cadangan box outdoor. Harga per meter batang 3 m dan 5 m sama, jadi banyak batang 3 m tidak menambah biaya.
 
 Kenapa boros di opsi tanpa sambungan: ruangan rata-rata 3,35 m, jadi tiap lajur makan 1 batang 5 m dan sisa ±1,64 m. Sisa itu hanya sebagian terpakai (lajur toilet 1,6 m, sisi tangga 1,43 m, sisi tegak plafon turun 0,35 m). Opsi memanjang memakai sisa itu sebagai ujung lajur panjang.
 
