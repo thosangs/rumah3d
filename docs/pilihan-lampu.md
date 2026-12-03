@@ -1,119 +1,157 @@
-# Pilihan lampu dalam rumah: terang & warna per ruang
+# Lampu dalam rumah: kebutuhan, SNI, belanja & biaya listrik
 
-Dibuat oleh `scripts/lampu-terang.mjs` dari titik lampu di `src/layout/elektrik.js` (27 downlight dalam rumah, tanpa lampu gantung). Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×). Multipack Meson Ultra Bright isi 4.
+Dibuat oleh `scripts/lampu-terang.mjs` dari titik lampu di `src/layout/elektrik.js` (27 downlight dalam rumah, tanpa lampu gantung). Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi 4. Garansi 3 tahun, IP20.
 
-| Produk | Lumen | Lubang plafon | Harga satuan | Multipack isi 4 |
-|---|---:|---|---:|---:|
-| Eridani DL190B Slim D80 4W | 300 lm | 80 mm (diameter luar) | Rp 24.000 | – |
-| Eridani DL190B Slim D100 7W | 570 lm | 100 mm (diameter luar) | Rp 40.000 | – |
-| Meson Ultra Bright D80 5.5W | 540 lm | 80 mm (diameter luar) | Rp 88.000 | Rp 255.000 |
-| Meson Ultra Bright D100 9W | 980 lm | 100 mm (diameter luar) | Rp 103.600 | Rp 292.875 |
-| Meson Ultra Bright D125 13W | 1360 lm | 125 mm (diameter luar) | Rp 122.500 | Rp 343.875 |
+| Produk | Watt | Lumen | Lubang | Warna tersedia | Harga satuan | Multipack isi 4 |
+|---|---:|---:|---|---|---:|---:|
+| Eridani DL190B Slim D80 4W | 4 W | 300 | D80 | 4K, 6.5K | Rp 24.000 | – |
+| Eridani DL190B Slim D100 7W | 7 W | 570 | D100 | 4K, 6.5K | Rp 40.000 | – |
+| Eridani DL190B Slim D125 10W | 10 W | 900 | D125 | 4K | Rp 52.000 | – |
+| Meson Ultra Bright D80 5.5W | 5,5 W | 540 | D80 | 4K, 6.5K | Rp 88.000 | Rp 255.000 |
+| Meson Ultra Bright D100 9W | 9 W | 980 | D100 | 4K, 6.5K | Rp 103.600 | Rp 292.875 |
+| Meson Ultra Bright D125 13W | 13 W | 1.360 | D125 | 4K, 6.5K | Rp 122.500 | Rp 343.875 |
+| Meson Ultra Bright D150 17W | 17 W | 1.900 | D150 | 4K, 6.5K | Rp 144.500 | Rp 393.750 |
 
-Cara hitung: metode lumen, E = Σ lumen × UF × 0.8 / luas lantai, di bidang kerja 0.75 m. UF dari indeks ruang k = luas / ((tinggi plafon − 0.75) × (panjang + lebar)) untuk downlight sorot lebar dengan dinding & plafon terang. Plafon rumah ini tinggi (3,60 m lt1, 3,40 / 3,05 m lt2) dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu: lux di lantai rendah walau lumen per m² wajar. Target = SNI 03-6575-2001 (rumah tinggal: kamar & r. keluarga 120–250, dapur & kamar mandi 250; selasar/tangga mengikuti koridor 100). Angka ini perkiraan rata-rata, bukan simulasi titik.
+## 1. Target SNI dan kebutuhan lumen per ruang
 
-## Rekomendasi per titik (saran)
+Acuan: **SNI 6197:2020** Konservasi energi pada sistem pencahayaan, tabel rumah tinggal. Standar ini memberi dua batas sekaligus: **terang minimum** (lux) dan **daya lampu maksimum** (W/m²) supaya tidak boros. Angkanya lebih rendah dari SNI 03-6575-2001 yang lama (kamar 120–250, dapur & kamar mandi 250), yang dulu dipakai di hitungan pertama. Selasar/lorong ikut baris tangga. Dapur 250 lux berlaku di meja kerja dapur, bukan rata-rata ruang: di plafon 3,6 m, 250 lux rata-rata butuh ±6 downlight 13 W dan melewati batas W/m², jadi caranya lampu kabinet di atas meja kerja + downlight umum untuk ruang makan (100 lux).
 
-27 downlight tanam, semua di plafon. Natural 4000K di semua ruang kecuali toilet (putih 6500K). Posisi = titik DED / denah listrik (x / z sama dengan label kuning di 3D, tekan E). "Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur. Kolom terakhir = daftar pemilik 03-12-2026 kalau berbeda.
+Cara hitung: metode lumen, lux = Σ lumen × UF × 0.8 / luas lantai, di bidang kerja 0.75 m. UF dari indeks ruang k = luas / ((tinggi plafon − 0.75) × (panjang + lebar)). Plafon rumah ini tinggi dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu. Angka ini perkiraan rata-rata, bukan simulasi titik.
+
+| Ruang | Fungsi SNI | Luas | Plafon | Target lux | Lumen dibutuhkan | Batas daya | Titik | Lumen per titik | (SNI lama) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LT1 Dapur + meja makan | ruang makan | 11,3 m² | 3,60 m | 100 | 3.170 lm | 4,41 W/m² = 50 W | 1 + 1 usul | 1.580 lm | 250 |
+| LT1 Sisi tangga + lorong | tangga | 7,7 m² | 3,60 m | 100 | 2.540 lm | 5,27 W/m² = 40 W | 2 | 1.270 lm | 100 |
+| LT1 Toilet | kamar mandi | 2,0 m² | 3,60 m | 100 | 770 lm | 6,78 W/m² = 14 W | 1 | 770 lm | 250 |
+| LT1 KT1 | kamar tidur | 11,1 m² | 3,60 m | 50 | 1.560 lm | 6,35 W/m² = 70 W | 1 | 1.560 lm | 120 |
+| LT1 R. keluarga | ruang keluarga | 16,8 m² | 3,56 m | 100 | 4.280 lm | 4,41 W/m² = 74 W | 7 | 610 lm | 120 |
+| LT2 KT2 | kamar tidur | 11,3 m² | 3,40 m | 50 | 1.530 lm | 6,35 W/m² = 72 W | 1 | 1.530 lm | 120 |
+| LT2 Selasar | tangga | 7,7 m² | 3,40 m | 100 | 2.460 lm | 5,27 W/m² = 40 W | 2 | 1.230 lm | 100 |
+| LT2 Void tangga | tangga | 9,1 m² | 3,05 m | 100 | 2.560 lm | 5,27 W/m² = 48 W | 2 | 1.280 lm | 100 |
+| LT2 Toilet kiri (KTU) | kamar mandi | 2,0 m² | 3,40 m | 100 | 770 lm | 6,78 W/m² = 14 W | 1 | 770 lm | 250 |
+| LT2 Toilet kanan | kamar mandi | 2,1 m² | 3,40 m | 100 | 790 lm | 6,78 W/m² = 14 W | 1 | 790 lm | 250 |
+| LT2 KT utama | kamar tidur | 11,1 m² | 3,40 m | 50 | 1.500 lm | 6,35 W/m² = 70 W | 1 | 1.500 lm | 120 |
+| LT2 R. keluarga lt2 | ruang keluarga | 17,5 m² | 3,25 m | 100 | 4.160 lm | 4,41 W/m² = 77 W | 7 | 590 lm | 120 |
+
+## 2. Perbandingan: daftar awal, saran pertama, rekomendasi SNI
+
+| Ruang | Target | Daftar awal | Saran pertama | **Rekomendasi SNI** | Daya rekomendasi | Batas daya |
+|---|---:|---:|---:|---:|---:|---:|
+| LT1 Dapur + meja makan | 100 lux | 31 ⬇ | 43 ⬇ | **103** ✅ | 2,65 W/m² | 4,41 W/m² |
+| LT1 Sisi tangga + lorong | 100 lux | 24 ⬇ | 45 ⬇ | **107** ✅ | 3,40 W/m² | 5,27 W/m² |
+| LT1 Toilet | 100 lux | 70 ⬇ | 70 ⬇ | **127** ✅ | 4,40 W/m² | 6,78 W/m² |
+| LT1 KT1 | 50 lux | 31 ⬇ | 44 ⬇ | **61** ✅ | 1,54 W/m² | 6,35 W/m² |
+| LT1 R. keluarga | 100 lux | 65 ⬇ | 103 ✅ | **101** ✅ | 3,10 W/m² | 4,41 W/m² |
+| LT2 KT2 | 50 lux | 32 ⬇ | 44 ⬇ | **62** ✅ | 1,50 W/m² | 6,35 W/m² |
+| LT2 Selasar | 100 lux | 24 ⬇ | 46 ⬇ | **111** ✅ | 3,40 W/m² | 5,27 W/m² |
+| LT2 Void tangga | 100 lux | 76 ⬇ | 76 ⬇ | **106** ✅ | 2,85 W/m² | 5,27 W/m² |
+| LT2 Toilet kiri (KTU) | 100 lux | 70 ⬇ | 70 ⬇ | **127** ✅ | 4,40 W/m² | 6,78 W/m² |
+| LT2 Toilet kanan | 100 lux | 68 ⬇ | 68 ⬇ | **123** ✅ | 4,29 W/m² | 6,78 W/m² |
+| LT2 KT utama | 50 lux | 33 ⬇ | 45 ≈ | **63** ✅ | 1,54 W/m² | 6,35 W/m² |
+| LT2 R. keluarga lt2 | 100 lux | 67 ⬇ | 106 ✅ | **104** ✅ | 2,97 W/m² | 4,41 W/m² |
+| **Total** | | 152,5 W | 216,5 W | **290,0 W** | 2,65 W/m² rata-rata | |
+
+✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m². Dapur + meja makan di rekomendasi memakai 1 titik usulan (L1-12, bekas lampu gantung di atas meja makan).
+
+## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)
+
+28 downlight tanam di plafon (27 titik DED + 1 usulan). Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). "Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur.
 
 | ID | Ruang | x / z (m) | Posisi di ruang | Plafon | Lampu | Watt | Lumen | Warna | Lubang | Daftar awal |
 |---|---|---|---|---:|---|---:|---:|---|---|---|
-| L1-11 | Dapur | 4,76 / 5,24 | tengah ruang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W putih |
-| L1-13 | R. makan (sisi tangga) | 7,09 / 5,24 | 0,67 m dari kiri · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L1-14 | Toilet | 3,87 / 7,74 | tengah ruang | 3,60 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
-| L1-15 | Lorong | 7,09 / 7,74 | 0,67 m dari kiri · 0,69 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L1-16 | KT1 | 4,76 / 10,22 | tengah ruang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
+| L1-11 | Dapur | 4,76 / 5,24 | tengah ruang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 9 W putih |
+| L1-12 (usul) | R. makan | 5,08 / 6,54 | di atas tengah meja makan (1,34 m dari kanan · 0,38 m dari depan) | 3,60 m | Meson Ultra Bright 17W | 17 W | 1.900 | natural 4000K | D150 | — (titik baru) |
+| L1-13 | R. makan (sisi tangga) | 7,09 / 5,24 | 0,67 m dari kiri · tengah panjang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
+| L1-14 | Toilet | 3,87 / 7,74 | tengah ruang | 3,60 m | Meson Ultra Bright 9W | 9 W | 980 | putih 6500K | D100 | 5,5 W putih |
+| L1-15 | Lorong | 7,09 / 7,74 | 0,67 m dari kiri · 0,69 m dari depan | 3,60 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
+| L1-16 | KT1 | 4,76 / 10,22 | tengah ruang | 3,60 m | Meson Ultra Bright 17W | 17 W | 1.900 | natural 4000K | D150 | 9 W natural |
 | L1-17 | R. keluarga | 7,09 / 8,98 | 0,51 m dari kiri · 0,55 m dari belakang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L1-18 | R. keluarga | 9,42 / 8,98 | 0,51 m dari kanan · 0,55 m dari belakang | 3,35 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L1-19 | R. keluarga | 7,09 / 10,94 | 0,51 m dari kiri · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L1-20 | R. keluarga | 9,44 / 10,94 | 0,49 m dari kanan · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L1-21 | R. keluarga | 8,26 / 10,94 | tengah ruang | 3,60 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L1-21 | R. keluarga | 8,26 / 10,94 | tengah ruang | 3,60 m | Eridani Slim 10W | 10 W | 900 | natural 4000K | D125 | 9 W putih |
 | L1-22 | R. keluarga | 7,09 / 12,94 | 0,51 m dari kiri · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L1-23 | R. keluarga | 9,44 / 12,94 | 0,49 m dari kanan · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L2-02 | KT2 | 4,76 / 5,24 | tengah ruang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
-| L2-03 | Selasar | 7,09 / 4,99 | 0,51 m dari kiri · 1,42 m dari belakang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L2-04 | Selasar | 7,09 / 6,98 | 0,51 m dari kiri · 1,45 m dari depan | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L2-05 | Void tangga | 9,42 / 4,99 | 0,46 m dari kanan · 1,42 m dari belakang | 3,05 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
-| L2-06 | Void tangga | 9,42 / 6,98 | 0,46 m dari kanan · 1,45 m dari depan | 3,05 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
-| L2-07 | Toilet kiri (KTU) | 3,87 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
-| L2-08 | Toilet kanan | 5,66 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
-| L2-09 | KT utama | 4,76 / 10,22 | tengah ruang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
+| L2-02 | KT2 | 4,76 / 5,24 | tengah ruang | 3,40 m | Meson Ultra Bright 17W | 17 W | 1.900 | natural 4000K | D150 | 9 W natural |
+| L2-03 | Selasar | 7,09 / 4,99 | 0,51 m dari kiri · 1,42 m dari belakang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
+| L2-04 | Selasar | 7,09 / 6,98 | 0,51 m dari kiri · 1,45 m dari depan | 3,40 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
+| L2-05 | Void tangga | 9,42 / 4,99 | 0,46 m dari kanan · 1,42 m dari belakang | 3,05 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 9 W putih |
+| L2-06 | Void tangga | 9,42 / 6,98 | 0,46 m dari kanan · 1,45 m dari depan | 3,05 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 9 W putih |
+| L2-07 | Toilet kiri (KTU) | 3,87 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 9W | 9 W | 980 | putih 6500K | D100 | 5,5 W putih |
+| L2-08 | Toilet kanan | 5,66 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 9W | 9 W | 980 | putih 6500K | D100 | 5,5 W putih |
+| L2-09 | KT utama | 4,76 / 10,22 | tengah ruang | 3,40 m | Meson Ultra Bright 17W | 17 W | 1.900 | natural 4000K | D150 | 9 W natural |
 | L2-10 | R. keluarga lt2 | 7,09 / 8,98 | 0,51 m dari kiri · 0,55 m dari belakang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L2-11 | R. keluarga lt2 | 9,42 / 8,98 | 0,46 m dari kanan · 0,55 m dari belakang | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L2-12 | R. keluarga lt2 | 7,09 / 10,94 | 0,51 m dari kiri · tengah panjang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
-| L2-13 | R. keluarga lt2 | 8,26 / 10,94 | tengah ruang | 3,40 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L2-13 | R. keluarga lt2 | 8,26 / 10,94 | tengah ruang | 3,40 m | Eridani Slim 10W | 10 W | 900 | natural 4000K | D125 | 9 W putih |
 | L2-14 | R. keluarga lt2 | 9,44 / 10,94 | 0,44 m dari kanan · tengah panjang | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L2-15 | R. keluarga lt2 | 7,09 / 12,94 | 0,51 m dari kiri · 0,49 m dari depan | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L2-16 | R. keluarga lt2 | 9,44 / 12,94 | 0,44 m dari kanan · 0,49 m dari depan | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 
-| Jenis | Watt | Lumen | Warna | Jumlah | Total watt | Total lumen | Titik |
-|---|---:|---:|---|---:|---:|---:|---|
-| Meson Ultra Bright D125 13W | 13 W | 1360 | natural 4000K | 4 | 52,0 W | 5.440 | L1-11, L1-16, L2-02, L2-09 |
-| Meson Ultra Bright D100 9W | 9 W | 980 | natural 4000K | 4 | 36,0 W | 3.920 | L1-21, L2-05, L2-06, L2-13 |
-| Eridani DL190B Slim D100 7W | 7 W | 570 | natural 4000K | 16 | 112,0 W | 9.120 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
-| Meson Ultra Bright D80 5.5W | 5,5 W | 540 | putih 6500K | 3 | 16,5 W | 1.620 | L1-14, L2-07, L2-08 |
-| **Total** | | | | **27** | **216,5 W** | **20.100 lm** | |
+## 4. Belanja
 
-Daftar awal pemilik: 152,5 W, 14.260 lm. Saran menambah 64,0 W: semua lampu menyala 5 jam = ±1,1 kWh (daftar awal ±0,8 kWh).
+**Memenuhi SNI 6197:2020 (rekomendasi)**: 28 lampu, 290,0 W, 28.700 lm, **Rp 1.958.375**
 
-## Pilihan 03-12-2026 (daftar dari pemilik)
+| Produk | Warna | Jumlah | Beli | Harga | Titik |
+|---|---|---:|---|---:|---|
+| Meson Ultra Bright D150 17W | natural 4000K | 4 | 1 multipack | Rp 393.750 | L1-16, L2-02, L2-09, L1-12 |
+| Meson Ultra Bright D125 13W | natural 4000K | 7 | 2 multipack (+1 cadangan) | Rp 687.750 | L1-11, L1-13, L1-15, L2-03, L2-04, L2-05, L2-06 |
+| Eridani DL190B Slim D125 10W | natural 4000K | 2 | 2 satuan | Rp 104.000 | L1-21, L2-13 |
+| Meson Ultra Bright D100 9W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-14, L2-07, L2-08 |
+| Eridani DL190B Slim D100 7W | natural 4000K | 12 | 12 satuan | Rp 480.000 | L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
 
-| Ruang | Luas | Plafon | Lampu | Lumen | Lux ± | Target SNI | Warna |
-|---|---:|---:|---|---:|---:|---:|---|
-| LT1 Dapur + meja makan (meja makan hanya kena lampu dapur, 1,3 m) | 11,3 m² | 3,60 m | 1× Meson Ultra Bright 9W P | 980 | **31** ⬇ | 250 | putih 6500K |
-| LT1 Sisi tangga + lorong | 7,7 m² | 3,60 m | 2× Eridani Slim D80 4W N | 600 | **24** ⬇ | 100 | natural 4000K |
-| LT1 Toilet | 2,0 m² | 3,60 m | 1× Meson Ultra Bright 5.5W P | 540 | **70** ⬇ | 250 | putih 6500K |
-| LT1 KT1 | 11,1 m² | 3,60 m | 1× Meson Ultra Bright 9W N | 980 | **31** ⬇ | 120 | natural 4000K |
-| LT1 R. keluarga | 16,8 m² | 3,56 m | 6× Eridani Slim D80 4W N + 1× Meson Ultra Bright 9W P | 2.780 | **65** ⬇ | 120 | ⚠️ campur natural 4000K + putih 6500K |
-| LT2 KT2 | 11,3 m² | 3,40 m | 1× Meson Ultra Bright 9W N | 980 | **32** ⬇ | 120 | natural 4000K |
-| LT2 Selasar | 7,7 m² | 3,40 m | 2× Eridani Slim D80 4W N | 600 | **24** ⬇ | 100 | natural 4000K |
-| LT2 Void tangga (dihitung di lantai lt2, anak tangga bawah lebih gelap) | 9,1 m² | 3,05 m | 2× Meson Ultra Bright 9W P | 1.960 | **76** ≈ | 100 | putih 6500K |
-| LT2 Toilet kiri (KTU) | 2,0 m² | 3,40 m | 1× Meson Ultra Bright 5.5W P | 540 | **70** ⬇ | 250 | putih 6500K |
-| LT2 Toilet kanan | 2,1 m² | 3,40 m | 1× Meson Ultra Bright 5.5W P | 540 | **68** ⬇ | 250 | putih 6500K |
-| LT2 KT utama | 11,1 m² | 3,40 m | 1× Meson Ultra Bright 9W N | 980 | **33** ⬇ | 120 | natural 4000K |
-| LT2 R. keluarga lt2 | 17,5 m² | 3,25 m | 6× Eridani Slim D80 4W N + 1× Meson Ultra Bright 9W P | 2.780 | **67** ⬇ | 120 | ⚠️ campur natural 4000K + putih 6500K |
+**Saran pertama (titik kecil 7 W, kamar & dapur 13 W)**: 27 lampu, 216,5 W, 20.100 lm, **Rp 1.531.750**
 
-N = natural 4000K, P = putih 6500K. ✅ ≥ target, ≈ ≥ 75 % target, ⬇ di bawah.
+| Produk | Warna | Jumlah | Beli | Harga | Titik |
+|---|---|---:|---|---:|---|
+| Meson Ultra Bright D125 13W | natural 4000K | 4 | 1 multipack | Rp 343.875 | L1-11, L1-16, L2-02, L2-09 |
+| Meson Ultra Bright D100 9W | natural 4000K | 4 | 1 multipack | Rp 292.875 | L1-21, L2-05, L2-06, L2-13 |
+| Eridani DL190B Slim D100 7W | natural 4000K | 16 | 16 satuan | Rp 640.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
+| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
 
-| Belanja | Jumlah | Beli | Harga | Titik |
-|---|---:|---|---:|---|
-| Meson Ultra Bright D100 9W putih 6500K | 5 | 1 multipack + 1 satuan | Rp 396.475 | L1-11, L1-21, L2-05, L2-06, L2-13 |
-| Eridani DL190B Slim D80 4W natural 4000K | 16 | 16 satuan | Rp 384.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
-| Meson Ultra Bright D80 5.5W putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
-| Meson Ultra Bright D100 9W natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-16, L2-02, L2-09 |
-| **Total** | **27** | | **Rp 1.328.350** | |
+**Daftar awal pemilik (03-12-2026)**: 27 lampu, 152,5 W, 14.260 lm, **Rp 1.328.350**
 
-## Saran (semua natural kecuali toilet; titik kecil 7 W; kamar & dapur 13 W)
+| Produk | Warna | Jumlah | Beli | Harga | Titik |
+|---|---|---:|---|---:|---|
+| Meson Ultra Bright D100 9W | putih 6500K | 5 | 1 multipack + 1 satuan | Rp 396.475 | L1-11, L1-21, L2-05, L2-06, L2-13 |
+| Meson Ultra Bright D100 9W | natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-16, L2-02, L2-09 |
+| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
+| Eridani DL190B Slim D80 4W | natural 4000K | 16 | 16 satuan | Rp 384.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
 
-| Ruang | Luas | Plafon | Lampu | Lumen | Lux ± | Target SNI | Warna |
-|---|---:|---:|---|---:|---:|---:|---|
-| LT1 Dapur + meja makan (meja makan hanya kena lampu dapur, 1,3 m) | 11,3 m² | 3,60 m | 1× Meson Ultra Bright 13W N | 1.360 | **43** ⬇ | 250 | natural 4000K |
-| LT1 Sisi tangga + lorong | 7,7 m² | 3,60 m | 2× Eridani Slim D100 7W N | 1.140 | **45** ⬇ | 100 | natural 4000K |
-| LT1 Toilet | 2,0 m² | 3,60 m | 1× Meson Ultra Bright 5.5W P | 540 | **70** ⬇ | 250 | putih 6500K |
-| LT1 KT1 | 11,1 m² | 3,60 m | 1× Meson Ultra Bright 13W N | 1.360 | **44** ⬇ | 120 | natural 4000K |
-| LT1 R. keluarga | 16,8 m² | 3,56 m | 6× Eridani Slim D100 7W N + 1× Meson Ultra Bright 9W N | 4.400 | **103** ≈ | 120 | natural 4000K |
-| LT2 KT2 | 11,3 m² | 3,40 m | 1× Meson Ultra Bright 13W N | 1.360 | **44** ⬇ | 120 | natural 4000K |
-| LT2 Selasar | 7,7 m² | 3,40 m | 2× Eridani Slim D100 7W N | 1.140 | **46** ⬇ | 100 | natural 4000K |
-| LT2 Void tangga (dihitung di lantai lt2, anak tangga bawah lebih gelap) | 9,1 m² | 3,05 m | 2× Meson Ultra Bright 9W N | 1.960 | **76** ≈ | 100 | natural 4000K |
-| LT2 Toilet kiri (KTU) | 2,0 m² | 3,40 m | 1× Meson Ultra Bright 5.5W P | 540 | **70** ⬇ | 250 | putih 6500K |
-| LT2 Toilet kanan | 2,1 m² | 3,40 m | 1× Meson Ultra Bright 5.5W P | 540 | **68** ⬇ | 250 | putih 6500K |
-| LT2 KT utama | 11,1 m² | 3,40 m | 1× Meson Ultra Bright 13W N | 1.360 | **45** ⬇ | 120 | natural 4000K |
-| LT2 R. keluarga lt2 | 17,5 m² | 3,25 m | 6× Eridani Slim D100 7W N + 1× Meson Ultra Bright 9W N | 4.400 | **106** ≈ | 120 | natural 4000K |
+Belum termasuk: titik instalasi baru L1-12 (kabel ±3 m dari jalur lampu dapur + saklar; ±Rp 100–150 rb ongkos tukang) dan lampu kabinet dapur (LED strip / lampu bawah kabinet ±60–80 cm).
 
-N = natural 4000K, P = putih 6500K. ✅ ≥ target, ≈ ≥ 75 % target, ⬇ di bawah.
+## 5. Konsumsi & biaya listrik (lampu dalam rumah saja)
 
-| Belanja | Jumlah | Beli | Harga | Titik |
-|---|---:|---|---:|---|
-| Meson Ultra Bright D125 13W natural 4000K | 4 | 1 multipack | Rp 343.875 | L1-11, L1-16, L2-02, L2-09 |
-| Eridani DL190B Slim D100 7W natural 4000K | 16 | 16 satuan | Rp 640.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
-| Meson Ultra Bright D80 5.5W putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
-| Meson Ultra Bright D100 9W natural 4000K | 4 | 1 multipack | Rp 292.875 | L1-21, L2-05, L2-06, L2-13 |
-| **Total** | **27** | | **Rp 1.531.750** | |
+Tarif PLN rumah tangga 2.200 VA: Rp 1.444,70/kWh (triwulan IV 2026; kalau naik daya ke 3.500 VA: Rp 1.699,53/kWh). Jam nyala = rata-rata per hari kalau semua lampu ruang itu dianggap menyala; aslinya tidak semua nyala bersamaan, jadi angka ini sudah memperhitungkan lampu yang sering mati. 1 bulan = 30 hari.
+
+| Ruang | Jam/hari | Daftar awal | Saran pertama | Rekomendasi SNI | kWh/bulan (SNI) |
+|---|---:|---:|---:|---:|---:|
+| LT1 Dapur + meja makan | 3 | 9 W | 13 W | 30 W | 2,7 |
+| LT1 Sisi tangga + lorong | 3 | 8 W | 14 W | 26 W | 2,3 |
+| LT1 Toilet | 1 | 5,5 W | 5,5 W | 9 W | 0,3 |
+| LT1 KT1 | 3 | 9 W | 13 W | 17 W | 1,5 |
+| LT1 R. keluarga | 4 | 33 W | 51 W | 52 W | 6,2 |
+| LT2 KT2 | 3 | 9 W | 13 W | 17 W | 1,5 |
+| LT2 Selasar | 2 | 8 W | 14 W | 26 W | 1,6 |
+| LT2 Void tangga | 2 | 18 W | 18 W | 26 W | 1,6 |
+| LT2 Toilet kiri (KTU) | 1 | 5,5 W | 5,5 W | 9 W | 0,3 |
+| LT2 Toilet kanan | 1 | 5,5 W | 5,5 W | 9 W | 0,3 |
+| LT2 KT utama | 3 | 9 W | 13 W | 17 W | 1,5 |
+| LT2 R. keluarga lt2 | 3 | 33 W | 51 W | 52 W | 4,7 |
+
+| | Daftar awal | Saran pertama | **Rekomendasi SNI** |
+|---|---:|---:|---:|
+| Daya kalau semua menyala | 152,5 W | 216,5 W | **290 W** |
+| kWh per bulan (pola harian di atas) | 12,9 | 19,1 | 24,5 |
+| **Biaya per bulan** (2.200 VA) | Rp 18.702 | Rp 27.543 | **Rp 35.366** |
+| Biaya per tahun | Rp 224.420 | Rp 330.518 | Rp 424.395 |
+| Paling boros: semua nyala 6 jam tiap hari, per bulan | Rp 39.657 | Rp 56.300 | Rp 75.413 |
+| Harga beli lampu | Rp 1.328.350 | Rp 1.531.750 | Rp 1.958.375 |
 
 ## Catatan
 
+- **Boros atau tidak:** rata-rata 2,6 W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±Rp 35.366 per bulan, kecil dibanding AC atau water heater.
 - **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.
-- **Kamar** dengan satu downlight tetap di bawah SNI walau 13 W (plafon 3,4–3,6 m). Untuk membaca / meja rias pakai lampu meja; menambah titik plafon kedua juga bisa.
-- **Meja makan** tanpa lampu gantung hanya kena lampu dapur. Kalau terasa gelap, titik bekas lampu gantung (5,08 / 6,54; nomor L1-12 dikosongkan) bisa diisi downlight 7–9 W.
-- **Lubang plafon WPC:** ukur dari lampu yang sudah dibeli (D80/D100/D125 = diameter luar; lubang sedikit lebih kecil) dan jangan kena rangka hollow (tiap ±50 cm).
-- Semua lampu di atas IP20: aman di plafon toilet asal tidak kena cipratan shower langsung.
+- **Kamar:** SNI 6197 hanya minta 50 lux rata-rata (suasana tidur). Untuk membaca / meja rias tetap pakai lampu meja.
+- **Lubang plafon WPC:** D80/D100/D125/D150 = diameter luar lampu; ukur lubang dari lampu yang sudah dibeli dan jangan kena rangka hollow (tiap ±50 cm). D150 (17 W) butuh jarak antar-rangka ≥ 16 cm.
+- **Sumber angka SNI 6197:2020:** batas W/m² rumah tinggal dari salinan tabel standar (teras 1,08; r. tamu/keluarga/makan 4,41; r. kerja 7,53; kamar tidur 6,35; kamar mandi 6,78; tangga 5,27). Lux minimum kamar tidur 50, r. keluarga 100, kamar mandi 100 dari Matalata, *JAEET* Unand 5(2) 2025, tabel 2; r. makan & tangga 100 dari ringkasan tabel yang sama. Cek tabel asli dari BSN kalau dipakai untuk dokumen resmi.
