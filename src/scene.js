@@ -180,6 +180,17 @@ export function buildSlab(group) {
   }
 }
 
+/** Model SKP masih memakai lubang void tangga lama (dak berlubang mulai x 7,885, ±2,0 m), sedangkan rancangan revisi
+ *  void 1,5 m (SLAB2.voids, railing lt2 di x 8,43). Pola granit lt2 menutup jalur x 7,885–8,43 tetapi hanya bidang atas,
+ *  jadi dari bawah (tangga / lt1) jalur di sebelah railing tembus pandang. Jalur itu diisi pelat dak berplester putih,
+ *  hanya saat model SKP tampil (model blok sudah punya buildSlab). Ukuran dari raycast model SKP: dak y 3,651–3,800,
+ *  tepi void x 7,885, ujung z 9,065; atas pelat sampai tepat di bawah pola granit (diangkat 5 cm di mode SKP). */
+export const VOID_SKP_ISI = { x1: 7.88, x2: 8.43, z1: 3.56, z2: 9.065, yBawah: 3.651, yAtas: LEVELS.lt2 + 0.045 };
+export function buildSlabSkpFix(group) {
+  const v = VOID_SKP_ISI;
+  group.add(box(v.x2 - v.x1, v.yAtas - v.yBawah, v.z2 - v.z1, MAT.ceiling, (v.x1 + v.x2) / 2, (v.yAtas + v.yBawah) / 2, (v.z1 + v.z2) / 2));
+}
+
 export function buildCeiling2(group) {
   const y = LEVELS.dakTalang - 0.15;
   const r = { x1: 3, y1: 3.5, x2: 10, y2: 13.5 };
@@ -328,6 +339,7 @@ export function buildAll(results) {
   const gFloors2 = new THREE.Group(); gFloors2.name = 'floors2';
   const gStruct1 = new THREE.Group(); gStruct1.name = 'struct1';
   const gStruct2 = new THREE.Group(); gStruct2.name = 'struct2';
+  const gSkpFix = new THREE.Group(); gSkpFix.name = 'skpFix';
   buildSite(gSite);
   const floors = buildFloors(results, root);
   for (const f of floors) (f.userData.area.level > 2 ? gFloors2 : gFloors1).add(f);
@@ -341,10 +353,11 @@ export function buildAll(results) {
   buildStairs(gStruct1);
   buildSlab(gStruct2);
   buildRailings(gStruct2);
+  buildSlabSkpFix(gSkpFix);
   buildRoof(gRoof);
   buildCeiling2(gCeil);
   gLt1.add(gFloors1, gStruct1);
-  gLt2.add(gFloors2, gStruct2);
+  gLt2.add(gFloors2, gStruct2, gSkpFix);
   root.add(gSite, gLt1, gLt2, gRoof, gCeil);
-  return { root, gSite, gLt1, gLt2, gRoof, gCeil, gFloors1, gFloors2, gStruct1, gStruct2, floors };
+  return { root, gSite, gLt1, gLt2, gRoof, gCeil, gFloors1, gFloors2, gStruct1, gStruct2, gSkpFix, floors };
 }

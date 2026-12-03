@@ -172,6 +172,7 @@ function applyVisibility() {
   built.gSite.visible = !on;
   built.gStruct1.visible = !on;
   built.gStruct2.visible = !on;
+  built.gSkpFix.visible = on; // isi dak di samping railing lt2 (void SKP lama lebih lebar dari revisi)
   // saat model SKP tampil, angkat pola granit 5 cm: lantai model SKP (tekstur 60×60) puncaknya di ±+0,07 m,
   // kalau hanya 2 cm grid 60×60-nya tembus (z-fighting) dan terlihat seperti dua pola bertumpuk
   built.gFloors1.position.y = on ? 0.05 : 0;
