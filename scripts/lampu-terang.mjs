@@ -69,6 +69,52 @@ for (const p of Object.values(P)) md += `| ${p.nama} | ${p.lm} lm | ${p.nama.mat
 md += `\nCara hitung: metode lumen, E = Σ lumen × UF × ${MF} / luas lantai, di bidang kerja ${BIDANG} m. UF dari indeks ruang k = luas / ((tinggi plafon − ${BIDANG}) × (panjang + lebar)) untuk downlight sorot lebar dengan dinding & plafon terang. `;
 md += `Plafon rumah ini tinggi (3,60 m lt1, 3,40 / 3,05 m lt2) dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu: lux di lantai rendah walau lumen per m² wajar. Target = SNI 03-6575-2001 (rumah tinggal: kamar & r. keluarga 120–250, dapur & kamar mandi 250; selasar/tangga mengikuti koridor 100). Angka ini perkiraan rata-rata, bukan simulasi titik.\n\n`;
 
+// Batas ruang (muka tembok dalam / tepi bukaan) [x0, x1, z0, z1] untuk menulis posisi titik. Kiri = x kecil (dilihat dari jalan), belakang = z kecil.
+const RECT = {
+  'lt1|Dapur': [3.075, 6.425, 3.575, 6.925], 'lt1|R. makan (sisi tangga)': [6.425, 8.0, 3.575, 6.925], 'lt1|Toilet': [3.095, 4.655, 7.095, 8.405],
+  'lt1|Lorong': [6.425, 8.0, 6.925, 8.425], 'lt1|KT1': [3.075, 6.425, 8.575, 11.925], 'lt1|R. keluarga': [6.575, 9.925, 8.425, 13.425],
+  'lt2|KT2': [3.075, 6.425, 3.575, 6.925], 'lt2|Selasar': [6.575, 8.43, 3.575, 8.425], 'lt2|Void tangga': [8.43, 9.88, 3.575, 8.425],
+  'lt2|Toilet kiri (KTU)': [3.095, 4.655, 7.095, 8.405], 'lt2|Toilet kanan': [4.86, 6.46, 7.095, 8.405], 'lt2|KT utama': [3.075, 6.425, 8.575, 11.925],
+  'lt2|R. keluarga lt2': [6.575, 9.88, 8.425, 13.425],
+};
+function posisi(t) {
+  const [x0, x1, z0, z1] = RECT[`${t.lvl}|${t.ruang}`];
+  const sumbu = (v, a, b, na, nb) => (Math.abs(v - (a + b) / 2) < 0.06 ? null : v - a <= b - v ? `${nf(v - a, 2)} m dari ${na}` : `${nf(b - v, 2)} m dari ${nb}`);
+  const sx = sumbu(t.x, x0, x1, 'kiri', 'kanan'), sz = sumbu(t.z, z0, z1, 'belakang', 'depan');
+  if (!sx && !sz) return 'tengah ruang';
+  return [sx || 'tengah lebar', sz || 'tengah panjang'].join(' · ');
+}
+const SARAN = SKENARIO.find((s) => s.id === 'saran'), AWAL = SKENARIO.find((s) => s.id === 'pilihan');
+const pendek = (k) => P[k].nama.replace(/^Eridani .* (\S+)$/, 'Eridani Slim $1').replace(/^Meson Ultra Bright \S+ (\S+)$/, 'Meson Ultra Bright $1');
+const lubang = (k) => P[k].nama.match(/D(\d+)/)[1];
+{
+  const [pS, KS] = [(t) => SARAN.map[peran(t)][0], (t) => SARAN.map[peran(t)][1]];
+  md += `## Rekomendasi per titik (saran)\n\n`;
+  md += `${dalam.length} downlight tanam, semua di plafon. Natural 4000K di semua ruang kecuali toilet (putih 6500K). Posisi = titik DED / denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
+  md += `"Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur. Kolom terakhir = daftar pemilik 03-12-2026 kalau berbeda.\n\n`;
+  md += `| ID | Ruang | x / z (m) | Posisi di ruang | Plafon | Lampu | Watt | Lumen | Warna | Lubang | Daftar awal |\n|---|---|---|---|---:|---|---:|---:|---|---|---|\n`;
+  for (const lvl of ['lt1', 'lt2']) {
+    for (const t of dalam.filter((q) => q.lvl === lvl).sort((a, b) => a.id.localeCompare(b.id))) {
+      const p = pS(t), K = KS(t), [pa, Ka] = AWAL.map[peran(t)];
+      const awal = pa === p && Ka === K ? 'sama' : `${P[pa].nama.match(/(\d+(?:\.\d+)?)W/)[1].replace('.', ',')} W ${Ka === 4000 ? 'natural' : 'putih'}`;
+      md += `| ${t.id} | ${t.ruang} | ${nf(t.x, 2)} / ${nf(t.z, 2)} | ${posisi(t)} | ${nf(t.h, 2)} m | ${pendek(p)} | ${P[p].nama.match(/(\d+(?:\.\d+)?)W/)[1].replace('.', ',')} W | ${P[p].lm} | ${K === 4000 ? 'natural 4000K' : 'putih 6500K'} | D${lubang(p)} | ${awal} |\n`;
+    }
+  }
+  const rek = {};
+  for (const t of dalam) { const key = pS(t) + '|' + KS(t); (rek[key] ||= []).push(t.id); }
+  md += `\n| Jenis | Watt | Lumen | Warna | Jumlah | Total watt | Total lumen | Titik |\n|---|---:|---:|---|---:|---:|---:|---|\n`;
+  let nW = 0, nL = 0;
+  const wattOf = (k) => +P[k].nama.match(/(\d+(?:\.\d+)?)W/)[1];
+  for (const [key, ids] of Object.entries(rek).sort((a, b) => wattOf(b[0].split('|')[0]) - wattOf(a[0].split('|')[0]))) {
+    const [p, K] = key.split('|'), w = wattOf(p);
+    nW += w * ids.length; nL += P[p].lm * ids.length;
+    md += `| ${P[p].nama} | ${nf(w, w % 1 ? 1 : 0)} W | ${P[p].lm} | ${warnaK(+K)} | ${ids.length} | ${nf(w * ids.length, 1)} W | ${nf(P[p].lm * ids.length)} | ${ids.join(', ')} |\n`;
+  }
+  const awalW = dalam.reduce((s, t) => s + wattOf(AWAL.map[peran(t)][0]), 0), awalL = dalam.reduce((s, t) => s + P[AWAL.map[peran(t)][0]].lm, 0);
+  md += `| **Total** | | | | **${dalam.length}** | **${nf(nW, 1)} W** | **${nf(nL)} lm** | |\n\n`;
+  md += `Daftar awal pemilik: ${nf(awalW, 1)} W, ${nf(awalL)} lm. Saran menambah ${nf(nW - awalW, 1)} W: semua lampu menyala 5 jam = ±${nf(nW / 1000 * 5, 1)} kWh (daftar awal ±${nf(awalW / 1000 * 5, 1)} kWh).\n\n`;
+}
+
 for (const sk of SKENARIO) {
   md += `## ${sk.judul}\n\n| Ruang | Luas | Plafon | Lampu | Lumen | Lux ± | Target SNI | Warna |\n|---|---:|---:|---|---:|---:|---:|---|\n`;
   const beli = {};

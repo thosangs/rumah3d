@@ -12,6 +12,50 @@ Dibuat oleh `scripts/lampu-terang.mjs` dari titik lampu di `src/layout/elektrik.
 
 Cara hitung: metode lumen, E = Σ lumen × UF × 0.8 / luas lantai, di bidang kerja 0.75 m. UF dari indeks ruang k = luas / ((tinggi plafon − 0.75) × (panjang + lebar)) untuk downlight sorot lebar dengan dinding & plafon terang. Plafon rumah ini tinggi (3,60 m lt1, 3,40 / 3,05 m lt2) dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu: lux di lantai rendah walau lumen per m² wajar. Target = SNI 03-6575-2001 (rumah tinggal: kamar & r. keluarga 120–250, dapur & kamar mandi 250; selasar/tangga mengikuti koridor 100). Angka ini perkiraan rata-rata, bukan simulasi titik.
 
+## Rekomendasi per titik (saran)
+
+27 downlight tanam, semua di plafon. Natural 4000K di semua ruang kecuali toilet (putih 6500K). Posisi = titik DED / denah listrik (x / z sama dengan label kuning di 3D, tekan E). "Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur. Kolom terakhir = daftar pemilik 03-12-2026 kalau berbeda.
+
+| ID | Ruang | x / z (m) | Posisi di ruang | Plafon | Lampu | Watt | Lumen | Warna | Lubang | Daftar awal |
+|---|---|---|---|---:|---|---:|---:|---|---|---|
+| L1-11 | Dapur | 4,76 / 5,24 | tengah ruang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W putih |
+| L1-13 | R. makan (sisi tangga) | 7,09 / 5,24 | 0,67 m dari kiri · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-14 | Toilet | 3,87 / 7,74 | tengah ruang | 3,60 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
+| L1-15 | Lorong | 7,09 / 7,74 | 0,67 m dari kiri · 0,69 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-16 | KT1 | 4,76 / 10,22 | tengah ruang | 3,60 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
+| L1-17 | R. keluarga | 7,09 / 8,98 | 0,51 m dari kiri · 0,55 m dari belakang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-18 | R. keluarga | 9,42 / 8,98 | 0,51 m dari kanan · 0,55 m dari belakang | 3,35 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-19 | R. keluarga | 7,09 / 10,94 | 0,51 m dari kiri · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-20 | R. keluarga | 9,44 / 10,94 | 0,49 m dari kanan · tengah panjang | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-21 | R. keluarga | 8,26 / 10,94 | tengah ruang | 3,60 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L1-22 | R. keluarga | 7,09 / 12,94 | 0,51 m dari kiri · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L1-23 | R. keluarga | 9,44 / 12,94 | 0,49 m dari kanan · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-02 | KT2 | 4,76 / 5,24 | tengah ruang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
+| L2-03 | Selasar | 7,09 / 4,99 | 0,51 m dari kiri · 1,42 m dari belakang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-04 | Selasar | 7,09 / 6,98 | 0,51 m dari kiri · 1,45 m dari depan | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-05 | Void tangga | 9,42 / 4,99 | 0,46 m dari kanan · 1,42 m dari belakang | 3,05 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L2-06 | Void tangga | 9,42 / 6,98 | 0,46 m dari kanan · 1,45 m dari depan | 3,05 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L2-07 | Toilet kiri (KTU) | 3,87 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
+| L2-08 | Toilet kanan | 5,66 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 5.5W | 5,5 W | 540 | putih 6500K | D80 | sama |
+| L2-09 | KT utama | 4,76 / 10,22 | tengah ruang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1360 | natural 4000K | D125 | 9 W natural |
+| L2-10 | R. keluarga lt2 | 7,09 / 8,98 | 0,51 m dari kiri · 0,55 m dari belakang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-11 | R. keluarga lt2 | 9,42 / 8,98 | 0,46 m dari kanan · 0,55 m dari belakang | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-12 | R. keluarga lt2 | 7,09 / 10,94 | 0,51 m dari kiri · tengah panjang | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-13 | R. keluarga lt2 | 8,26 / 10,94 | tengah ruang | 3,40 m | Meson Ultra Bright 9W | 9 W | 980 | natural 4000K | D100 | 9 W putih |
+| L2-14 | R. keluarga lt2 | 9,44 / 10,94 | 0,44 m dari kanan · tengah panjang | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-15 | R. keluarga lt2 | 7,09 / 12,94 | 0,51 m dari kiri · 0,49 m dari depan | 3,40 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+| L2-16 | R. keluarga lt2 | 9,44 / 12,94 | 0,44 m dari kanan · 0,49 m dari depan | 3,05 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
+
+| Jenis | Watt | Lumen | Warna | Jumlah | Total watt | Total lumen | Titik |
+|---|---:|---:|---|---:|---:|---:|---|
+| Meson Ultra Bright D125 13W | 13 W | 1360 | natural 4000K | 4 | 52,0 W | 5.440 | L1-11, L1-16, L2-02, L2-09 |
+| Meson Ultra Bright D100 9W | 9 W | 980 | natural 4000K | 4 | 36,0 W | 3.920 | L1-21, L2-05, L2-06, L2-13 |
+| Eridani DL190B Slim D100 7W | 7 W | 570 | natural 4000K | 16 | 112,0 W | 9.120 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
+| Meson Ultra Bright D80 5.5W | 5,5 W | 540 | putih 6500K | 3 | 16,5 W | 1.620 | L1-14, L2-07, L2-08 |
+| **Total** | | | | **27** | **216,5 W** | **20.100 lm** | |
+
+Daftar awal pemilik: 152,5 W, 14.260 lm. Saran menambah 64,0 W: semua lampu menyala 5 jam = ±1,1 kWh (daftar awal ±0,8 kWh).
+
 ## Pilihan 03-12-2026 (daftar dari pemilik)
 
 | Ruang | Luas | Plafon | Lampu | Lumen | Lux ± | Target SNI | Warna |
