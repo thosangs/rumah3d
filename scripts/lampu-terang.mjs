@@ -17,6 +17,7 @@ const P = {
   m9: { nama: 'Meson Ultra Bright D100 9W', w: 9, lm: 980, rp: 103600, pak: 292875, K: [4000, 6500] },
   m13: { nama: 'Meson Ultra Bright D125 13W', w: 13, lm: 1360, rp: 122500, pak: 343875, K: [4000, 6500] },
   m17: { nama: 'Meson Ultra Bright D150 17W', w: 17, lm: 1900, rp: 144500, pak: 393750, K: [4000, 6500] },
+  m24: { nama: 'Meson Ultra Bright D200 24W', w: 24, lm: 2800, rp: 205000, K: [4000, 6500] }, // lumen dari halaman varian 3000K
 };
 const ISI_PAK = 4; // multipack Meson Ultra Bright isi 4
 const TARIF = 1444.70; // Rp/kWh, R-1 2.200 VA, tarif PLN triwulan IV 2026 (tetap s.d. 31-12-2026)
@@ -26,8 +27,8 @@ const TARIF_3500 = 1699.53; // kalau naik daya ke 3.500 VA (lihat rab-listrik.md
 // lux / lpd = SNI 6197:2020 rumah tinggal (lux minimum, W/m² maksimum); lama = SNI 03-6575-2001 (pembanding).
 // jam = rata-rata jam nyala per hari kalau SEMUA lampu zona dianggap nyala (setara; aslinya sebagian lampu saja).
 const ZONA = [
-  { lvl: 'lt1', nama: 'Dapur + meja makan', ruang: ['Dapur', 'R. makan'], x: [3.061, 6.425], z: [3.564, 6.925], lux: 100, lpd: 4.41, lama: 250, jam: 3, fungsi: 'ruang makan', ket: 'meja kerja dapur 250 lux → lampu kabinet' },
-  { lvl: 'lt1', nama: 'Sisi tangga + lorong', ruang: ['R. makan (sisi tangga)', 'Lorong'], x: [6.425, 8.0], z: [3.564, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 3, fungsi: 'tangga' },
+  { lvl: 'lt1', nama: 'Dapur + meja makan + sisi tangga', ruang: ['Dapur', 'R. makan (sisi tangga)'], x: [3.061, 8.0], z: [3.564, 6.925], lux: 100, lpd: 4.41, lama: 250, jam: 3, fungsi: 'ruang makan', ket: 'satu ruang terbuka sampai kaki tangga' },
+  { lvl: 'lt1', nama: 'Lorong ke r. keluarga', ruang: ['Lorong'], x: [6.425, 8.0], z: [6.925, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 3, fungsi: 'tangga' },
   { lvl: 'lt1', nama: 'Toilet', ruang: ['Toilet'], x: [3.095, 4.655], z: [7.095, 8.405], lux: 100, lpd: 6.78, lama: 250, jam: 1, fungsi: 'kamar mandi' },
   { lvl: 'lt1', nama: 'KT1', ruang: ['KT1'], x: [3.061, 6.425], z: [8.575, 11.86], lux: 50, lpd: 6.35, lama: 120, jam: 3, fungsi: 'kamar tidur' },
   { lvl: 'lt1', nama: 'R. keluarga', ruang: ['R. keluarga'], x: [6.575, 9.925], z: [8.425, 13.425], lux: 100, lpd: 4.41, lama: 120, jam: 4, fungsi: 'ruang keluarga' },
@@ -40,8 +41,9 @@ const ZONA = [
   { lvl: 'lt2', nama: 'R. keluarga lt2', ruang: ['R. keluarga lt2'], x: [6.425, 9.925], z: [8.425, 13.425], lux: 100, lpd: 4.41, lama: 120, jam: 3, fungsi: 'ruang keluarga', ket: 'meja kerja → lampu meja' },
 ];
 
-// Titik usulan (belum ada di elektrik.js): downlight di atas meja makan, di bekas titik lampu gantung L1-12.
-const TAMBAHAN = [{ id: 'L1-12', lvl: 'lt1', ruang: 'R. makan', x: 5.08, z: 6.54, h: 3.60, w: 9, usul: true, ketPos: 'di atas tengah meja makan' }];
+// Titik usulan di luar elektrik.js. Kosong: plafon sudah terpasang 03-12-2026, tidak bisa menambah titik
+// (usulan downlight di atas meja makan / bekas L1-12 dibatalkan).
+const TAMBAHAN = [];
 
 // Peran tiap titik: kecil (5 W DED di r. keluarga/selasar/lorong), toilet, dapur, makan, kamar, tengah (9 W r. keluarga), tangga.
 function peran(t) {
@@ -100,8 +102,9 @@ const SKENARIO = [
         const E = lm * g.f, lpd = W / g.A, biaya = ls.reduce((s, t) => s + hargaUnit(asg[peran(t)]), 0);
         if (lpd > z.lpd) return;
         const ok = E >= z.lux;
-        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (biaya < best.biaya - 1 || (Math.abs(biaya - best.biaya) <= 1 && W < best.W))) || (!ok && !best.ok && E > best.E);
-        if (lebihBaik) best = { asg: { ...asg }, ok, biaya, W, E };
+        const tengah = asg.dapur ? P[asg.dapur].lm : 0; // seri: lampu terbesar di tengah dapur
+        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (biaya < best.biaya - 1 || (Math.abs(biaya - best.biaya) <= 1 && (W < best.W || (W === best.W && tengah > best.tengah))))) || (!ok && !best.ok && E > best.E);
+        if (lebihBaik) best = { asg: { ...asg }, ok, biaya, W, E, tengah };
         return;
       }
       const r = peranZ[i];
@@ -163,10 +166,10 @@ H.sni.zona.forEach((r, i) => {
   md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.lux} lux | ${nf(a.E)} ${tanda(a.E, r.z)} | ${nf(s.E)} ${tanda(s.E, r.z)} | **${nf(r.E)}** ${tanda(r.E, r.z)} | ${nf(r.lpd, 2)} W/m² | ${nf(r.z.lpd, 2)} W/m² |\n`;
 });
 md += `| **Total** | | ${nf(H.awal.W, 1)} W | ${nf(H.saran.W, 1)} W | **${nf(H.sni.W, 1)} W** | ${nf(H.sni.W / luasTot, 2)} W/m² rata-rata | |\n\n`;
-md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m². Dapur + meja makan di rekomendasi memakai 1 titik usulan (L1-12, bekas lampu gantung di atas meja makan).\n\n`;
+md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m². Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.\n\n`;
 
 md += `## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)\n\n`;
-md += `${H.sni.n} downlight tanam di plafon (${dalam.length} titik DED + 1 usulan). Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
+md += `${H.sni.n} downlight tanam di titik plafon yang sudah ada. Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
 md += `"Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur.\n\n`;
 // Batas ruang (muka tembok dalam / tepi bukaan) [x0, x1, z0, z1] untuk menulis posisi titik. Kiri = x kecil (dilihat dari jalan), belakang = z kecil.
 const RECT = {
@@ -201,7 +204,7 @@ for (const sk of [...SKENARIO].reverse()) {
   for (const b of h.belanja) md += `| ${P[b.p].nama} | ${warnaK(b.K)} | ${b.n} | ${b.cara} | ${rp(b.harga)} | ${b.ids.join(', ')} |\n`;
   md += `\n`;
 }
-md += `Belum termasuk: titik instalasi baru L1-12 (kabel ±3 m dari jalur lampu dapur + saklar; ±Rp 100–150 rb ongkos tukang) dan lampu kabinet dapur (LED strip / lampu bawah kabinet ±60–80 cm).\n\n`;
+md += `Belum termasuk lampu kerja dapur (LED strip / lampu bawah kabinet atas, dicolok ke stop kontak dapur; tidak perlu titik plafon baru).\n\n`;
 
 md += `## 5. Konsumsi & biaya listrik (lampu dalam rumah saja)\n\n`;
 md += `Tarif PLN rumah tangga 2.200 VA: Rp ${nf(TARIF, 2)}/kWh (triwulan IV 2026; kalau naik daya ke 3.500 VA: Rp ${nf(TARIF_3500, 2)}/kWh). `;
@@ -222,8 +225,9 @@ md += `| Harga beli lampu | ${ids.map((i) => rp(H[i].harga)).join(' | ')} |\n\n`
 md += `## Catatan\n\n`;
 md += `- **Boros atau tidak:** rata-rata ${nf(H.sni.W / luasTot, 1)} W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±${rp(H.sni.kwhBln * TARIF)} per bulan, kecil dibanding AC atau water heater.\n`;
 md += `- **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.\n`;
+md += `- **Dapur + meja makan** hanya punya 2 titik (L1-11 tengah dapur, L1-13 sisi tangga) untuk 16,6 m² berplafon 3,6 m, jadi L1-11 butuh lampu 24 W (D200). Kalau lubang D200 kena rangka, pakai 17 W di kedua titik: ±89 lux (kurang 11 % dari 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.\n`;
 md += `- **Kamar:** SNI 6197 hanya minta 50 lux rata-rata (suasana tidur). Untuk membaca / meja rias tetap pakai lampu meja.\n`;
-md += `- **Lubang plafon WPC:** D80/D100/D125/D150 = diameter luar lampu; ukur lubang dari lampu yang sudah dibeli dan jangan kena rangka hollow (tiap ±50 cm). D150 (17 W) butuh jarak antar-rangka ≥ 16 cm.\n`;
+md += `- **Lubang plafon:** D80–D200 = diameter luar lampu; lubang dipotong sedikit lebih kecil sesuai petunjuk di kotak. Lubang yang sudah terlanjur dipotong bisa diperbesar (hole saw), tidak bisa diperkecil. Lubang D150 (17 W) & D200 (24 W) jangan kena rangka hollow (tiap ±40–60 cm): cek posisi rangka dulu; kalau kena, turun ke D125 (13 W).\n`;
 md += `- **Sumber angka SNI 6197:2020:** batas W/m² rumah tinggal dari salinan tabel standar (teras 1,08; r. tamu/keluarga/makan 4,41; r. kerja 7,53; kamar tidur 6,35; kamar mandi 6,78; tangga 5,27). Lux minimum kamar tidur 50, r. keluarga 100, kamar mandi 100 dari Matalata, *JAEET* Unand 5(2) 2025, tabel 2; r. makan & tangga 100 dari ringkasan tabel yang sama. Cek tabel asli dari BSN kalau dipakai untuk dokumen resmi.\n`;
 
 writeFileSync(new URL('../docs/pilihan-lampu.md', import.meta.url), md);
