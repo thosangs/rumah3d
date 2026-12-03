@@ -28,8 +28,8 @@ const TARIF_3500 = 1699.53; // kalau naik daya ke 3.500 VA (lihat rab-listrik.md
 // lux / lpd = SNI 6197:2020 rumah tinggal (lux minimum, W/m² maksimum); lama = SNI 03-6575-2001 (pembanding).
 // jam = rata-rata jam nyala per hari kalau SEMUA lampu zona dianggap nyala (setara; aslinya sebagian lampu saja).
 const ZONA = [
-  { lvl: 'lt1', nama: 'Dapur + meja makan + sisi tangga', ruang: ['Dapur', 'R. makan (sisi tangga)'], x: [3.061, 8.0], z: [3.564, 6.925], lux: 100, lpd: 4.41, lama: 250, jam: 3, fungsi: 'ruang makan', ket: 'satu ruang terbuka sampai kaki tangga' },
-  { lvl: 'lt1', nama: 'Lorong ke r. keluarga', ruang: ['Lorong'], x: [6.425, 8.0], z: [6.925, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 3, fungsi: 'tangga' },
+  { lvl: 'lt1', nama: 'Dapur + meja makan', ruang: ['Dapur'], x: [3.061, 6.425], z: [3.564, 6.925], lux: 100, lpd: 4.41, lama: 250, jam: 3, fungsi: 'ruang makan', ket: 'terbuka ke selasar sisi tangga, tapi saklar sendiri → dihitung sendiri' },
+  { lvl: 'lt1', nama: 'Selasar sisi tangga', ruang: ['Selasar sisi tangga'], x: [6.425, 8.0], z: [3.564, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 3, fungsi: 'tangga', ket: 'pintu belakang → r. keluarga, L1-13 + L1-15 satu tuts' },
   { lvl: 'lt1', nama: 'Toilet', ruang: ['Toilet'], x: [3.095, 4.655], z: [7.095, 8.405], lux: 100, lpd: 6.78, lama: 250, jam: 1, fungsi: 'kamar mandi' },
   { lvl: 'lt1', nama: 'KT1', ruang: ['KT1'], x: [3.061, 6.425], z: [8.575, 11.86], lux: 50, lpd: 6.35, lama: 120, jam: 3, fungsi: 'kamar tidur' },
   { lvl: 'lt1', nama: 'R. keluarga', ruang: ['R. keluarga'], x: [6.575, 9.925], z: [8.425, 13.425], lux: 100, lpd: 4.41, lama: 120, jam: 4, fungsi: 'ruang keluarga' },
@@ -93,7 +93,13 @@ const nf = (n, d = 0) => n.toLocaleString('id-ID', { minimumFractionDigits: d, m
 const warnaK = (k) => (k === 4000 ? 'natural 4000K' : 'putih 6500K');
 const wTxt = (w) => `${nf(w, w % 1 ? 1 : 0)} W`;
 
-const dalam = TITIK_LAMPU.filter((t) => ZONA.some((z) => z.lvl === t.lvl && z.ruang.includes(t.ruang)));
+// Nama ruang untuk lampu: elektrik.js memakai nama DED ("R. makan (sisi tangga)", "Lorong"); jalur x 6,5–8,0 di samping tangga,
+// dari pintu belakang ke r. keluarga, adalah selasar.
+const NAMA = { 'lt1|R. makan (sisi tangga)': 'Selasar sisi tangga', 'lt1|Lorong': 'Selasar sisi tangga' };
+const dalam = TITIK_LAMPU.map((t) => ({ ...t, ruang: NAMA[`${t.lvl}|${t.ruang}`] ?? t.ruang })).filter((t) => ZONA.some((z) => z.lvl === t.lvl && z.ruang.includes(t.ruang)));
+// Lampu satu tuts saklar = produk sama (tidak belang). Dari JALUR elektrik.js: saklar ganda r. makan tuts 2 → L1-13 + L1-15;
+// saklar ganda selasar lt2 tuts 2 → 2 lampu selasar + 1 depan pintu KTU (L2-10, di zona r. keluarga lt2).
+const GRUP = { 'L1-13': 'tuts selasar lt1', 'L1-15': 'tuts selasar lt1', 'L2-03': 'tuts selasar lt2', 'L2-04': 'tuts selasar lt2', 'L2-10': 'tuts selasar lt2' };
 const zonaTitik = (z, list) => list.filter((t) => t.lvl === z.lvl && z.ruang.includes(t.ruang));
 function geo(z, ls) {
   const L = z.x[1] - z.x[0], W = z.z[1] - z.z[0], A = L * W;
@@ -112,36 +118,49 @@ const SKENARIO = [
     keluarga: ['e7', 4000], kecil: ['e7', 4000], toilet: ['m55', 6500], dapur: ['m13', 4000], kamar: ['m13', 4000], tengah: ['m9', 4000], tangga: ['m9', 4000] }) },
 ];
 
-// Skenario SNI: per zona cari kombinasi produk (satu produk per peran) yang memenuhi lux minimum DAN batas W/m².
+// Skenario SNI: cari kombinasi produk yang memenuhi lux minimum DAN batas W/m² tiap zona. Satu produk per peran per zona,
+// kecuali lampu satu tuts (GRUP) yang dipaksa sama walau beda zona; zona yang berbagi tuts dioptimasi bersama.
 // mode 'murah' = harga beli termurah (rekomendasi); 'hemat' = watt terkecil (lumen per watt tinggi), seri → termurah.
 const semua = [...dalam, ...TAMBAHAN];
+const kunci = (t, z) => GRUP[t.id] ?? `${z.lvl}|${z.nama}|${peran(t)}`;
 function optimasi(mode) {
   const hargaUnit = (k) => (P[k].pak ? P[k].pak / ISI_PAK : P[k].rp);
   const pilihan = {};
-  for (const z of ZONA) {
-    const ls = zonaTitik(z, semua), g = geo(z, ls);
-    const peranZ = [...new Set(ls.map(peran))];
+  const info = ZONA.map((z) => { const ls = zonaTitik(z, semua); return { z, ls, g: geo(z, ls), keys: new Set(ls.map((t) => kunci(t, z))) }; });
+  const sisa = [...info];
+  while (sisa.length) {
+    const kl = [sisa.shift()];
+    for (let tambah = true; tambah;) {
+      tambah = false;
+      for (let i = sisa.length - 1; i >= 0; i--) if (kl.some((a) => [...a.keys].some((k) => sisa[i].keys.has(k)))) { kl.push(...sisa.splice(i, 1)); tambah = true; }
+    }
+    const keys = [...new Set(kl.flatMap((a) => [...a.keys]))];
+    const warnaKey = Object.fromEntries(kl.flatMap((a) => a.ls.map((t) => [kunci(t, a.z), KPERAN(peran(t))])));
     let best = null;
     const coba = (i, asg) => {
-      if (i === peranZ.length) {
-        const lm = ls.reduce((s, t) => s + P[asg[peran(t)]].lm, 0), W = ls.reduce((s, t) => s + P[asg[peran(t)]].w, 0);
-        const E = lm * g.f, lpd = W / g.A, biaya = ls.reduce((s, t) => s + hargaUnit(asg[peran(t)]), 0);
-        if (lpd > z.lpd) return;
-        const lms = ls.map((t) => P[asg[peran(t)]].lm);
-        if (Math.max(...lms) > RATA * Math.min(...lms)) return; // merata: lampu terbesar ≤ 2× terkecil dalam satu ruang
-        if (asg.tengah && asg.keluarga && P[asg.tengah].lm < P[asg.keluarga].lm) return; // lampu tengah r. keluarga tidak lebih redup dari pinggir
-        const ok = E >= z.lux;
-        const tengah = asg.dapur ? P[asg.dapur].lm : 0; // seri: lampu terbesar di tengah dapur
+      if (i === keys.length) {
+        let biaya = 0, W = 0, ok = true, skor = Infinity, tengah = 0;
+        for (const a of kl) {
+          const pr = (t) => P[asg[kunci(t, a.z)]];
+          const lms = a.ls.map((t) => pr(t).lm), w = a.ls.reduce((s, t) => s + pr(t).w, 0);
+          if (w / a.g.A > a.z.lpd) return;
+          if (Math.max(...lms) > RATA * Math.min(...lms)) return; // merata: lampu terbesar ≤ 2× terkecil dalam satu ruang
+          const tg = a.ls.filter((t) => peran(t) === 'tengah'), kel = a.ls.filter((t) => peran(t) === 'keluarga');
+          if (tg.length && kel.length && Math.min(...tg.map((t) => pr(t).lm)) < Math.max(...kel.map((t) => pr(t).lm))) return; // tengah r. keluarga tidak lebih redup dari pinggir
+          const E = lms.reduce((s, v) => s + v, 0) * a.g.f;
+          ok = ok && E >= a.z.lux; skor = Math.min(skor, E / a.z.lux);
+          biaya += a.ls.reduce((s, t) => s + hargaUnit(asg[kunci(t, a.z)]), 0); W += w;
+          tengah += a.ls.filter((t) => peran(t) === 'dapur').reduce((s, t) => s + pr(t).lm, 0); // seri: lampu terbesar di tengah dapur
+        }
         const [u1, b1, u2, b2] = mode === 'hemat' ? [W, best?.W, biaya, best?.biaya] : [biaya, best?.biaya, W, best?.W];
-        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (u1 < b1 - 0.01 || (Math.abs(u1 - b1) <= 0.01 && (u2 < b2 - 0.01 || (Math.abs(u2 - b2) <= 0.01 && tengah > best.tengah))))) || (!ok && !best.ok && E > best.E);
-        if (lebihBaik) best = { asg: { ...asg }, ok, biaya, W, E, tengah };
+        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (u1 < b1 - 0.01 || (Math.abs(u1 - b1) <= 0.01 && (u2 < b2 - 0.01 || (Math.abs(u2 - b2) <= 0.01 && tengah > best.tengah))))) || (!ok && !best.ok && skor > best.skor);
+        if (lebihBaik) best = { asg: { ...asg }, ok, biaya, W, skor, tengah };
         return;
       }
-      const r = peranZ[i];
-      for (const k of Object.keys(P)) if (P[k].K.includes(KPERAN(r))) { asg[r] = k; coba(i + 1, asg); }
+      for (const k of Object.keys(P)) if (P[k].K.includes(warnaKey[keys[i]])) { asg[keys[i]] = k; coba(i + 1, asg); }
     };
     coba(0, {});
-    for (const t of ls) pilihan[t.id] = [best.asg[peran(t)], KPERAN(peran(t))];
+    for (const a of kl) for (const t of a.ls) pilihan[t.id] = [best.asg[kunci(t, a.z)], KPERAN(peran(t))];
   }
   return (t) => pilihan[t.id];
 }
@@ -200,14 +219,14 @@ H.sni.zona.forEach((r, i) => {
   md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.lux} lux | ${nf(Math.round(r.z.lux / r.f / 10) * 10)} lm | ${sel(H.awal.zona[i])} | ${sel(H.saran.zona[i])} | **${sel(r)}** | ${wTxt(r.W)} = ${nf(r.lpd, 2)} W/m² | ${nf(r.z.lpd, 2)} W/m² |\n`;
 });
 md += `| **Total** | | | ${nf(H.awal.lm)} lm, ${wTxt(H.awal.W)} | ${nf(H.saran.lm)} lm, ${wTxt(H.saran.W)} | **${nf(H.sni.lm)} lm, ${wTxt(H.sni.W)}** | ${nf(H.sni.W / luasTot, 2)} W/m² rata-rata | |\n\n`;
-md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.\n\n`;
+md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang). Lampu yang satu tuts saklar dibuat sama persis supaya tidak belang: L1-13 + L1-15 (selasar sisi tangga lt1), L2-03 + L2-04 + L2-10 (selasar lt2 + depan pintu KTU). Dapur dan selasar sisi tangga terbuka satu sama lain tapi saklarnya terpisah, jadi masing-masing dihitung harus cukup terang sendiri.\n\n`;
 
 md += `## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)\n\n`;
 md += `${H.sni.n} downlight tanam di titik plafon yang sudah ada. Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
 md += `"Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur.\n\n`;
 // Batas ruang (muka tembok dalam / tepi bukaan) [x0, x1, z0, z1] untuk menulis posisi titik. Kiri = x kecil (dilihat dari jalan), belakang = z kecil.
 const RECT = {
-  'lt1|Dapur': [3.075, 6.425, 3.575, 6.925], 'lt1|R. makan': [3.075, 6.425, 3.575, 6.925], 'lt1|R. makan (sisi tangga)': [6.425, 8.0, 3.575, 6.925], 'lt1|Toilet': [3.095, 4.655, 7.095, 8.405],
+  'lt1|Dapur': [3.075, 6.425, 3.575, 6.925], 'lt1|R. makan': [3.075, 6.425, 3.575, 6.925], 'lt1|Selasar sisi tangga': [6.425, 8.0, 3.575, 8.425], 'lt1|Toilet': [3.095, 4.655, 7.095, 8.405],
   'lt1|Lorong': [6.425, 8.0, 6.925, 8.425], 'lt1|KT1': [3.075, 6.425, 8.575, 11.925], 'lt1|R. keluarga': [6.575, 9.925, 8.425, 13.425],
   'lt2|KT2': [3.075, 6.425, 3.575, 6.925], 'lt2|Selasar': [6.575, 8.43, 3.575, 8.425], 'lt2|Void tangga': [8.43, 9.88, 3.575, 8.425],
   'lt2|Toilet kiri (KTU)': [3.095, 4.655, 7.095, 8.405], 'lt2|Toilet kanan': [4.86, 6.46, 7.095, 8.405], 'lt2|KT utama': [3.075, 6.425, 8.575, 11.925],
@@ -282,11 +301,14 @@ md += `Kalau beli merek atau seri lain, pegang **lumen per titik** di tabel 3 (b
 
 md += `## Catatan\n\n`;
 md += `- **Boros atau tidak:** rata-rata ${nf(H.sni.W / luasTot, 1)} W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±${rp(H.sni.kwhBln * TARIF)} per bulan, kecil dibanding AC atau water heater.\n`;
-md += `- **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.\n`;
+md += `- **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + selasar sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.\n`;
 {
-  const r = H.sni.zona.find((q) => q.z.nama.startsWith('Dapur')), pk = (id) => P[SNI.pilih(semua.find((t) => t.id === id))[0]];
-  const a = pk('L1-11'), b = pk('L1-13'), cad = nf(2 * P.m13.lm * r.f);
-  md += `- **Dapur + meja makan** hanya punya 2 titik (L1-11 tengah dapur, L1-13 sisi tangga) untuk ${nf(r.A, 1)} m² berplafon ${nf(r.h, 1)} m, jadi keduanya pakai ${a === b ? `${wTxt(a.w)} (D${a.nama.match(/D(\d+)/)[1]})` : `${wTxt(a.w)} dan ${wTxt(b.w)}`}: ±${nf(r.E)} lux. Kalau lubang besar kena rangka, 13 W (D125) di kedua titik: ±${cad} lux (di bawah target 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.\n`;
+  const r = H.sni.zona.find((q) => q.z.nama.startsWith('Dapur')), rs = H.sni.zona.find((q) => q.z.nama === 'Selasar sisi tangga');
+  const pk = (id) => P[SNI.pilih(semua.find((t) => t.id === id))[0]], a = pk('L1-11'), sel = pk('L1-13');
+  // dapur + selasar menyala bersama: zona gabungan x 3,061–8,0 × z 3,564–6,925 (L1-15 di luar zona ini)
+  const gab = geo({ x: [3.061, 8.0], z: [3.564, 6.925] }, [{ h: r.h }]), cad = P.m17.lm;
+  md += `- **Dapur + meja makan** hanya punya 1 titik (L1-11) untuk ${nf(r.A, 1)} m² berplafon ${nf(r.h, 1)} m; L1-13 di sebelahnya milik selasar sisi tangga (saklar lain). Maka L1-11 pakai ${wTxt(a.w)} (D${a.nama.match(/D(\d+)/)[1]}): ±${nf(r.E)} lux. Kalau lubang D${a.nama.match(/D(\d+)/)[1]} kena rangka, pakai 17 W (D150): ±${nf(cad * r.f)} lux, ±${nf((cad + sel.lm) * gab.f)} lux kalau lampu selasar ikut menyala (di bawah target 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.\n`;
+  md += `- **Selasar sisi tangga lt1** (L1-13 dekat pintu belakang, L1-15 dekat r. keluarga) satu tuts di saklar ganda r. makan, jadi dua-duanya ${pendek(SNI.pilih(semua.find((t) => t.id === 'L1-13'))[0])}: ±${nf(rs.E)} lux. Di gambar DED titik L1-13 tertulis "r. makan sisi tangga".\n`;
 }
 md += `- **Kamar:** SNI 6197 hanya minta 50 lux rata-rata (suasana tidur). Untuk membaca / meja rias tetap pakai lampu meja.\n`;
 md += `- **Lubang plafon:** D80–D200 = diameter luar lampu; lubang dipotong sedikit lebih kecil sesuai petunjuk di kotak. Lubang yang sudah terlanjur dipotong bisa diperbesar (hole saw), tidak bisa diperkecil. Lubang D150 (17 W) ke atas jangan kena rangka hollow (tiap ±40–60 cm): cek posisi rangka dulu; kalau kena, turun ke D125 (13 W).\n`;
