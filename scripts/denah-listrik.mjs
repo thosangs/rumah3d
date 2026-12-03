@@ -243,7 +243,7 @@ function legenda(lvl) {
     ['nvr', 'Switch PoE + mini server (CasaOS, rekam CCTV) di lemari bawah tangga (2 stop kontak)', 0, n((d) => d.nvr)],
     ['data', 'Kabel LAN CAT6 ke switch PoE (1 kabel per kamera/router), pipa 20 mm, trunk 25 mm', null, null],
     ['coax', 'Kabel coax RG6 antena (splitter di plafon r. keluarga lt2)', null, null],
-  ].filter(([k]) => lvl === 'lt1' || !['cctv', 'nvr', 'data'].includes(k));
+  ].filter(([k, , ada, baru]) => (lvl === 'lt1' || !['cctv', 'nvr', 'data'].includes(k)) && !(k === 'gantung' && !ada && !baru));
   const x0 = M + PLAN_W + 40, y0 = M;
   let s = `<rect x="${x0}" y="${y0}" width="${LEG_W}" height="${PLAN_H}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
   s += `<text x="${x0 + 16}" y="${y0 + 30}" font-size="16" font-weight="700" fill="${INK}">DENAH INSTALASI LISTRIK</text>`;
@@ -521,14 +521,14 @@ tr.rev td.id, tr.rev td.ket { color: #c8102e; } .kecil { font-size: 9px; color: 
   const rekapL = [
     ['Downlight tanam 9 W', cT((t) => t.j === 'dl' && t.w === 9)], ['Downlight tanam 5 W', cT((t) => t.j === 'dl' && t.w === 5)],
     ['Downlight tempel (outbow) 9 W — carport', cT((t) => t.j === 'tempel')], ['Lampu dinding outdoor 5 W', cT((t) => t.j === 'sconce')],
-    ['Lampu sorot taman (spike) 5 W, sorot ke atas', cT((t) => t.j === 'uplight')], ['Lampu sorot tanam lantai 5 W IP67, sorot ke atas', cT((t) => t.j === 'tanam')], ['Titik lampu gantung (armatur furnitur)', cT((t) => t.j === 'gantung')], ['Total titik lampu', TITIK_LAMPU.length],
+    ['Lampu sorot taman (spike) 5 W, sorot ke atas', cT((t) => t.j === 'uplight')], ['Lampu sorot tanam lantai 5 W IP67, sorot ke atas', cT((t) => t.j === 'tanam')], ...(cT((t) => t.j === 'gantung') ? [['Titik lampu gantung (armatur furnitur)', cT((t) => t.j === 'gantung')]] : []), ['Total titik lampu', TITIK_LAMPU.length],
     ['— di antaranya armatur sudah ada di model SKP', cT((t) => t.skp)], ['— diubah dari DED (posisi / jenis / tinggi)', cT((t) => t.rev)], ['— baru (tidak ada di DED)', cT((t) => t.baru)],
   ];
   mdL += `## Rekap\n\n| Jenis | Jumlah |\n|---|---|\n` + rekapL.map(([a, b]) => `| ${a} | ${b} |`).join('\n') + `\n\n`;
   htmlL += `<h2>Rekap titik lampu</h2><table class="rekap"><tbody>` + rekapL.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n">${b}</td></tr>`).join('') + `</tbody></table>`;
   mdL += `## Lampu di model SKP yang tidak dipakai (disembunyikan di 3D)\n\n| Posisi x, y, z (m, dunia) | Alasan |\n|---|---|\n` + LAMPU_SKP_DIBUANG.map((l) => `| ${l.x.toFixed(2)}, ${l.y.toFixed(2)}, ${l.z.toFixed(2)} | ${l.r} |`).join('\n') + `\n\n`;
   htmlL += `<h2>Lampu di model SKP yang tidak dipakai (disembunyikan di 3D)</h2><table><thead><tr><th>x, y, z (m)</th><th>Alasan</th></tr></thead><tbody>` + LAMPU_SKP_DIBUANG.map((l) => `<tr><td class="n">${l.x.toFixed(2)}, ${l.y.toFixed(2)}, ${l.z.toFixed(2)}</td><td>${esc(l.r)}</td></tr>`).join('') + `</tbody></table>`;
-  const catL = 'Catatan tinggi: plafon dalam rumah tinggi (3,60 m lt1, 3,40 m lt2) — downlight 5 W (±450 lm) di plafon setinggi itu terasa redup untuk ruang keluarga/makan; pertimbangkan 7–9 W untuk titik 5 W di ruang keluarga. Lampu taman dinding 1,40 m dari lantai teras = 1,45–1,80 m dari tanah/dek (standar 1,5–1,8 m). Lampu dinding fasad 2,00 m (standar 1,8–2,1 m). Lampu gantung: cincin r. keluarga terbawah 2,20 m (≥ 2,1 m area lalu-lalang); lampu meja makan 0,80 m di atas meja (standar 0,75–0,90 m).';
+  const catL = 'Catatan tinggi: plafon dalam rumah tinggi (3,60 m lt1, 3,40 m lt2) — downlight 5 W (±450 lm) di plafon setinggi itu terasa redup untuk ruang keluarga/makan; pertimbangkan 7–9 W untuk titik 5 W di ruang keluarga (hitungan lux per ruang: pilihan-lampu.md). Tanpa lampu gantung (revisi 03-12-2026): titik meja makan dihapus, tengah r. keluarga lt1 kembali downlight 9 W DED. Lampu taman dinding 1,40 m dari lantai teras = 1,45–1,80 m dari tanah/dek (standar 1,5–1,8 m). Lampu dinding fasad 2,00 m (standar 1,8–2,1 m).';
   mdL += catL + '\n';
   htmlL += `<p class="kecil">${esc(catL)}</p>`;
   html = html.replace('</body>', htmlL + '</body>'); // sebelum penutup → urutan: kotak, lampu, lalu denah

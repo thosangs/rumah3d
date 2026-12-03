@@ -29,7 +29,7 @@ ID kotak yang sama dipakai di tiga tempat supaya bisa dicocokkan saat evaluasi: 
 | **1-19** | KT1 | 1 saklar | 1.40 | 5.42, 8.56 | tembok belakang ruang (muka ke +z / ke depan) | KT1, kiri pintu → lampu KT1 |
 | **1-20** | KT1 | 1 stop kontak AC | 2.40 | 3.06, 8.75 | tembok kiri (muka ke kanan) | 🔴 BARU: stop kontak AC KT1, tembok kiri mepet pojok tembok belakang (17 cm), di kiri unit indoor yang di atas jendela |
 | **1-21** | KT1 | 1 stop kontak | 0.40 | 3.06, 10.22 | tembok kiri (muka ke kanan) | KT1, tembok kiri |
-| **1-22** | R. keluarga | 1 stop kontak | 0.40 | 9.87, 9.20 | tembok kanan (muka ke kiri) | 🔴 REVISI: R. keluarga, tembok kanan dekat lemari bawah tangga, di balik pohon pot (DED: z 11.19) |
+| **1-22** | R. keluarga | 1 stop kontak | 0.40 | 9.87, 9.20 | tembok kanan (muka ke kiri) | 🔴 REVISI: R. keluarga, tembok kanan dekat lemari bawah tangga (DED: z 11.19) |
 | **1-23** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.30 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, di bawah TV di atas konsol, kotak 1 dari 4 (TV) |
 | **1-24** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.52 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) |
 | **1-25** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.74 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 3 dari 4 (soundbar) |

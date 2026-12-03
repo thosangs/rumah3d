@@ -8,7 +8,7 @@
 // Konvensi: x,z = denah (meter), y = tinggi dari lantai, ry = putaran (radian), depan aset = +z lokal. sx:-1 = cermin.
 // Aset: lihat src/assets.js. Plafon zona depan lt1 = 3.1 m.
 // Orientasi render: TV wall di tembok kiri (x 6.575) dengan pintu utama di sisi depannya (hal. 23/24); sofa L abu
-// membelakangi tembok kanan berpanel (x 9.925); urutan dari lemari tangga ke depan (hal. 21/22): pohon pot, chaise, sofa,
+// membelakangi tembok kanan berpanel (x 9.925); urutan dari lemari tangga ke depan (hal. 21/22): chaise, sofa,
 // meja samping walnut, kursi tong krem; meja bundar kecil di ujung depan dekat gorden; gorden gelap di kedua sisi +
 // vitrase krem di tengah.
 // Catatan sx: holder diputar ry dulu, jadi untuk aset ber-ry=±π/2 nilai sx meregangkan panjang aset sepanjang sumbu z
@@ -26,7 +26,7 @@ export default [
   // Aset: 4 papan tebal 0.03 (celah 2 cm) + strip walnut tebal 0.05. Dengan ry −π/2 dan x 9.905 (2 cm di atas reng, supaya
   // celah papan terbaca sebagai garis bayangan seperti render) → muka papan x 9.875, muka strip x 9.855. 4.8 × sx 0.85 = 4.08 m
   // → z 9.06–13.14: bebas lemari tangga (z ≤ 9.0) dan gorden kanan (z ≥ 13.25). Tint krem-beige hangat (lebih gelap dari tembok).
-  { a: 'wall_panels', x: 9.905, z: 11.1, ry: -Math.PI / 2, sx: 0.85, tint: 0xeadbc8, note: 'strip walnut kiri z 9.06–9.31 (di belakang pohon), kanan z 12.89–13.14 (di belakang kursi krem); papan 2.5 cm dari punggung sofa (x 9.85), strip di luar bentang sofa' },
+  { a: 'wall_panels', x: 9.905, z: 11.1, ry: -Math.PI / 2, sx: 0.85, tint: 0xeadbc8, note: 'strip walnut kiri z 9.06–9.31, kanan z 12.89–13.14 (di belakang kursi krem); papan 2.5 cm dari punggung sofa (x 9.85), strip di luar bentang sofa' },
   // --- Sofa L abu (Blender) membelakangi tembok kanan, chaise di ujung koridor (sx:-1) ---
   { a: 'sofa_l', x: 9.4, z: 10.85, ry: -Math.PI / 2, sx: -1, note: 'badan 2.6×0.9 → z 9.55–12.15, punggung x 9.85 (muka panel 9.875); chaise z 9.55–10.45 menjorok ke x 8.2' },
   { a: 'fm_coffee_table_oak', x: 8.2, z: 11.2, note: 'meja kopi bundar oak gelap ⌀0.9 (x 7.75–8.65, z 10.75–11.65) di depan dudukan utama; lorong 0.64 m ke konsol' },
@@ -39,15 +39,10 @@ export default [
   { a: 'armchair_cream', x: 9.0, z: 12.72, ry: Math.PI + 0.48, tint: 0xe6d6c0, note: '⌀0.84 → x 8.58–9.42, z 12.30–13.14 (< gorden 13.25); arah depan ke meja kopi (8.2, 11.2)' },
   { a: 'round_table_s', x: 8.2, z: 12.95, note: 'meja bundar kecil hitam ⌀0.5 t 0.5 di samping kursi krem, 0.83 m pusat-ke-pusat; di luar ayunan pintu (x > 7.475)' },
   { a: 'plant_small', x: 8.2, z: 12.95, y: 0.5, note: 'tanaman kecil di atas meja bundar' },
-  // --- Pohon pot tinggi di pojok koridor di samping chaise, di depan muka lemari tangga (hal. 21/22) ---
-  // assets.js memakai pick /_d$/ (1.9 m); scale 0.85 → 1.6 m, kanopi ±0.45. Pot z ≈ 9.08–9.48: bebas lemari (z ≤ 9.0) dan chaise (z ≥ 9.55).
-  { a: 'plant_tree', x: 9.4, z: 9.28, scale: 0.85, note: 'pohon pot tinggi di pojok belakang kanan, di depan strip walnut kiri panel' },
   // --- Gorden setinggi plafon: vitrase krem menutup jendela tengah + gorden abu tua di kedua sisi (hal. 21/23) ---
   // scale 1.05 → tinggi 3.05 m, rel menyentuh plafon 3.1 m. Lipatan aset lokal z −0.01..0.13 → dengan ry π dan scale 1.05
   // gorden di z = pusat − 0.137 .. pusat + 0.011.
   { a: 'curtain_cream', x: 8.25, z: 13.41, ry: Math.PI, sx: 0.64, scale: 1.05, note: 'vitrase 1.41 m (x 7.54–8.96, z 13.27–13.42) di antara dua gorden gelap, tidak saling tembus' },
   { a: 'curtain_dark', x: 7.08, z: 13.39, ry: Math.PI, sx: 0.45, scale: 1.05, note: 'panel gelap kiri (x 6.58–7.58, z 13.25–13.40): di luar ayunan pintu dan tidak menembus tembok' },
   { a: 'curtain_dark', x: 9.42, z: 13.39, ry: Math.PI, sx: 0.45, scale: 1.05, note: 'panel gelap kanan (x 8.92–9.92, z 13.25–13.40)' },
-  // --- Lampu ring emas di atas meja kopi, menggantung dari plafon 3.1 m (ring terbawah y ≈ 2.45) ---
-  { a: 'ring_pendant', x: 8.2, z: 11.2, y: 3.55, note: 'kanopi di plafon (3,60 m); cincin terbawah 2,20 m dari lantai (≥ 2,1 m standar lampu gantung di area lalu-lalang)' },
 ];

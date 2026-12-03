@@ -35,7 +35,7 @@ export const PERANGKAT = [
   { lvl: 'lt1', t: 'stopkontak', x: 3.065, z: 10.22, n: '+x', h: 0.4, r: 'KT1, tembok kiri' },
   { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 12.3, n: '-x', h: 0.35, rev: true, r: 'R. keluarga, tembok kanan depan, di bawah meja samping melayang (bawah meja 0.41) (DED: z 10.72 di belakang sofa → digeser supaya sofa bisa mepet)' },
   { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 12.52, n: '-x', h: 0.35, rev: true, r: 'R. keluarga, tembok kanan depan, di balik meja samping (DED: z 10.94)' },
-  { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 9.2, n: '-x', h: 0.4, rev: true, r: 'R. keluarga, tembok kanan dekat lemari bawah tangga, di balik pohon pot (DED: z 11.19)' },
+  { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 9.2, n: '-x', h: 0.4, rev: true, r: 'R. keluarga, tembok kanan dekat lemari bawah tangga (DED: z 11.19)' },
   { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.30, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, di bawah TV di atas konsol, kotak 1 dari 4 (TV) — tambahan' },
   { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.52, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) — tambahan' },
   { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.74, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 3 dari 4 (soundbar) — tambahan' },
@@ -115,13 +115,12 @@ export const LAMPU = [
   // ---------------- lantai 1, dalam rumah (DED lembar 26; plafon gypsum 3,60 m) ----------------
   { lvl: 'lt1', x: 4.76, z: 5.24, w: 9, h: 3.60, r: 'dapur' },
   { lvl: 'lt1', x: 7.09, z: 5.24, w: 5, h: 3.60, r: 'r. makan sisi tangga' },
-  { lvl: 'lt1', x: 5.08, z: 6.54, w: 'gantung', j: 'gantung', h: 3.60, baru: true, r: 'lampu gantung di atas meja makan (furnitur; tidak ada di DED → titik baru). Bawah bola lampu 1,56 m dari lantai = 0,80 m di atas meja (dulu 1,42 m di atas meja — terlalu tinggi; standar 0,75–0,90 m)' },
   { lvl: 'lt1', x: 3.87, z: 7.74, w: 5, h: 3.60, r: 'toilet' },
   { lvl: 'lt1', x: 7.09, z: 7.74, w: 5, h: 3.60, ruang: 'Lorong', r: 'lorong' },
   { lvl: 'lt1', x: 7.09, z: 8.98, w: 5, h: 3.60, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.42, z: 8.98, w: 5, h: 3.35, r: 'r. keluarga, plafon turun dekat tangga' },
   { lvl: 'lt1', x: 4.76, z: 10.22, w: 9, h: 3.60, r: 'KT1' },
   { lvl: 'lt1', x: 7.09, z: 10.94, w: 5, h: 3.60, r: 'r. keluarga' },
-  { lvl: 'lt1', x: 8.20, z: 11.20, w: 'gantung', j: 'gantung', h: 3.60, rev: true, r: 'r. keluarga: lampu gantung cincin di atas meja kopi, menggantikan titik 9 W DED (8,26 / 10,94; berimpit 27 cm). Cincin terbawah 2,20 m dari lantai (dulu kanopinya melayang 45 cm di bawah plafon)' },
+  { lvl: 'lt1', x: 8.26, z: 10.94, w: 9, h: 3.60, zUrut: 11.2, rev: true, r: 'r. keluarga tengah: downlight 9 W DED (lampu gantung cincin dibatalkan 03-12-2026; ID tetap L1-21)' },
   { lvl: 'lt1', x: 9.44, z: 10.94, w: 5, h: 3.60, r: 'r. keluarga' },
   { lvl: 'lt1', x: 7.09, z: 12.94, w: 5, h: 3.60, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.44, z: 12.94, w: 5, h: 3.60, r: 'r. keluarga' },
   // ---------------- lantai 1, luar ----------------
@@ -178,13 +177,11 @@ export const JALUR = [
   { lvl: 'lt1', pts: [[7.95, 1.50], [6.70, 1.50], [6.70, 1.50, -0.12], [6.45, 1.50, -0.12]] }, // uplight roster: turun di kolom roster, lalu di bawah lantai // lampu taman pojok belakang ikut grup lampu jemur (seperti garis DED)
   { lvl: 'lt1', pts: [[6.30, 6.925], [6.30, 5.24], [4.76, 5.24]] },
   { lvl: 'lt1', pts: [[6.30, 6.925], [7.09, 6.925], [7.09, 5.24]] },
-  { lvl: 'lt1', pts: [[6.30, 6.54], [5.08, 6.54]] }, // lampu gantung meja makan (cabang dari jalur saklar r. makan)
   { lvl: 'lt1', pts: [[7.09, 6.925], [7.09, 7.74]] },
   { lvl: 'lt1', pts: [[3.87, 7.74], [3.87, 8.25], [5.42, 8.25], [5.42, 8.425]] },
   { lvl: 'lt1', pts: [[5.42, 8.575], [5.42, 10.22], [4.76, 10.22]] },
   { lvl: 'lt1', pts: [[6.68, 11.69], [7.09, 11.69], [7.09, 8.98], [9.42, 8.98], [9.42, 12.94], [7.09, 12.94], [7.09, 11.69]] },
   { lvl: 'lt1', pts: [[7.09, 10.94], [9.44, 10.94]] },
-  { lvl: 'lt1', pts: [[8.20, 10.94], [8.20, 11.20]] }, // lampu gantung r. keluarga
   { lvl: 'lt1', pts: [[6.68, 12.02], [6.9, 12.02], [6.9, 13.4], [3.10, 13.4], [3.10, 13.591]] },
   { lvl: 'lt1', pts: [[6.9, 13.4], [6.99, 13.4], [6.99, 13.56]] },
   { lvl: 'lt1', pts: [[4.69, 13.4], [4.69, 12.83]] },
@@ -263,6 +260,9 @@ for (const lvl of ['lt1', 'lt2']) {
 // ID tampil di 3D (tekan E), di denah 2D, dan di tabel daftar lampu (docs/daftar-kotak.pdf).
 const JENIS = { dl: 'Downlight tanam', tempel: 'Downlight tempel (outbow)', gantung: 'Titik lampu gantung', sconce: 'Lampu dinding outdoor (up-down)', uplight: 'Lampu sorot taman (spike, sorot ke atas)', tanam: 'Lampu sorot tanam lantai (sorot ke atas)' };
 export const TITIK_LAMPU = [];
+// Nomor titik yang dihapus setelah daftar dibagikan → nomornya tidak dipakai ulang supaya ID lain tidak bergeser.
+// L1-12 = titik lampu gantung meja makan (dihapus 03-12-2026, rumah tanpa lampu gantung).
+const ID_DIHAPUS = { lt1: [12], lt2: [] };
 for (const lvl of ['lt1', 'lt2']) {
   const list = [
     ...LAMPU.filter((l) => l.lvl === lvl).map((l) => ({ o: l, jenis: l.j || 'dl', ruang: l.ruang || ruangDi(lvl, l.x, l.z) })),
@@ -272,9 +272,11 @@ for (const lvl of ['lt1', 'lt2']) {
     }),
   ];
   // akhir: true = titik yang ditambahkan setelah daftar dibagikan → diberi nomor paling akhir supaya ID lama tidak bergeser
-  list.sort((a, b) => (!!a.o.akhir - !!b.o.akhir) || (URUT.indexOf(a.ruang) - URUT.indexOf(b.ruang)) || (a.o.z - b.o.z) || (a.o.x - b.o.x));
-  list.forEach((k, i) => {
-    const id = `L${lvl === 'lt1' ? 1 : 2}-${String(i + 1).padStart(2, '0')}`;
+  list.sort((a, b) => (!!a.o.akhir - !!b.o.akhir) || (URUT.indexOf(a.ruang) - URUT.indexOf(b.ruang)) || ((a.o.zUrut ?? a.o.z) - (b.o.zUrut ?? b.o.z)) || (a.o.x - b.o.x));
+  let no = 0;
+  list.forEach((k) => {
+    do no++; while (ID_DIHAPUS[lvl].includes(no));
+    const id = `L${lvl === 'lt1' ? 1 : 2}-${String(no).padStart(2, '0')}`;
     k.o.lid = id;
     const sumber = k.o.baru ? (k.o.skp ? 'SKP (tidak ada di DED)' : 'baru') : k.o.skp ? (k.o.rev ? 'DED, posisi SKP' : 'DED = SKP') : k.o.rev ? 'DED, diubah' : 'DED';
     TITIK_LAMPU.push({ id, lvl, ruang: k.ruang, jenis: JENIS[k.jenis], j: k.jenis, w: k.o.w ?? 5, x: k.o.x, z: k.o.z, h: k.o.h, hKet: k.o.hKet, n: k.o.n, skp: !!k.o.skp, baru: !!k.o.baru, rev: !!k.o.rev, sumber, r: k.o.r });

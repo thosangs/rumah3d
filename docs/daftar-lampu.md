@@ -2,7 +2,7 @@
 
 Revisi lampu 09-10-2026. Sumber: DED lembar 26–27 (denah listrik) & 11–12 (denah plafon), dicocokkan dengan armatur lampu di model SKP. Aturan: **DED menentukan jumlah & titik** (dasar RAB); kalau model SKP punya armatur ≤ 0,5 m dari titik DED, posisi SKP yang dipakai; lampu yang hanya ada di SKP dipakai bila fungsional, sisanya tidak dipakai (disembunyikan di 3D). h = tinggi pasang dari lantai lantai ybs (lampu plafon: tinggi plafon). Merah = berubah dari DED.
 
-## Lantai 1 — 34 titik
+## Lantai 1 — 33 titik
 
 | ID | Ruang | Jenis | Daya | h (m) | x, z (m) | Sumber | Keterangan / evaluasi |
 |---|---|---|---|---|---|---|---|
@@ -17,7 +17,6 @@ Revisi lampu 09-10-2026. Sumber: DED lembar 26–27 (denah listrik) & 11–12 (d
 | **L1-09** | Teras belakang | Downlight tanam | 9 W | 3.45 (plafon) | 8.19, 2.72 | DED, posisi SKP | teras belakang (DED 8,30 / 2,74; armatur SKP 11 cm dari titik DED → dipakai posisi SKP) |
 | **L1-10** | R. jemur | Lampu dinding outdoor (up-down) | 5 W | 1.40 (dinding, hadap depan) | 3.84, 0.13 | DED, diubah | r. jemur, muka dalam pagar belakang (DED). Tinggi 1,75 → 1,40 m, sejajar lampu taman |
 | **L1-11** | Dapur | Downlight tanam | 9 W | 3.60 (plafon) | 4.76, 5.24 | DED | dapur |
-| **L1-12** | R. makan | Titik lampu gantung | — | 3.60 (plafon) | 5.08, 6.54 | baru | lampu gantung di atas meja makan (furnitur; tidak ada di DED → titik baru). Bawah bola lampu 1,56 m dari lantai = 0,80 m di atas meja (dulu 1,42 m di atas meja — terlalu tinggi; standar 0,75–0,90 m) |
 | **L1-13** | R. makan (sisi tangga) | Downlight tanam | 5 W | 3.60 (plafon) | 7.09, 5.24 | DED | r. makan sisi tangga |
 | **L1-14** | Toilet | Downlight tanam | 5 W | 3.60 (plafon) | 3.87, 7.74 | DED | toilet |
 | **L1-15** | Lorong | Downlight tanam | 5 W | 3.60 (plafon) | 7.09, 7.74 | DED | lorong |
@@ -26,7 +25,7 @@ Revisi lampu 09-10-2026. Sumber: DED lembar 26–27 (denah listrik) & 11–12 (d
 | **L1-18** | R. keluarga | Downlight tanam | 5 W | 3.35 (plafon) | 9.42, 8.98 | DED | r. keluarga, plafon turun dekat tangga |
 | **L1-19** | R. keluarga | Downlight tanam | 5 W | 3.60 (plafon) | 7.09, 10.94 | DED | r. keluarga |
 | **L1-20** | R. keluarga | Downlight tanam | 5 W | 3.60 (plafon) | 9.44, 10.94 | DED | r. keluarga |
-| **L1-21** | R. keluarga | Titik lampu gantung | — | 3.60 (plafon) | 8.20, 11.20 | DED, diubah | r. keluarga: lampu gantung cincin di atas meja kopi, menggantikan titik 9 W DED (8,26 / 10,94; berimpit 27 cm). Cincin terbawah 2,20 m dari lantai (dulu kanopinya melayang 45 cm di bawah plafon) |
+| **L1-21** | R. keluarga | Downlight tanam | 9 W | 3.60 (plafon) | 8.26, 10.94 | DED, diubah | r. keluarga tengah: downlight 9 W DED (lampu gantung cincin dibatalkan 03-12-2026; ID tetap L1-21) |
 | **L1-22** | R. keluarga | Downlight tanam | 5 W | 3.60 (plafon) | 7.09, 12.94 | DED | r. keluarga |
 | **L1-23** | R. keluarga | Downlight tanam | 5 W | 3.60 (plafon) | 9.44, 12.94 | DED | r. keluarga |
 | **L1-24** | Teras depan | Downlight tanam | 9 W | 3.15 (plafon) | 4.69, 12.83 | DED, posisi SKP | teras depan, plafon bawah dak lt2 (DED 4,75 / 12,72; posisi SKP) |
@@ -70,17 +69,16 @@ Revisi lampu 09-10-2026. Sumber: DED lembar 26–27 (denah listrik) & 11–12 (d
 
 | Jenis | Jumlah |
 |---|---|
-| Downlight tanam 9 W | 15 |
+| Downlight tanam 9 W | 16 |
 | Downlight tanam 5 W | 20 |
 | Downlight tempel (outbow) 9 W — carport | 4 |
 | Lampu dinding outdoor 5 W | 10 |
 | Lampu sorot taman (spike) 5 W, sorot ke atas | 2 |
 | Lampu sorot tanam lantai 5 W IP67, sorot ke atas | 1 |
-| Titik lampu gantung (armatur furnitur) | 2 |
-| Total titik lampu | 54 |
+| Total titik lampu | 53 |
 | — di antaranya armatur sudah ada di model SKP | 14 |
 | — diubah dari DED (posisi / jenis / tinggi) | 18 |
-| — baru (tidak ada di DED) | 9 |
+| — baru (tidak ada di DED) | 8 |
 
 ## Lampu di model SKP yang tidak dipakai (disembunyikan di 3D)
 
@@ -96,4 +94,4 @@ Revisi lampu 09-10-2026. Sumber: DED lembar 26–27 (denah listrik) & 11–12 (d
 | 3.57, 6.24, 12.83 | balkon depan, titik tambahan |
 | 8.22, 6.24, 13.80 | atas bak tanaman di depan kaca r. keluarga lt2 (dekoratif) |
 
-Catatan tinggi: plafon dalam rumah tinggi (3,60 m lt1, 3,40 m lt2) — downlight 5 W (±450 lm) di plafon setinggi itu terasa redup untuk ruang keluarga/makan; pertimbangkan 7–9 W untuk titik 5 W di ruang keluarga. Lampu taman dinding 1,40 m dari lantai teras = 1,45–1,80 m dari tanah/dek (standar 1,5–1,8 m). Lampu dinding fasad 2,00 m (standar 1,8–2,1 m). Lampu gantung: cincin r. keluarga terbawah 2,20 m (≥ 2,1 m area lalu-lalang); lampu meja makan 0,80 m di atas meja (standar 0,75–0,90 m).
+Catatan tinggi: plafon dalam rumah tinggi (3,60 m lt1, 3,40 m lt2) — downlight 5 W (±450 lm) di plafon setinggi itu terasa redup untuk ruang keluarga/makan; pertimbangkan 7–9 W untuk titik 5 W di ruang keluarga (hitungan lux per ruang: pilihan-lampu.md). Tanpa lampu gantung (revisi 03-12-2026): titik meja makan dihapus, tengah r. keluarga lt1 kembali downlight 9 W DED. Lampu taman dinding 1,40 m dari lantai teras = 1,45–1,80 m dari tanah/dek (standar 1,5–1,8 m). Lampu dinding fasad 2,00 m (standar 1,8–2,1 m).
