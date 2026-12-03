@@ -195,7 +195,7 @@ const luasTot = H.sni.zona.reduce((s, r) => s + r.A, 0);
 // ---------- dokumen ----------
 let md = `# Lampu dalam rumah: kebutuhan, SNI, belanja & biaya listrik\n\n`;
 md += `Dibuat oleh \`scripts/lampu-terang.mjs\` dari titik lampu di \`src/layout/elektrik.js\` (${dalam.length} downlight dalam rumah, tanpa lampu gantung). `;
-md += `Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi ${ISI_PAK}. Garansi 3 tahun, IP20.\n\n`;
+md += `Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi ${ISI_PAK}. Garansi 3 tahun, IP20. Lumen dan warna tiap titik juga dipakai simulator cahaya 3D (tombol K → Lampu dalam rumah), lewat \`src/layout/lampu-pilihan.js\`.\n\n`;
 md += `| Produk | Watt | Lumen | Lumen per watt | Lubang | Warna tersedia | Harga satuan | Multipack isi ${ISI_PAK} |\n|---|---:|---:|---:|---|---|---:|---:|\n`;
 for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)} | ${nf(p.lm / p.w)} lm/W | D${p.nama.match(/D(\d+)/)[1]} | ${p.K.map((k) => k / 1000 + 'K').join(', ')} | ${rp(p.rp)} | ${p.pak ? rp(p.pak) : '–'} |\n`;
 
@@ -315,4 +315,15 @@ md += `- **Lubang plafon:** D80–D200 = diameter luar lampu; lubang dipotong se
 md += `- **Sumber angka SNI 6197:2020:** batas W/m² rumah tinggal dari salinan tabel standar (teras 1,08; r. tamu/keluarga/makan 4,41; r. kerja 7,53; kamar tidur 6,35; kamar mandi 6,78; tangga 5,27). Lux minimum kamar tidur 50, r. keluarga 100, kamar mandi 100 dari Matalata, *JAEET* Unand 5(2) 2025, tabel 2; r. makan & tangga 100 dari ringkasan tabel yang sama. Cek tabel asli dari BSN kalau dipakai untuk dokumen resmi.\n`;
 
 writeFileSync(new URL('../docs/pilihan-lampu.md', import.meta.url), md);
+
+// Pilihan per titik untuk simulator cahaya 3D (src/cahaya.js): lumen & suhu warna tiap downlight dalam rumah.
+const ekspor = Object.fromEntries([['sni', SNI], ['awal', AWAL]].map(([id, sk]) => [id, Object.fromEntries(sk.titik.map((t) => {
+  const [p, K] = sk.pilih(t);
+  return [t.id, { produk: P[p].nama, w: P[p].w, lm: P[p].lm, K }];
+}))]));
+const blok = (o) => Object.entries(o).map(([id, v]) => `    '${id}': ${JSON.stringify(v).replace(/"(\w+)":/g, '$1: ').replace(/,(?=\w+: )/g, ', ')},`).join('\n');
+writeFileSync(new URL('../src/layout/lampu-pilihan.js', import.meta.url),
+  `// Dibuat oleh scripts/lampu-terang.mjs (jangan diedit manual). Lampu tiap titik downlight dalam rumah:\n` +
+  `// sni = rekomendasi docs/pilihan-lampu.md, awal = daftar awal pemilik. lm = lumen, K = suhu warna.\n` +
+  `export const PILIHAN_LAMPU = {\n${Object.entries(ekspor).map(([k, o]) => `  ${k}: {\n${blok(o)}\n  },`).join('\n')}\n};\n`);
 console.log(md);

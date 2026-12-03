@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { LEVELS } from './data.js';
 import { LAMPU, PERANGKAT } from './layout/elektrik.js';
+import { PILIHAN_LAMPU } from './layout/lampu-pilihan.js';
 
 const KOTA = {
   metro: { n: 'Metro, Lampung (lokasi rumah)', lat: -5.1331, lon: 105.3014, tz: 7 },
@@ -24,18 +25,20 @@ const KOTA = {
 const ARAH = { U: 0, TL: 45, T: 90, TG: 135, S: 180, BD: 225, B: 270, BL: 315 }; // link lama menyimpan hadap sebagai huruf
 // warna cat contoh (perkiraan, bukan kode merek) — tempel kode hex dari situs merek cat untuk warna persis
 const CAT = [
-  ['#f4f1ea', 'Putih hangat'], ['#ede6d8', 'Broken white'], ['#e9dfcd', 'Krem (default)'], ['#d9cfc0', 'Greige'],
+  ['#ebebe8', 'Putih bersih (default dalam & plafon)'], ['#f4f1ea', 'Putih hangat'], ['#ede6d8', 'Broken white'], ['#e9dfcd', 'Krem (default luar)'], ['#d9cfc0', 'Greige'],
   ['#c9c5bc', 'Abu muda'], ['#b9c2b0', 'Sage'], ['#d8b9a0', 'Terakota muda'], ['#a9b8c4', 'Biru abu'],
   ['#7d7a74', 'Abu tua'], ['#33373d', 'Charcoal (default atap)'], ['#1f2124', 'Hitam doff'],
 ];
 const FINISH = { doff: 0.92, satin: 0.6, gloss: 0.3 };
 const WB = { mata: 'Seperti mata (adaptasi sebagian)', hp: 'Kamera HP (white balance otomatis)', siang: 'Tanpa adaptasi (WB siang 5500K)' };
+// Lampu downlight dalam rumah: per titik dari scripts/lampu-terang.mjs (lumen + Kelvin tiap produk), atau manual (watt DED × efikasi).
+const PILIHAN = { sni: 'Rekomendasi SNI (docs/pilihan-lampu.md)', awal: 'Daftar awal pemilik', manual: 'Manual: watt DED × efikasi, satu warna' };
 const SOROT = { lebar: [100, 'Downlight lebar 100°'], sedang: [60, 'Downlight 60°'], spot: [36, 'Spotlight 36°'], sempit: [24, 'Spotlight sempit 24°'] };
 
 const DEFAULT = {
   kota: 'metro', hadap: 115.5, tgl: new Date().toISOString().slice(0, 10), jam: 16,
-  lampu: true, kDalam: 3000, kGantung: 2700, kLuar: 3000, lmw: 90, sorot: 'lebar',
-  cat: { luar: '#e9dfcd', dalam: '#e9dfcd', plafon: '#f4f1ea', atap: '#33373d' }, finish: 'doff',
+  lampu: true, pilihan: 'sni', kDalam: 3000, kGantung: 2700, kLuar: 3000, lmw: 90, sorot: 'lebar',
+  cat: { luar: '#e9dfcd', dalam: '#ebebe8', plafon: '#ebebe8', atap: '#33373d' }, finish: 'doff', // dalam & plafon: cat putih bersih (pantulan ±0,8)
   auto: true, ev: 12, komp: 0, wb: 'mata',
 };
 const WALL_HEX = 0xe9dfcd, ROOF_HEX = 0x33373d;
@@ -156,7 +159,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     const p = new THREE.Vector3(l.x, y, l.z);
     if (jenis === 'gantung') titik.push({ grup: 'gantung', watt, p: new THREE.Vector3(l.x, LEVELS[l.lvl] + (/makan/.test(l.r) ? 1.65 : 2.25), l.z), arah: null });
     else if (jenis === 'uplight' || jenis === 'tanam') titik.push({ grup: 'luar', watt, p: p.setY(y + 0.05), arah: 1, sudut: 30 });
-    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', watt, p: p.setY(y - 0.03), arah: -1 });
+    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', id: l.lid, watt, p: p.setY(y - 0.03), arah: -1 });
   }
   const NORMAL = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] };
   for (const s of PERANGKAT) {
@@ -180,9 +183,10 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
   function aturLampu() {
     const beam = SOROT[st.sorot][0];
     for (const t of titik) {
-      const k = { dalam: st.kDalam, gantung: st.kGantung, luar: st.kLuar }[t.grup];
+      const pil = t.grup === 'dalam' ? PILIHAN_LAMPU[st.pilihan]?.[t.id] : null;
+      const k = pil ? pil.K : { dalam: st.kDalam, gantung: st.kGantung, luar: st.kLuar }[t.grup];
       t.light.color.copy(warnaKelvin(k)).multiply(wbMul);
-      const lm = st.lampu ? t.watt * st.lmw : 0;
+      const lm = st.lampu ? (pil ? pil.lm : t.watt * st.lmw) : 0;
       if (t.light.isSpotLight) {
         const half = ((t.grup === 'dalam' ? beam : t.sudut) / 2) * RAD;
         t.light.angle = Math.min(half * 1.25, Math.PI / 2 - 0.01);
@@ -216,7 +220,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
    *  ke sumber cahaya utama, kamera HP hampir penuh, tanpa adaptasi = acuan cahaya siang. */
   let wbMul = new THREE.Color(1, 1, 1);
   function aturWb(elev) {
-    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? st.kDalam : 5500;
+    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? (PILIHAN_LAMPU[st.pilihan] ? 4000 : st.kDalam) : 5500;
     const f = { mata: 0.6, hp: 0.9, siang: 0 }[st.wb];
     const ref = warnaKelvin(5500 + (utama - 5500) * f);
     const d65 = warnaKelvin(5500);
@@ -396,6 +400,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       s.cat = { ...DEFAULT.cat, ...s.cat };
       if (s.hadap in ARAH) s.hadap = ARAH[s.hadap];
       if (!KOTA[s.kota]) s.kota = DEFAULT.kota;
+      if (!PILIHAN[s.pilihan]) s.pilihan = DEFAULT.pilihan;
       return s;
     } catch { return null; }
   }
@@ -427,12 +432,13 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       </section>
       <section>
         <h4>💡 Lampu <label class="inline"><input type="checkbox" data-f="lampu" ${st.lampu ? 'checked' : ''}/> nyala</label></h4>
-        ${kRow('kDalam', 'Downlight dalam')}
+        <label>Lampu dalam rumah <select data-f="pilihan">${opt(PILIHAN, st.pilihan)}</select></label>
+        ${kRow('kDalam', 'Downlight dalam (manual)')}
         ${kRow('kGantung', 'Lampu gantung')}
         ${kRow('kLuar', 'Lampu luar & taman')}
         <label>Efikasi LED <output data-out="lmw"></output><input type="range" min="50" max="150" step="5" data-f="lmw" value="${st.lmw}" /></label>
         <label>Jenis sorot downlight <select data-f="sorot">${opt(Object.fromEntries(Object.entries(SOROT).map(([k, v]) => [k, v[1]])), st.sorot)}</select></label>
-        <p class="muted">2700K kuning hangat · 3000K warm white · 4000K natural · 6500K putih kebiruan. Daya tiap titik dari daftar lampu (5 W / 9 W).</p>
+        <p class="muted">Rekomendasi & daftar awal: lumen dan warna tiap titik sesuai produknya (rekomendasi: natural 4000K, toilet putih 6500K). Manual: watt DED (5 W / 9 W) × efikasi. Efikasi juga dipakai lampu luar. 2700K kuning hangat · 3000K warm white · 4000K natural · 6500K putih kebiruan.</p>
       </section>
       <section>
         <h4>🎨 Cat</h4>
@@ -461,6 +467,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       $('[data-out="hadap"]').textContent = `° dari utara (${kompas(+st.hadap)})`;
       $('[data-out="lmw"]').textContent = `${st.lmw} lm/W → 9 W ≈ ${9 * st.lmw} lm`;
       for (const k of ['kDalam', 'kGantung', 'kLuar']) $(`[data-out="${k}"]`).textContent = `${st[k]} K`;
+      $('[data-k="kDalam"]').disabled = st.pilihan !== 'manual';
       $('[data-out="komp"]').textContent = `${st.komp > 0 ? '+' : ''}${st.komp} EV`;
       $('[data-out="ev"]').textContent = st.auto ? '(otomatis)' : st.ev;
       $('[data-f="ev"]').disabled = st.auto; $('[data-f="komp"]').disabled = !st.auto;

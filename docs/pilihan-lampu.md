@@ -1,6 +1,6 @@
 # Lampu dalam rumah: kebutuhan, SNI, belanja & biaya listrik
 
-Dibuat oleh `scripts/lampu-terang.mjs` dari titik lampu di `src/layout/elektrik.js` (27 downlight dalam rumah, tanpa lampu gantung). Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi 4. Garansi 3 tahun, IP20.
+Dibuat oleh `scripts/lampu-terang.mjs` dari titik lampu di `src/layout/elektrik.js` (27 downlight dalam rumah, tanpa lampu gantung). Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi 4. Garansi 3 tahun, IP20. Lumen dan warna tiap titik juga dipakai simulator cahaya 3D (tombol K → Lampu dalam rumah), lewat `src/layout/lampu-pilihan.js`.
 
 | Produk | Watt | Lumen | Lumen per watt | Lubang | Warna tersedia | Harga satuan | Multipack isi 4 |
 |---|---:|---:|---:|---|---|---:|---:|
