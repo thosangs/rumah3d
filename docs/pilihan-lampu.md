@@ -94,31 +94,31 @@ Tiap sel: total lumen lampu di ruang itu → lux rata-rata yang dihasilkan. Yang
 
 **Memenuhi SNI 6197:2020 (rekomendasi)**: 27 lampu, 248,0 W, 23.300 lm, **Rp 1.745.750**
 
-| Produk | Warna | Jumlah | Beli | Harga | Titik |
+| Produk | Warna | Jumlah | Beli | Harga | Untuk |
 |---|---|---:|---|---:|---|
-| Meson Ultra Bright D150 17W | natural 4000K | 2 | 2 satuan | Rp 289.000 | L1-11, L1-13 |
-| Meson Ultra Bright D125 13W | natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 343.875 | L1-16, L2-02, L2-09 |
-| Eridani DL190B Slim D125 10W | natural 4000K | 5 | 5 satuan | Rp 260.000 | L1-15, L2-03, L2-04, L2-05, L2-06 |
-| Meson Ultra Bright D100 9W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-14, L2-07, L2-08 |
-| Eridani DL190B Slim D100 7W | natural 4000K | 14 | 14 satuan | Rp 560.000 | L1-17, L1-18, L1-19, L1-20, L1-21, L1-22, L1-23, L2-10, L2-11, L2-12, L2-13, L2-14, L2-15, L2-16 |
+| Meson Ultra Bright D150 17W | natural 4000K | 2 | 2 satuan | Rp 289.000 | LT1 Dapur (L1-11); LT1 R. makan (sisi tangga) (L1-13) |
+| Meson Ultra Bright D125 13W | natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 343.875 | LT1 KT1 (L1-16); LT2 KT2 (L2-02); LT2 KT utama (L2-09) |
+| Eridani DL190B Slim D125 10W | natural 4000K | 5 | 5 satuan | Rp 260.000 | LT1 Lorong (L1-15); LT2 Selasar ×2 (L2-03, L2-04); LT2 Void tangga ×2 (L2-05, L2-06) |
+| Meson Ultra Bright D100 9W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | LT1 Toilet (L1-14); LT2 Toilet kiri (KTU) (L2-07); LT2 Toilet kanan (L2-08) |
+| Eridani DL190B Slim D100 7W | natural 4000K | 14 | 14 satuan | Rp 560.000 | LT1 R. keluarga ×7 (L1-17, L1-18, L1-19, L1-20, L1-21, L1-22, L1-23); LT2 R. keluarga lt2 ×7 (L2-10, L2-11, L2-12, L2-13, L2-14, L2-15, L2-16) |
 
 **Saran pertama (titik kecil 7 W, kamar & dapur 13 W)**: 27 lampu, 216,5 W, 20.100 lm, **Rp 1.531.750**
 
-| Produk | Warna | Jumlah | Beli | Harga | Titik |
+| Produk | Warna | Jumlah | Beli | Harga | Untuk |
 |---|---|---:|---|---:|---|
-| Meson Ultra Bright D125 13W | natural 4000K | 4 | 1 multipack | Rp 343.875 | L1-11, L1-16, L2-02, L2-09 |
-| Meson Ultra Bright D100 9W | natural 4000K | 4 | 1 multipack | Rp 292.875 | L1-21, L2-05, L2-06, L2-13 |
-| Eridani DL190B Slim D100 7W | natural 4000K | 16 | 16 satuan | Rp 640.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
-| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
+| Meson Ultra Bright D125 13W | natural 4000K | 4 | 1 multipack | Rp 343.875 | LT1 Dapur (L1-11); LT1 KT1 (L1-16); LT2 KT2 (L2-02); LT2 KT utama (L2-09) |
+| Meson Ultra Bright D100 9W | natural 4000K | 4 | 1 multipack | Rp 292.875 | LT1 R. keluarga (L1-21); LT2 Void tangga ×2 (L2-05, L2-06); LT2 R. keluarga lt2 (L2-13) |
+| Eridani DL190B Slim D100 7W | natural 4000K | 16 | 16 satuan | Rp 640.000 | LT1 R. makan (sisi tangga) (L1-13); LT1 Lorong (L1-15); LT1 R. keluarga ×6 (L1-17, L1-18, L1-19, L1-20, L1-22, L1-23); LT2 Selasar ×2 (L2-03, L2-04); LT2 R. keluarga lt2 ×6 (L2-10, L2-11, L2-12, L2-14, L2-15, L2-16) |
+| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | LT1 Toilet (L1-14); LT2 Toilet kiri (KTU) (L2-07); LT2 Toilet kanan (L2-08) |
 
 **Daftar awal pemilik (03-12-2026)**: 27 lampu, 152,5 W, 14.260 lm, **Rp 1.328.350**
 
-| Produk | Warna | Jumlah | Beli | Harga | Titik |
+| Produk | Warna | Jumlah | Beli | Harga | Untuk |
 |---|---|---:|---|---:|---|
-| Meson Ultra Bright D100 9W | putih 6500K | 5 | 1 multipack + 1 satuan | Rp 396.475 | L1-11, L1-21, L2-05, L2-06, L2-13 |
-| Meson Ultra Bright D100 9W | natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-16, L2-02, L2-09 |
-| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | L1-14, L2-07, L2-08 |
-| Eridani DL190B Slim D80 4W | natural 4000K | 16 | 16 satuan | Rp 384.000 | L1-13, L1-15, L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-03, L2-04, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
+| Meson Ultra Bright D100 9W | putih 6500K | 5 | 1 multipack + 1 satuan | Rp 396.475 | LT1 Dapur (L1-11); LT1 R. keluarga (L1-21); LT2 Void tangga ×2 (L2-05, L2-06); LT2 R. keluarga lt2 (L2-13) |
+| Meson Ultra Bright D100 9W | natural 4000K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | LT1 KT1 (L1-16); LT2 KT2 (L2-02); LT2 KT utama (L2-09) |
+| Meson Ultra Bright D80 5.5W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 255.000 | LT1 Toilet (L1-14); LT2 Toilet kiri (KTU) (L2-07); LT2 Toilet kanan (L2-08) |
+| Eridani DL190B Slim D80 4W | natural 4000K | 16 | 16 satuan | Rp 384.000 | LT1 R. makan (sisi tangga) (L1-13); LT1 Lorong (L1-15); LT1 R. keluarga ×6 (L1-17, L1-18, L1-19, L1-20, L1-22, L1-23); LT2 Selasar ×2 (L2-03, L2-04); LT2 R. keluarga lt2 ×6 (L2-10, L2-11, L2-12, L2-14, L2-15, L2-16) |
 
 Belum termasuk lampu kerja dapur (LED strip / lampu bawah kabinet atas, dicolok ke stop kontak dapur; tidak perlu titik plafon baru).
 

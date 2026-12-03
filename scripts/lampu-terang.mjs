@@ -234,8 +234,13 @@ md += `\n## 4. Belanja\n\n`;
 for (const sk of [...SKENARIO].reverse()) {
   const h = H[sk.id];
   md += `**${sk.judul}**: ${h.n} lampu, ${nf(h.W, 1)} W, ${nf(h.lm)} lm, **${rp(h.harga)}**\n\n`;
-  md += `| Produk | Warna | Jumlah | Beli | Harga | Titik |\n|---|---|---:|---|---:|---|\n`;
-  for (const b of h.belanja) md += `| ${P[b.p].nama} | ${warnaK(b.K)} | ${b.n} | ${b.cara} | ${rp(b.harga)} | ${b.ids.join(', ')} |\n`;
+  md += `| Produk | Warna | Jumlah | Beli | Harga | Untuk |\n|---|---|---:|---|---:|---|\n`;
+  const untuk = (ids) => {
+    const g = {};
+    for (const id of ids) { const t = sk.titik.find((q) => q.id === id); (g[`${t.lvl.toUpperCase()} ${t.ruang}`] ||= []).push(id); }
+    return Object.entries(g).map(([r, x]) => `${r}${x.length > 1 ? ` ×${x.length}` : ''} (${x.join(', ')})`).join('; ');
+  };
+  for (const b of h.belanja) md += `| ${P[b.p].nama} | ${warnaK(b.K)} | ${b.n} | ${b.cara} | ${rp(b.harga)} | ${untuk(b.ids)} |\n`;
   md += `\n`;
 }
 md += `Belum termasuk lampu kerja dapur (LED strip / lampu bawah kabinet atas, dicolok ke stop kontak dapur; tidak perlu titik plafon baru).\n\n`;
