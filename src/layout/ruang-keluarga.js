@@ -8,8 +8,8 @@
 // Konvensi: x,z = denah (meter), y = tinggi dari lantai, ry = putaran (radian), depan aset = +z lokal. sx:-1 = cermin.
 // Aset: lihat src/assets.js. Plafon zona depan lt1 = 3.1 m.
 // Orientasi render: TV wall di tembok kiri (x 6.575) dengan pintu utama di sisi depannya (hal. 23/24); sofa L abu
-// membelakangi tembok kanan berpanel (x 9.925); urutan dari lemari tangga ke depan (hal. 21/22): chaise, sofa,
-// meja samping walnut, kursi tong krem; meja bundar kecil di ujung depan dekat gorden; gorden gelap di kedua sisi +
+// membelakangi tembok kanan berpanel (x 9.925); urutan dari lemari tangga ke depan: sofa, chaise (sisi pendek L di dekat
+// jendela, revisi 03-12-2026), meja samping walnut; meja bundar kecil di ujung depan dekat gorden (kursi tong krem dibuang); gorden gelap di kedua sisi +
 // vitrase krem di tengah.
 // Catatan sx: holder diputar ry dulu, jadi untuk aset ber-ry=±π/2 nilai sx meregangkan panjang aset sepanjang sumbu z
 // dunia tanpa mengubah tinggi/kedalaman (mis. panel TV & konsol dipanjangkan lewat sx, bukan scale).
@@ -26,18 +26,15 @@ export default [
   // Aset: 4 papan tebal 0.03 (celah 2 cm) + strip walnut tebal 0.05. Dengan ry −π/2 dan x 9.905 (2 cm di atas reng, supaya
   // celah papan terbaca sebagai garis bayangan seperti render) → muka papan x 9.875, muka strip x 9.855. 4.8 × sx 0.85 = 4.08 m
   // → z 9.06–13.14: bebas lemari tangga (z ≤ 9.0) dan gorden kanan (z ≥ 13.25). Tint krem-beige hangat (lebih gelap dari tembok).
-  { a: 'wall_panels', x: 9.905, z: 11.1, ry: -Math.PI / 2, sx: 0.85, tint: 0xeadbc8, note: 'strip walnut kiri z 9.06–9.31, kanan z 12.89–13.14 (di belakang kursi krem); papan 2.5 cm dari punggung sofa (x 9.85), strip di luar bentang sofa' },
-  // --- Sofa L abu (Blender) membelakangi tembok kanan, chaise di ujung koridor (sx:-1) ---
-  { a: 'sofa_l', x: 9.4, z: 10.85, ry: -Math.PI / 2, sx: -1, note: 'badan 2.6×0.9 → z 9.55–12.15, punggung x 9.85 (muka panel 9.875); chaise z 9.55–10.45 menjorok ke x 8.2' },
-  { a: 'fm_coffee_table_oak', x: 8.2, z: 11.2, note: 'meja kopi bundar oak gelap ⌀0.9 (x 7.75–8.65, z 10.75–11.65) di depan dudukan utama; lorong 0.64 m ke konsol' },
-  // Meja samping di antara sofa dan kursi krem, menempel tembok kanan (hal. 22: kubus walnut) → tint walnut.
+  { a: 'wall_panels', x: 9.905, z: 11.1, ry: -Math.PI / 2, sx: 0.85, tint: 0xeadbc8, note: 'strip walnut kiri z 9.06–9.31, kanan z 12.89–13.14; papan 2.5 cm dari punggung sofa (x 9.85), strip di luar bentang sofa' },
+  // --- Sofa L abu (Blender) membelakangi tembok kanan, chaise (sisi pendek) di ujung dekat jendela (revisi 03-12-2026; dulu sx:-1 = chaise di ujung koridor) ---
+  { a: 'sofa_l', x: 9.4, z: 10.85, ry: -Math.PI / 2, note: 'badan 2.6×0.9 → z 9.55–12.15, punggung x 9.85 (muka panel 9.875); chaise z 11.25–12.15 menjorok ke x 8.2, dekat jendela' },
+  { a: 'fm_coffee_table_oak', x: 8.2, z: 10.35, note: 'meja kopi bundar oak gelap ⌀0.9 (x 7.75–8.65, z 9.9–10.8) di depan dudukan utama, bebas chaise (z ≥ 11.25); lorong 0.64 m ke konsol' },
+  // Meja samping di ujung sofa sisi jendela, menempel tembok kanan (hal. 22: kubus walnut) → tint walnut.
   // side_table_wood (lebar 0.5) terlalu lebar untuk celah sofa–kursi z 12.15–12.30+, jadi tetap nightstand 0.42 m.
-  { a: 'nightstand_float', x: 9.64, z: 12.4, ry: -Math.PI / 2, tint: 0x9a7a60, note: 'x 9.44–9.84, z 12.19–12.61, di antara ujung sofa (12.15) dan kursi' },
+  { a: 'nightstand_float', x: 9.64, z: 12.4, ry: -Math.PI / 2, tint: 0x9a7a60, note: 'x 9.44–9.84, z 12.19–12.61, di ujung chaise (12.15), di atas stop kontak tembok kanan' },
   { a: 'plant_small', x: 9.66, z: 12.4, y: 0.59, note: 'hiasan tanaman kecil di atas meja samping (hal. 22: ranting dalam vas)' },
-  // --- Kursi tong krem (barrel) di ujung depan dekat gorden, menghadap meja kopi (hal. 21/22) ---
-  // armchair_cream (Blender, sandaran melengkung) lebih mirip render daripada fm_armchair_boucle yang tampak menggumpal tanpa sandaran jelas.
-  { a: 'armchair_cream', x: 9.0, z: 12.72, ry: Math.PI + 0.48, tint: 0xe6d6c0, note: '⌀0.84 → x 8.58–9.42, z 12.30–13.14 (< gorden 13.25); arah depan ke meja kopi (8.2, 11.2)' },
-  { a: 'round_table_s', x: 8.2, z: 12.95, note: 'meja bundar kecil hitam ⌀0.5 t 0.5 di samping kursi krem, 0.83 m pusat-ke-pusat; di luar ayunan pintu (x > 7.475)' },
+  { a: 'round_table_s', x: 8.2, z: 12.95, note: 'meja bundar kecil hitam ⌀0.5 t 0.5 di depan ujung chaise dekat gorden; di luar ayunan pintu (x > 7.475)' },
   { a: 'plant_small', x: 8.2, z: 12.95, y: 0.5, note: 'tanaman kecil di atas meja bundar' },
   // --- Gorden setinggi plafon: vitrase krem menutup jendela tengah + gorden abu tua di kedua sisi (hal. 21/23) ---
   // scale 1.05 → tinggi 3.05 m, rel menyentuh plafon 3.1 m. Lipatan aset lokal z −0.01..0.13 → dengan ry π dan scale 1.05
