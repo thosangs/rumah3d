@@ -86,9 +86,10 @@ const SKENARIO = [
     keluarga: ['e7', 4000], kecil: ['e7', 4000], toilet: ['m55', 6500], dapur: ['m13', 4000], kamar: ['m13', 4000], tengah: ['m9', 4000], tangga: ['m9', 4000] }) },
 ];
 
-// Skenario SNI: per zona cari kombinasi produk termurah (satu produk per peran) yang memenuhi lux minimum DAN batas W/m².
-{
-  const semua = [...dalam, ...TAMBAHAN];
+// Skenario SNI: per zona cari kombinasi produk (satu produk per peran) yang memenuhi lux minimum DAN batas W/m².
+// mode 'murah' = harga beli termurah (rekomendasi); 'hemat' = watt terkecil (lumen per watt tinggi), seri → termurah.
+const semua = [...dalam, ...TAMBAHAN];
+function optimasi(mode) {
   const hargaUnit = (k) => (P[k].pak ? P[k].pak / ISI_PAK : P[k].rp);
   const pilihan = {};
   for (const z of ZONA) {
@@ -104,7 +105,8 @@ const SKENARIO = [
         if (Math.max(...lms) > RATA * Math.min(...lms)) return; // merata: lampu terbesar ≤ 2× terkecil dalam satu ruang
         const ok = E >= z.lux;
         const tengah = asg.dapur ? P[asg.dapur].lm : 0; // seri: lampu terbesar di tengah dapur
-        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (biaya < best.biaya - 1 || (Math.abs(biaya - best.biaya) <= 1 && (W < best.W || (W === best.W && tengah > best.tengah))))) || (!ok && !best.ok && E > best.E);
+        const [u1, b1, u2, b2] = mode === 'hemat' ? [W, best?.W, biaya, best?.biaya] : [biaya, best?.biaya, W, best?.W];
+        const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (u1 < b1 - 0.01 || (Math.abs(u1 - b1) <= 0.01 && (u2 < b2 - 0.01 || (Math.abs(u2 - b2) <= 0.01 && tengah > best.tengah))))) || (!ok && !best.ok && E > best.E);
         if (lebihBaik) best = { asg: { ...asg }, ok, biaya, W, E, tengah };
         return;
       }
@@ -114,8 +116,10 @@ const SKENARIO = [
     coba(0, {});
     for (const t of ls) pilihan[t.id] = [best.asg[peran(t)], KPERAN(peran(t))];
   }
-  SKENARIO.push({ id: 'sni', judul: 'Memenuhi SNI 6197:2020 (rekomendasi)', titik: semua, pilih: (t) => pilihan[t.id] });
+  return (t) => pilihan[t.id];
 }
+SKENARIO.push({ id: 'sni', judul: 'Memenuhi SNI 6197:2020 (rekomendasi)', titik: semua, pilih: optimasi('murah') });
+const HEMAT = { id: 'hemat', judul: 'Memenuhi SNI, watt sekecil mungkin', titik: semua, pilih: optimasi('hemat') };
 const SNI = SKENARIO.find((s) => s.id === 'sni'), AWAL = SKENARIO.find((s) => s.id === 'awal');
 
 function hitung(sk) {
@@ -138,7 +142,7 @@ function hitung(sk) {
   const W = zona.reduce((s, r) => s + r.W, 0), kwhBln = zona.reduce((s, r) => s + r.kwhBln, 0);
   return { zona, belanja, W, lm: zona.reduce((s, r) => s + r.lm, 0), n: sk.titik.length, harga: belanja.reduce((s, b) => s + b.harga, 0), kwhBln };
 }
-const H = Object.fromEntries(SKENARIO.map((sk) => [sk.id, hitung(sk)]));
+const H = Object.fromEntries([...SKENARIO, HEMAT].map((sk) => [sk.id, hitung(sk)]));
 const tanda = (E, z) => (E >= z.lux ? '✅' : E >= 0.9 * z.lux ? '≈' : '⬇');
 const luasTot = H.sni.zona.reduce((s, r) => s + r.A, 0);
 
@@ -146,8 +150,8 @@ const luasTot = H.sni.zona.reduce((s, r) => s + r.A, 0);
 let md = `# Lampu dalam rumah: kebutuhan, SNI, belanja & biaya listrik\n\n`;
 md += `Dibuat oleh \`scripts/lampu-terang.mjs\` dari titik lampu di \`src/layout/elektrik.js\` (${dalam.length} downlight dalam rumah, tanpa lampu gantung). `;
 md += `Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi ${ISI_PAK}. Garansi 3 tahun, IP20.\n\n`;
-md += `| Produk | Watt | Lumen | Lubang | Warna tersedia | Harga satuan | Multipack isi ${ISI_PAK} |\n|---|---:|---:|---|---|---:|---:|\n`;
-for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)} | D${p.nama.match(/D(\d+)/)[1]} | ${p.K.map((k) => k / 1000 + 'K').join(', ')} | ${rp(p.rp)} | ${p.pak ? rp(p.pak) : '–'} |\n`;
+md += `| Produk | Watt | Lumen | Lumen per watt | Lubang | Warna tersedia | Harga satuan | Multipack isi ${ISI_PAK} |\n|---|---:|---:|---:|---|---|---:|---:|\n`;
+for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)} | ${nf(p.lm / p.w)} lm/W | D${p.nama.match(/D(\d+)/)[1]} | ${p.K.map((k) => k / 1000 + 'K').join(', ')} | ${rp(p.rp)} | ${p.pak ? rp(p.pak) : '–'} |\n`;
 
 md += `\n## 1. Target SNI dan kebutuhan lumen per ruang\n\n`;
 md += `Acuan: **SNI 6197:2020** Konservasi energi pada sistem pencahayaan, tabel rumah tinggal. Standar ini memberi dua batas sekaligus: **terang minimum** (lux) dan **daya lampu maksimum** (W/m²) supaya tidak boros. `;
@@ -161,12 +165,13 @@ for (const r of H.sni.zona) {
 }
 
 md += `\n## 2. Perbandingan: daftar awal, saran pertama, rekomendasi SNI\n\n`;
-md += `| Ruang | Target | Daftar awal | Saran pertama | **Rekomendasi SNI** | Daya rekomendasi | Batas daya |\n|---|---:|---:|---:|---:|---:|---:|\n`;
+md += `Tiap sel: total lumen lampu di ruang itu → lux rata-rata yang dihasilkan. Yang dibandingkan dengan SNI adalah lux (dari lumen); watt hanya untuk cek batas daya.\n\n`;
+md += `| Ruang | Target | Lumen dibutuhkan | Daftar awal | Saran pertama | **Rekomendasi SNI** | Daya rekomendasi | Batas daya |\n|---|---:|---:|---:|---:|---:|---:|---:|\n`;
+const sel = (r) => `${nf(r.lm)} lm → ${nf(r.E)} lux ${tanda(r.E, r.z)}`;
 H.sni.zona.forEach((r, i) => {
-  const a = H.awal.zona[i], s = H.saran.zona[i];
-  md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.lux} lux | ${nf(a.E)} ${tanda(a.E, r.z)} | ${nf(s.E)} ${tanda(s.E, r.z)} | **${nf(r.E)}** ${tanda(r.E, r.z)} | ${nf(r.lpd, 2)} W/m² | ${nf(r.z.lpd, 2)} W/m² |\n`;
+  md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.lux} lux | ${nf(Math.round(r.z.lux / r.f / 10) * 10)} lm | ${sel(H.awal.zona[i])} | ${sel(H.saran.zona[i])} | **${sel(r)}** | ${wTxt(r.W)} = ${nf(r.lpd, 2)} W/m² | ${nf(r.z.lpd, 2)} W/m² |\n`;
 });
-md += `| **Total** | | ${nf(H.awal.W, 1)} W | ${nf(H.saran.W, 1)} W | **${nf(H.sni.W, 1)} W** | ${nf(H.sni.W / luasTot, 2)} W/m² rata-rata | |\n\n`;
+md += `| **Total** | | | ${nf(H.awal.lm)} lm, ${wTxt(H.awal.W)} | ${nf(H.saran.lm)} lm, ${wTxt(H.saran.W)} | **${nf(H.sni.lm)} lm, ${wTxt(H.sni.W)}** | ${nf(H.sni.W / luasTot, 2)} W/m² rata-rata | |\n\n`;
 md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.\n\n`;
 
 md += `## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)\n\n`;
@@ -192,7 +197,7 @@ md += `| ID | Ruang | x / z (m) | Posisi di ruang | Plafon | Lampu | Watt | Lume
 for (const lvl of ['lt1', 'lt2']) {
   for (const t of SNI.titik.filter((q) => q.lvl === lvl).sort((a, b) => a.id.localeCompare(b.id))) {
     const [p, K] = SNI.pilih(t);
-    const awal = t.usul ? '— (titik baru)' : (([pa, Ka]) => (pa === p && Ka === K ? 'sama' : `${wTxt(P[pa].w)} ${Ka === 4000 ? 'natural' : 'putih'}`))(AWAL.pilih(t));
+    const awal = t.usul ? '— (titik baru)' : (([pa, Ka]) => (pa === p && Ka === K ? 'sama' : `${wTxt(P[pa].w)} · ${nf(P[pa].lm)} lm ${Ka === 4000 ? 'natural' : 'putih'}`))(AWAL.pilih(t));
     md += `| ${t.id}${t.usul ? ' (usul)' : ''} | ${t.ruang} | ${nf(t.x, 2)} / ${nf(t.z, 2)} | ${posisi(t)} | ${nf(t.h, 2)} m | ${pendek(p)} | ${wTxt(P[p].w)} | ${nf(P[p].lm)} | ${warnaK(K)} | D${P[p].nama.match(/D(\d+)/)[1]} | ${awal} |\n`;
   }
 }
@@ -216,12 +221,31 @@ H.sni.zona.forEach((r, i) => {
 });
 md += `\n| | Daftar awal | Saran pertama | **Rekomendasi SNI** |\n|---|---:|---:|---:|\n`;
 const ids = ['awal', 'saran', 'sni'];
+md += `| Total lumen | ${ids.map((i) => (i === 'sni' ? `**${nf(H[i].lm)} lm**` : `${nf(H[i].lm)} lm`)).join(' | ')} |\n`;
 md += `| Daya kalau semua menyala | ${ids.map((i) => (i === 'sni' ? `**${wTxt(H[i].W)}**` : wTxt(H[i].W))).join(' | ')} |\n`;
 md += `| kWh per bulan (pola harian di atas) | ${ids.map((i) => nf(H[i].kwhBln, 1)).join(' | ')} |\n`;
 md += `| **Biaya per bulan** (2.200 VA) | ${ids.map((i) => (i === 'sni' ? `**${rp(H[i].kwhBln * TARIF)}**` : rp(H[i].kwhBln * TARIF))).join(' | ')} |\n`;
 md += `| Biaya per tahun | ${ids.map((i) => rp(H[i].kwhBln * TARIF * 12)).join(' | ')} |\n`;
 md += `| Paling boros: semua nyala 6 jam tiap hari, per bulan | ${ids.map((i) => rp((H[i].W * 6 * 30 / 1000) * TARIF)).join(' | ')} |\n`;
 md += `| Harga beli lampu | ${ids.map((i) => rp(H[i].harga)).join(' | ')} |\n\n`;
+
+md += `## 6. Lumen atau watt?\n\n`;
+md += `Terang ditentukan **lumen**, bukan watt. Lux di SNI = lumen yang sampai ke bidang kerja dibagi luas lantai, jadi semua hitungan di atas memakai lumen dari deskripsi produk. Watt hanya dipakai untuk dua hal: batas daya SNI (W/m²) dan tagihan listrik. `;
+md += `Lumen per watt (efikasi) menunjukkan seberapa irit lampunya: Meson Ultra Bright ${nf(Math.min(...['m55', 'm9', 'm13', 'm17', 'm24'].map((k) => P[k].lm / P[k].w)))}–${nf(Math.max(...['m55', 'm9', 'm13', 'm17', 'm24'].map((k) => P[k].lm / P[k].w)))} lm/W, Eridani ${nf(Math.min(...['e4', 'e7', 'e10'].map((k) => P[k].lm / P[k].w)))}–${nf(Math.max(...['e4', 'e7', 'e10'].map((k) => P[k].lm / P[k].w)))} lm/W (keduanya Philips; Eridani seri murah). `;
+md += `Watt rekomendasi tetap naik karena plafon 3,0–3,6 m dan ruangnya kecil: hanya ${nf(Math.min(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)}–${nf(Math.max(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)} % lumen lampu yang sampai ke bidang kerja (UF), sisanya kena dinding dulu.\n\n`;
+md += `Kalau dipilih kombinasi dengan watt sekecil mungkin (lebih banyak Meson yang lumen per wattnya tinggi) dan tetap memenuhi SNI:\n\n`;
+md += `| | Rekomendasi (termurah) | Watt sekecil mungkin |\n|---|---:|---:|\n`;
+md += `| Total lumen | ${nf(H.sni.lm)} lm | ${nf(H.hemat.lm)} lm |\n`;
+md += `| Daya kalau semua menyala | ${wTxt(H.sni.W)} | ${wTxt(H.hemat.W)} |\n`;
+md += `| Biaya listrik per bulan | ${rp(H.sni.kwhBln * TARIF)} | ${rp(H.hemat.kwhBln * TARIF)} |\n`;
+md += `| Harga beli lampu | ${rp(H.sni.harga)} | ${rp(H.hemat.harga)} |\n\n`;
+const selisihBeli = H.hemat.harga - H.sni.harga, hematBln = (H.sni.kwhBln - H.hemat.kwhBln) * TARIF;
+md += `Hemat listrik ${rp(hematBln)} per bulan, tapi lampunya ${rp(selisihBeli)} lebih mahal: balik modal ±${nf(selisihBeli / hematBln / 12)} tahun, lebih lama dari garansi 3 tahun. Bedanya hanya di titik kecil (r. keluarga, lorong, selasar): `;
+const beda = semua.filter((t) => SNI.pilih(t)[0] !== HEMAT.pilih(t)[0]);
+const grup = {};
+for (const t of beda) { const k = `${pendek(SNI.pilih(t)[0])} → ${pendek(HEMAT.pilih(t)[0])}`; (grup[k] ||= []).push(t.id); }
+md += Object.entries(grup).map(([k, ids]) => `${k} (${ids.join(', ')})`).join('; ') + `. Lampu besar (kamar, dapur, void, toilet) sudah Meson di kedua pilihan.\n\n`;
+md += `Kalau beli merek atau seri lain, pegang **lumen per titik** di tabel 3 (boleh lebih, jangan kurang), suhu warna, dan diameter lubang; wattnya ikut sendiri. Lumen di kotak lampu murah tanpa merek sering dilebih-lebihkan.\n\n`;
 
 md += `## Catatan\n\n`;
 md += `- **Boros atau tidak:** rata-rata ${nf(H.sni.W / luasTot, 1)} W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±${rp(H.sni.kwhBln * TARIF)} per bulan, kecil dibanding AC atau water heater.\n`;
