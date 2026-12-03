@@ -1,8 +1,9 @@
 // Kebutuhan lampu dalam rumah: terang per ruang (metode lumen), cek SNI, belanja, konsumsi & biaya listrik → docs/pilihan-lampu.md
 // Jalankan: node scripts/lampu-terang.mjs
 // E (lux rata-rata di bidang kerja 0,75 m) = Σ lumen × UF × MF / luas lantai.
-// UF dari indeks ruang k = luas / ((tinggi plafon − 0,75) × (panjang + lebar)); tabel UF downlight lebar (~110°),
-// pantulan plafon/dinding/lantai terang (0,7 / 0,5 / 0,2). MF (faktor rawat) 0,8.
+// UF dari indeks ruang k = luas / ((tinggi plafon − 0,75) × (panjang + lebar)); tabel UF downlight lebar (~110°)
+// untuk pantulan plafon/dinding/lantai 0,7 / 0,5 / 0,2, lalu dikoreksi ke pantulan rumah ini (PANTUL) dengan model
+// pantulan 3 permukaan (plafon, dinding, bidang kerja; flux transfer seperti metode BZ/CIBSE TM5). MF (faktor rawat) 0,8.
 // Target: SNI 6197:2020 (konservasi energi pencahayaan) tabel rumah tinggal: lux minimum + densitas daya maksimum (W/m²).
 import { writeFileSync } from 'node:fs';
 import { TITIK_LAMPU } from '../src/layout/elektrik.js';
@@ -63,6 +64,30 @@ function uf(k) {
   return UFT.at(-1)[1];
 }
 const MF = 0.8, BIDANG = 0.75, RATA = 2;
+
+// Pantulan permukaan. Tabel UF di atas berlaku untuk PANTUL_TABEL. Rumah ini: plafon & tembok cat putih bersih
+// (cat putih baru ±0,80–0,85); dinding diambil 0,7 karena ada pintu, jendela, lemari, kabinet dapur. Lantai + perabot 0,2.
+const PANTUL_TABEL = { c: 0.7, w: 0.5, f: 0.2 };
+const PANTUL = { c: 0.8, w: 0.7, f: 0.2 };
+// Faktor bentuk dua persegi panjang sejajar berhadapan a×b berjarak c.
+function ffSejajar(a, b, c) {
+  const X = a / c, Y = b / c, X2 = X * X, Y2 = Y * Y;
+  return (2 / (Math.PI * X * Y)) * (Math.log(Math.sqrt(((1 + X2) * (1 + Y2)) / (1 + X2 + Y2))) + X * Math.sqrt(1 + Y2) * Math.atan(X / Math.sqrt(1 + Y2)) + Y * Math.sqrt(1 + X2) * Math.atan(Y / Math.sqrt(1 + X2)) - X * Math.atan(X) - Y * Math.atan(Y));
+}
+// Fraksi lumen lampu yang sampai ke bidang kerja (langsung + pantulan), DR = fraksi langsung ke bidang kerja, sisanya ke dinding.
+function transfer(L, W, H, DR, p) {
+  const Af = L * W, Aw = 2 * (L + W) * H, Ffc = ffSejajar(L, W, H), Ffw = 1 - Ffc, Fwf = (Af * Ffw) / Aw;
+  const F = { c: { c: 0, w: Ffw, f: Ffc }, w: { c: Fwf, w: 1 - 2 * Fwf, f: Fwf }, f: { c: Ffc, w: Ffw, f: 0 } };
+  const S = ['c', 'w', 'f'], phi = { c: 0, w: 1 - DR, f: DR };
+  let T = { ...phi };
+  for (let it = 0; it < 300; it++) { const N = {}; for (const i of S) N[i] = phi[i] + S.reduce((s, j) => s + p[j] * T[j] * F[j][i], 0); T = N; }
+  return T.f;
+}
+// DR dikalibrasi supaya model = tabel pada PANTUL_TABEL, lalu dihitung ulang dengan pantulan p.
+function ufRuang(L, W, H, p = PANTUL) {
+  const u0 = uf((L * W) / (H * (L + W))), a = transfer(L, W, H, 1, PANTUL_TABEL), b = transfer(L, W, H, 0, PANTUL_TABEL);
+  return transfer(L, W, H, Math.min(1, Math.max(0, (u0 - b) / (a - b))), p);
+}
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 const nf = (n, d = 0) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 const warnaK = (k) => (k === 4000 ? 'natural 4000K' : 'putih 6500K');
@@ -74,7 +99,8 @@ function geo(z, ls) {
   const L = z.x[1] - z.x[0], W = z.z[1] - z.z[0], A = L * W;
   const h = ls.reduce((s, t) => s + t.h, 0) / ls.length;
   const k = A / ((h - BIDANG) * (L + W));
-  return { A, h, k, f: (uf(k) * MF) / A }; // f = lux per lumen
+  const H = h - BIDANG;
+  return { A, h, k, u: ufRuang(L, W, H), u0: ufRuang(L, W, H, PANTUL_TABEL), f: (ufRuang(L, W, H) * MF) / A }; // f = lux per lumen
 }
 
 // Skenario: daftar titik + pilihan [produk, K] per titik.
@@ -103,6 +129,7 @@ function optimasi(mode) {
         if (lpd > z.lpd) return;
         const lms = ls.map((t) => P[asg[peran(t)]].lm);
         if (Math.max(...lms) > RATA * Math.min(...lms)) return; // merata: lampu terbesar ≤ 2× terkecil dalam satu ruang
+        if (asg.tengah && asg.keluarga && P[asg.tengah].lm < P[asg.keluarga].lm) return; // lampu tengah r. keluarga tidak lebih redup dari pinggir
         const ok = E >= z.lux;
         const tengah = asg.dapur ? P[asg.dapur].lm : 0; // seri: lampu terbesar di tengah dapur
         const [u1, b1, u2, b2] = mode === 'hemat' ? [W, best?.W, biaya, best?.biaya] : [biaya, best?.biaya, W, best?.W];
@@ -158,10 +185,11 @@ md += `Acuan: **SNI 6197:2020** Konservasi energi pada sistem pencahayaan, tabel
 md += `Angkanya lebih rendah dari SNI 03-6575-2001 yang lama (kamar 120–250, dapur & kamar mandi 250), yang dulu dipakai di hitungan pertama. Selasar/lorong ikut baris tangga. `;
 md += `Dapur 250 lux berlaku di meja kerja dapur, bukan rata-rata ruang: di plafon 3,6 m, 250 lux rata-rata butuh ±6 downlight 13 W dan melewati batas W/m², jadi caranya lampu kabinet di atas meja kerja + downlight umum untuk ruang makan (100 lux).\n\n`;
 md += `Cara hitung: metode lumen, lux = Σ lumen × UF × ${MF} / luas lantai, di bidang kerja ${BIDANG} m. UF dari indeks ruang k = luas / ((tinggi plafon − ${BIDANG}) × (panjang + lebar)). Plafon rumah ini tinggi dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu. Angka ini perkiraan rata-rata, bukan simulasi titik.\n\n`;
-md += `| Ruang | Fungsi SNI | Luas | Plafon | Target lux | Lumen dibutuhkan | Batas daya | Titik | Lumen per titik | (SNI lama) |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n`;
+md += `**Pantulan:** plafon dan tembok cat putih bersih, jadi cahaya yang kena dinding sebagian besar dipantulkan lagi ke bawah. Dipakai pantulan plafon ${nf(PANTUL.c, 1)}, dinding ${nf(PANTUL.w, 1)} (cat putih baru ±0,8–0,85, dikurangi pintu, jendela, lemari, kabinet), lantai + perabot ${nf(PANTUL.f, 1)}. Tabel UF baku untuk ${nf(PANTUL_TABEL.c, 1)} / ${nf(PANTUL_TABEL.w, 1)} / ${nf(PANTUL_TABEL.f, 1)} (dinding warna sedang) dikoreksi dengan model pantulan antar-permukaan (plafon, dinding, bidang kerja; metode flux transfer). Hasilnya lumen yang dibutuhkan ${nf(Math.min(...H.sni.zona.map((r) => (1 - r.u0 / r.u) * 100)))}–${nf(Math.max(...H.sni.zona.map((r) => (1 - r.u0 / r.u) * 100)))} % lebih kecil daripada ruang berdinding warna sedang (kolom terakhir). Kalau nanti dinding dicat gelap atau tertutup banyak lemari kayu gelap, kebutuhan kembali ke kolom itu.\n\n`;
+md += `| Ruang | Fungsi SNI | Luas | Plafon | Target lux | Lumen dibutuhkan | Batas daya | Titik | Lumen per titik | (SNI lama) | (lumen dibutuhkan, dinding warna sedang) |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n`;
 for (const r of H.sni.zona) {
   const butuh = r.z.lux / r.f;
-  md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.fungsi} | ${nf(r.A, 1)} m² | ${nf(r.h, 2)} m | ${r.z.lux} | ${nf(Math.round(butuh / 10) * 10)} lm | ${nf(r.z.lpd, 2)} W/m² = ${nf(r.z.lpd * r.A, 0)} W | ${r.ls.filter((t) => !t.usul).length}${r.ls.some((t) => t.usul) ? ' + 1 usul' : ''} | ${nf(Math.round(butuh / r.ls.length / 10) * 10)} lm | ${r.z.lama} |\n`;
+  md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.fungsi} | ${nf(r.A, 1)} m² | ${nf(r.h, 2)} m | ${r.z.lux} | ${nf(Math.round(butuh / 10) * 10)} lm | ${nf(r.z.lpd, 2)} W/m² = ${nf(r.z.lpd * r.A, 0)} W | ${r.ls.filter((t) => !t.usul).length}${r.ls.some((t) => t.usul) ? ' + 1 usul' : ''} | ${nf(Math.round(butuh / r.ls.length / 10) * 10)} lm | ${r.z.lama} | ${nf(Math.round((r.z.lux * r.A) / (r.u0 * MF) / 10) * 10)} lm |\n`;
 }
 
 md += `\n## 2. Perbandingan: daftar awal, saran pertama, rekomendasi SNI\n\n`;
@@ -240,19 +268,23 @@ md += `| Daya kalau semua menyala | ${wTxt(H.sni.W)} | ${wTxt(H.hemat.W)} |\n`;
 md += `| Biaya listrik per bulan | ${rp(H.sni.kwhBln * TARIF)} | ${rp(H.hemat.kwhBln * TARIF)} |\n`;
 md += `| Harga beli lampu | ${rp(H.sni.harga)} | ${rp(H.hemat.harga)} |\n\n`;
 const selisihBeli = H.hemat.harga - H.sni.harga, hematBln = (H.sni.kwhBln - H.hemat.kwhBln) * TARIF;
-md += `Hemat listrik ${rp(hematBln)} per bulan, tapi lampunya ${rp(selisihBeli)} lebih mahal: balik modal ±${nf(selisihBeli / hematBln / 12)} tahun, lebih lama dari garansi 3 tahun. Bedanya hanya di titik kecil (r. keluarga, lorong, selasar): `;
+md += `Hemat listrik ${rp(hematBln)} per bulan, tapi lampunya ${rp(selisihBeli)} lebih mahal: balik modal ±${nf(selisihBeli / hematBln / 12)} tahun, lebih lama dari garansi 3 tahun. Bedanya hanya di titik yang di rekomendasi memakai Eridani: `;
 const beda = semua.filter((t) => SNI.pilih(t)[0] !== HEMAT.pilih(t)[0]);
 const grup = {};
 for (const t of beda) { const k = `${pendek(SNI.pilih(t)[0])} → ${pendek(HEMAT.pilih(t)[0])}`; (grup[k] ||= []).push(t.id); }
-md += Object.entries(grup).map(([k, ids]) => `${k} (${ids.join(', ')})`).join('; ') + `. Lampu besar (kamar, dapur, void, toilet) sudah Meson di kedua pilihan.\n\n`;
+md += Object.entries(grup).map(([k, ids]) => `${k} (${ids.join(', ')})`).join('; ') + `. Titik lain sama.\n\n`;
 md += `Kalau beli merek atau seri lain, pegang **lumen per titik** di tabel 3 (boleh lebih, jangan kurang), suhu warna, dan diameter lubang; wattnya ikut sendiri. Lumen di kotak lampu murah tanpa merek sering dilebih-lebihkan.\n\n`;
 
 md += `## Catatan\n\n`;
 md += `- **Boros atau tidak:** rata-rata ${nf(H.sni.W / luasTot, 1)} W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±${rp(H.sni.kwhBln * TARIF)} per bulan, kecil dibanding AC atau water heater.\n`;
 md += `- **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.\n`;
-md += `- **Dapur + meja makan** hanya punya 2 titik (L1-11 tengah dapur, L1-13 sisi tangga) untuk 16,6 m² berplafon 3,6 m, jadi L1-11 butuh lampu 24 W (D200). Kalau lubang D200 kena rangka, pakai 17 W di kedua titik: ±89 lux (kurang 11 % dari 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.\n`;
+{
+  const r = H.sni.zona.find((q) => q.z.nama.startsWith('Dapur')), pk = (id) => P[SNI.pilih(semua.find((t) => t.id === id))[0]];
+  const a = pk('L1-11'), b = pk('L1-13'), cad = nf(2 * P.m13.lm * r.f);
+  md += `- **Dapur + meja makan** hanya punya 2 titik (L1-11 tengah dapur, L1-13 sisi tangga) untuk ${nf(r.A, 1)} m² berplafon ${nf(r.h, 1)} m, jadi keduanya pakai ${a === b ? `${wTxt(a.w)} (D${a.nama.match(/D(\d+)/)[1]})` : `${wTxt(a.w)} dan ${wTxt(b.w)}`}: ±${nf(r.E)} lux. Kalau lubang besar kena rangka, 13 W (D125) di kedua titik: ±${cad} lux (di bawah target 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.\n`;
+}
 md += `- **Kamar:** SNI 6197 hanya minta 50 lux rata-rata (suasana tidur). Untuk membaca / meja rias tetap pakai lampu meja.\n`;
-md += `- **Lubang plafon:** D80–D200 = diameter luar lampu; lubang dipotong sedikit lebih kecil sesuai petunjuk di kotak. Lubang yang sudah terlanjur dipotong bisa diperbesar (hole saw), tidak bisa diperkecil. Lubang D150 (17 W) & D200 (24 W) jangan kena rangka hollow (tiap ±40–60 cm): cek posisi rangka dulu; kalau kena, turun ke D125 (13 W).\n`;
+md += `- **Lubang plafon:** D80–D200 = diameter luar lampu; lubang dipotong sedikit lebih kecil sesuai petunjuk di kotak. Lubang yang sudah terlanjur dipotong bisa diperbesar (hole saw), tidak bisa diperkecil. Lubang D150 (17 W) ke atas jangan kena rangka hollow (tiap ±40–60 cm): cek posisi rangka dulu; kalau kena, turun ke D125 (13 W).\n`;
 md += `- **Sumber angka SNI 6197:2020:** batas W/m² rumah tinggal dari salinan tabel standar (teras 1,08; r. tamu/keluarga/makan 4,41; r. kerja 7,53; kamar tidur 6,35; kamar mandi 6,78; tangga 5,27). Lux minimum kamar tidur 50, r. keluarga 100, kamar mandi 100 dari Matalata, *JAEET* Unand 5(2) 2025, tabel 2; r. makan & tangga 100 dari ringkasan tabel yang sama. Cek tabel asli dari BSN kalau dipakai untuk dokumen resmi.\n`;
 
 writeFileSync(new URL('../docs/pilihan-lampu.md', import.meta.url), md);
