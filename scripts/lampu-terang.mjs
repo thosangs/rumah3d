@@ -33,8 +33,7 @@ const ZONA = [
   { lvl: 'lt1', nama: 'KT1', ruang: ['KT1'], x: [3.061, 6.425], z: [8.575, 11.86], lux: 50, lpd: 6.35, lama: 120, jam: 3, fungsi: 'kamar tidur' },
   { lvl: 'lt1', nama: 'R. keluarga', ruang: ['R. keluarga'], x: [6.575, 9.925], z: [8.425, 13.425], lux: 100, lpd: 4.41, lama: 120, jam: 4, fungsi: 'ruang keluarga' },
   { lvl: 'lt2', nama: 'KT2', ruang: ['KT2'], x: [3.061, 6.425], z: [3.564, 6.925], lux: 50, lpd: 6.35, lama: 120, jam: 3, fungsi: 'kamar tidur' },
-  { lvl: 'lt2', nama: 'Selasar', ruang: ['Selasar'], x: [6.425, 8.0], z: [3.564, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 2, fungsi: 'tangga' },
-  { lvl: 'lt2', nama: 'Void tangga', ruang: ['Void tangga'], x: [8.0, 9.88], z: [3.564, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 2, fungsi: 'tangga', ket: 'dihitung di lantai lt2' },
+  { lvl: 'lt2', nama: 'Selasar + void tangga', ruang: ['Selasar', 'Void tangga'], x: [6.425, 9.88], z: [3.564, 8.425], lux: 100, lpd: 5.27, lama: 100, jam: 2, fungsi: 'tangga', ket: 'satu ruang terbuka dibatasi railing; dihitung di lantai lt2' },
   { lvl: 'lt2', nama: 'Toilet kiri (KTU)', ruang: ['Toilet kiri (KTU)'], x: [3.095, 4.655], z: [7.095, 8.405], lux: 100, lpd: 6.78, lama: 250, jam: 1, fungsi: 'kamar mandi' },
   { lvl: 'lt2', nama: 'Toilet kanan', ruang: ['Toilet kanan'], x: [4.86, 6.46], z: [7.095, 8.405], lux: 100, lpd: 6.78, lama: 250, jam: 1, fungsi: 'kamar mandi' },
   { lvl: 'lt2', nama: 'KT utama', ruang: ['KT utama'], x: [3.061, 6.425], z: [8.575, 11.86], lux: 50, lpd: 6.35, lama: 120, jam: 3, fungsi: 'kamar tidur' },
@@ -63,7 +62,7 @@ function uf(k) {
   for (let i = 1; i < UFT.length; i++) if (k <= UFT[i][0]) { const [a, b] = UFT[i - 1], [c, d] = UFT[i]; return b + ((d - b) * (k - a)) / (c - a); }
   return UFT.at(-1)[1];
 }
-const MF = 0.8, BIDANG = 0.75;
+const MF = 0.8, BIDANG = 0.75, RATA = 2;
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 const nf = (n, d = 0) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 const warnaK = (k) => (k === 4000 ? 'natural 4000K' : 'putih 6500K');
@@ -101,6 +100,8 @@ const SKENARIO = [
         const lm = ls.reduce((s, t) => s + P[asg[peran(t)]].lm, 0), W = ls.reduce((s, t) => s + P[asg[peran(t)]].w, 0);
         const E = lm * g.f, lpd = W / g.A, biaya = ls.reduce((s, t) => s + hargaUnit(asg[peran(t)]), 0);
         if (lpd > z.lpd) return;
+        const lms = ls.map((t) => P[asg[peran(t)]].lm);
+        if (Math.max(...lms) > RATA * Math.min(...lms)) return; // merata: lampu terbesar ≤ 2× terkecil dalam satu ruang
         const ok = E >= z.lux;
         const tengah = asg.dapur ? P[asg.dapur].lm : 0; // seri: lampu terbesar di tengah dapur
         const lebihBaik = !best || (ok && !best.ok) || (ok && best.ok && (biaya < best.biaya - 1 || (Math.abs(biaya - best.biaya) <= 1 && (W < best.W || (W === best.W && tengah > best.tengah))))) || (!ok && !best.ok && E > best.E);
@@ -166,7 +167,7 @@ H.sni.zona.forEach((r, i) => {
   md += `| ${r.z.lvl.toUpperCase()} ${r.z.nama} | ${r.z.lux} lux | ${nf(a.E)} ${tanda(a.E, r.z)} | ${nf(s.E)} ${tanda(s.E, r.z)} | **${nf(r.E)}** ${tanda(r.E, r.z)} | ${nf(r.lpd, 2)} W/m² | ${nf(r.z.lpd, 2)} W/m² |\n`;
 });
 md += `| **Total** | | ${nf(H.awal.W, 1)} W | ${nf(H.saran.W, 1)} W | **${nf(H.sni.W, 1)} W** | ${nf(H.sni.W / luasTot, 2)} W/m² rata-rata | |\n\n`;
-md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m². Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.\n\n`;
+md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.\n\n`;
 
 md += `## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)\n\n`;
 md += `${H.sni.n} downlight tanam di titik plafon yang sudah ada. Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;

@@ -27,8 +27,7 @@ Cara hitung: metode lumen, lux = Σ lumen × UF × 0.8 / luas lantai, di bidang 
 | LT1 KT1 | kamar tidur | 11,1 m² | 3,60 m | 50 | 1.560 lm | 6,35 W/m² = 70 W | 1 | 1.560 lm | 120 |
 | LT1 R. keluarga | ruang keluarga | 16,8 m² | 3,56 m | 100 | 4.280 lm | 4,41 W/m² = 74 W | 7 | 610 lm | 120 |
 | LT2 KT2 | kamar tidur | 11,3 m² | 3,40 m | 50 | 1.530 lm | 6,35 W/m² = 72 W | 1 | 1.530 lm | 120 |
-| LT2 Selasar | tangga | 7,7 m² | 3,40 m | 100 | 2.460 lm | 5,27 W/m² = 40 W | 2 | 1.230 lm | 100 |
-| LT2 Void tangga | tangga | 9,1 m² | 3,05 m | 100 | 2.560 lm | 5,27 W/m² = 48 W | 2 | 1.280 lm | 100 |
+| LT2 Selasar + void tangga | tangga | 16,8 m² | 3,22 m | 100 | 4.010 lm | 5,27 W/m² = 89 W | 4 | 1.000 lm | 100 |
 | LT2 Toilet kiri (KTU) | kamar mandi | 2,0 m² | 3,40 m | 100 | 770 lm | 6,78 W/m² = 14 W | 1 | 770 lm | 250 |
 | LT2 Toilet kanan | kamar mandi | 2,1 m² | 3,40 m | 100 | 790 lm | 6,78 W/m² = 14 W | 1 | 790 lm | 250 |
 | LT2 KT utama | kamar tidur | 11,1 m² | 3,40 m | 50 | 1.500 lm | 6,35 W/m² = 70 W | 1 | 1.500 lm | 120 |
@@ -44,15 +43,14 @@ Cara hitung: metode lumen, lux = Σ lumen × UF × 0.8 / luas lantai, di bidang 
 | LT1 KT1 | 50 lux | 31 ⬇ | 44 ⬇ | **61** ✅ | 1,54 W/m² | 6,35 W/m² |
 | LT1 R. keluarga | 100 lux | 65 ⬇ | 103 ✅ | **101** ✅ | 3,10 W/m² | 4,41 W/m² |
 | LT2 KT2 | 50 lux | 32 ⬇ | 44 ⬇ | **62** ✅ | 1,50 W/m² | 6,35 W/m² |
-| LT2 Selasar | 100 lux | 24 ⬇ | 46 ⬇ | **111** ✅ | 3,40 W/m² | 5,27 W/m² |
-| LT2 Void tangga | 100 lux | 76 ⬇ | 76 ⬇ | **106** ✅ | 2,85 W/m² | 5,27 W/m² |
+| LT2 Selasar + void tangga | 100 lux | 64 ⬇ | 77 ⬇ | **113** ✅ | 2,74 W/m² | 5,27 W/m² |
 | LT2 Toilet kiri (KTU) | 100 lux | 70 ⬇ | 70 ⬇ | **127** ✅ | 4,40 W/m² | 6,78 W/m² |
 | LT2 Toilet kanan | 100 lux | 68 ⬇ | 68 ⬇ | **123** ✅ | 4,29 W/m² | 6,78 W/m² |
 | LT2 KT utama | 50 lux | 33 ⬇ | 45 ≈ | **63** ✅ | 1,54 W/m² | 6,35 W/m² |
 | LT2 R. keluarga lt2 | 100 lux | 67 ⬇ | 106 ✅ | **104** ✅ | 2,97 W/m² | 4,41 W/m² |
-| **Total** | | 152,5 W | 216,5 W | **285,0 W** | 2,60 W/m² rata-rata | |
+| **Total** | | 152,5 W | 216,5 W | **279,0 W** | 2,55 W/m² rata-rata | |
 
-✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m². Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.
+✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang); dapur, meja makan, dan sisi tangga dihitung sebagai satu ruang terbuka.
 
 ## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)
 
@@ -73,8 +71,8 @@ Cara hitung: metode lumen, lux = Σ lumen × UF × 0.8 / luas lantai, di bidang 
 | L1-22 | R. keluarga | 7,09 / 12,94 | 0,51 m dari kiri · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L1-23 | R. keluarga | 9,44 / 12,94 | 0,49 m dari kanan · 0,49 m dari depan | 3,60 m | Eridani Slim 7W | 7 W | 570 | natural 4000K | D100 | 4 W natural |
 | L2-02 | KT2 | 4,76 / 5,24 | tengah ruang | 3,40 m | Meson Ultra Bright 17W | 17 W | 1.900 | natural 4000K | D150 | 9 W natural |
-| L2-03 | Selasar | 7,09 / 4,99 | 0,51 m dari kiri · 1,42 m dari belakang | 3,40 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
-| L2-04 | Selasar | 7,09 / 6,98 | 0,51 m dari kiri · 1,45 m dari depan | 3,40 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 4 W natural |
+| L2-03 | Selasar | 7,09 / 4,99 | 0,51 m dari kiri · 1,42 m dari belakang | 3,40 m | Eridani Slim 10W | 10 W | 900 | natural 4000K | D125 | 4 W natural |
+| L2-04 | Selasar | 7,09 / 6,98 | 0,51 m dari kiri · 1,45 m dari depan | 3,40 m | Eridani Slim 10W | 10 W | 900 | natural 4000K | D125 | 4 W natural |
 | L2-05 | Void tangga | 9,42 / 4,99 | 0,46 m dari kanan · 1,42 m dari belakang | 3,05 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 9 W putih |
 | L2-06 | Void tangga | 9,42 / 6,98 | 0,46 m dari kanan · 1,45 m dari depan | 3,05 m | Meson Ultra Bright 13W | 13 W | 1.360 | natural 4000K | D125 | 9 W putih |
 | L2-07 | Toilet kiri (KTU) | 3,87 / 7,74 | tengah ruang | 3,40 m | Meson Ultra Bright 9W | 9 W | 980 | putih 6500K | D100 | 5,5 W putih |
@@ -90,14 +88,14 @@ Cara hitung: metode lumen, lux = Σ lumen × UF × 0.8 / luas lantai, di bidang 
 
 ## 4. Belanja
 
-**Memenuhi SNI 6197:2020 (rekomendasi)**: 27 lampu, 285,0 W, 28.320 lm, **Rp 1.871.500**
+**Memenuhi SNI 6197:2020 (rekomendasi)**: 27 lampu, 279,0 W, 27.400 lm, **Rp 1.876.625**
 
 | Produk | Warna | Jumlah | Beli | Harga | Titik |
 |---|---|---:|---|---:|---|
 | Meson Ultra Bright D200 24W | natural 4000K | 1 | 1 satuan | Rp 205.000 | L1-11 |
 | Meson Ultra Bright D150 17W | natural 4000K | 4 | 1 multipack | Rp 393.750 | L1-13, L1-16, L2-02, L2-09 |
-| Meson Ultra Bright D125 13W | natural 4000K | 4 | 1 multipack | Rp 343.875 | L2-03, L2-04, L2-05, L2-06 |
-| Eridani DL190B Slim D125 10W | natural 4000K | 3 | 3 satuan | Rp 156.000 | L1-15, L1-21, L2-13 |
+| Meson Ultra Bright D125 13W | natural 4000K | 2 | 2 satuan | Rp 245.000 | L2-05, L2-06 |
+| Eridani DL190B Slim D125 10W | natural 4000K | 5 | 5 satuan | Rp 260.000 | L1-15, L1-21, L2-03, L2-04, L2-13 |
 | Meson Ultra Bright D100 9W | putih 6500K | 3 | 1 multipack (+1 cadangan) | Rp 292.875 | L1-14, L2-07, L2-08 |
 | Eridani DL190B Slim D100 7W | natural 4000K | 12 | 12 satuan | Rp 480.000 | L1-17, L1-18, L1-19, L1-20, L1-22, L1-23, L2-10, L2-11, L2-12, L2-14, L2-15, L2-16 |
 
@@ -133,8 +131,7 @@ Tarif PLN rumah tangga 2.200 VA: Rp 1.444,70/kWh (triwulan IV 2026; kalau naik d
 | LT1 KT1 | 3 | 9 W | 13 W | 17 W | 1,5 |
 | LT1 R. keluarga | 4 | 33 W | 51 W | 52 W | 6,2 |
 | LT2 KT2 | 3 | 9 W | 13 W | 17 W | 1,5 |
-| LT2 Selasar | 2 | 8 W | 14 W | 26 W | 1,6 |
-| LT2 Void tangga | 2 | 18 W | 18 W | 26 W | 1,6 |
+| LT2 Selasar + void tangga | 2 | 26 W | 32 W | 46 W | 2,8 |
 | LT2 Toilet kiri (KTU) | 1 | 5,5 W | 5,5 W | 9 W | 0,3 |
 | LT2 Toilet kanan | 1 | 5,5 W | 5,5 W | 9 W | 0,3 |
 | LT2 KT utama | 3 | 9 W | 13 W | 17 W | 1,5 |
@@ -142,16 +139,16 @@ Tarif PLN rumah tangga 2.200 VA: Rp 1.444,70/kWh (triwulan IV 2026; kalau naik d
 
 | | Daftar awal | Saran pertama | **Rekomendasi SNI** |
 |---|---:|---:|---:|
-| Daya kalau semua menyala | 152,5 W | 216,5 W | **285 W** |
-| kWh per bulan (pola harian di atas) | 12,9 | 19,1 | 24,0 |
-| **Biaya per bulan** (2.200 VA) | Rp 18.702 | Rp 27.543 | **Rp 34.716** |
-| Biaya per tahun | Rp 224.420 | Rp 330.518 | Rp 416.594 |
-| Paling boros: semua nyala 6 jam tiap hari, per bulan | Rp 39.657 | Rp 56.300 | Rp 74.113 |
-| Harga beli lampu | Rp 1.328.350 | Rp 1.531.750 | Rp 1.871.500 |
+| Daya kalau semua menyala | 152,5 W | 216,5 W | **279 W** |
+| kWh per bulan (pola harian di atas) | 12,9 | 19,1 | 23,7 |
+| **Biaya per bulan** (2.200 VA) | Rp 18.702 | Rp 27.543 | **Rp 34.196** |
+| Biaya per tahun | Rp 224.420 | Rp 330.518 | Rp 410.353 |
+| Paling boros: semua nyala 6 jam tiap hari, per bulan | Rp 39.657 | Rp 56.300 | Rp 72.553 |
+| Harga beli lampu | Rp 1.328.350 | Rp 1.531.750 | Rp 1.876.625 |
 
 ## Catatan
 
-- **Boros atau tidak:** rata-rata 2,6 W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±Rp 34.716 per bulan, kecil dibanding AC atau water heater.
+- **Boros atau tidak:** rata-rata 2,5 W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±Rp 34.196 per bulan, kecil dibanding AC atau water heater.
 - **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.
 - **Dapur + meja makan** hanya punya 2 titik (L1-11 tengah dapur, L1-13 sisi tangga) untuk 16,6 m² berplafon 3,6 m, jadi L1-11 butuh lampu 24 W (D200). Kalau lubang D200 kena rangka, pakai 17 W di kedua titik: ±89 lux (kurang 11 % dari 100). Meja makan menempel tembok toilet, ±1,3 m dari L1-11.
 - **Kamar:** SNI 6197 hanya minta 50 lux rata-rata (suasana tidur). Untuk membaca / meja rias tetap pakai lampu meja.
