@@ -5,7 +5,8 @@
 // untuk pantulan plafon/dinding/lantai 0,7 / 0,5 / 0,2, lalu dikoreksi ke pantulan rumah ini (PANTUL) dengan model
 // pantulan 3 permukaan (plafon, dinding, bidang kerja; flux transfer seperti metode BZ/CIBSE TM5). MF (faktor rawat) 0,8.
 // Target: SNI 6197:2020 (konservasi energi pencahayaan) tabel rumah tinggal: lux minimum + densitas daya maksimum (W/m²).
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { TITIK_LAMPU } from '../src/layout/elektrik.js';
 
 // Produk Philips dari toko resmi Philips Lighting Indonesia (Tokopedia), harga promo 03-12-2026; lumen dari deskripsi produk.
@@ -330,4 +331,85 @@ writeFileSync(new URL('../src/layout/lampu-pilihan.js', import.meta.url),
   `// Dibuat oleh scripts/lampu-terang.mjs (jangan diedit manual). Lampu tiap titik downlight dalam rumah:\n` +
   `// sni = rekomendasi docs/pilihan-lampu.md, awal = daftar awal pemilik. lm = lumen, K = suhu warna.\n` +
   `export const PILIHAN_LAMPU = {\n${Object.entries(ekspor).map(([k, o]) => `  ${k}: {\n${blok(o)}\n  },`).join('\n')}\n};\n`);
+// ---- Daftar belanja siap cetak (rekomendasi): docs/belanja-lampu.html → docs/belanja-lampu.pdf (Chrome headless) ----
+{
+  const VARIAN = { 3000: 'Kuning 3000K', 4000: 'Semi Putih 4000K', 6500: 'Putih 6500K' }; // nama varian di toko Philips (Tokopedia)
+  // Letak tiap titik dengan kata sehari-hari (kiri/kanan dilihat dari jalan, belakang = arah dapur); jarak tepat dari posisi().
+  const LETAK = {
+    'L1-11': 'tengah ruang', 'L1-13': 'dekat pintu belakang', 'L1-14': 'tengah', 'L1-15': 'dekat pintu masuk r. keluarga', 'L1-16': 'tengah ruang',
+    'L1-17': 'belakang kiri', 'L1-18': 'belakang kanan (dekat tangga)', 'L1-19': 'tengah kiri', 'L1-20': 'tengah kanan', 'L1-21': 'tengah ruang',
+    'L1-22': 'depan kiri', 'L1-23': 'depan kanan',
+    'L2-02': 'tengah ruang', 'L2-03': 'sisi belakang', 'L2-04': 'sisi depan', 'L2-05': 'di atas tangga, sisi belakang', 'L2-06': 'di atas tangga, sisi depan',
+    'L2-07': 'tengah', 'L2-08': 'tengah', 'L2-09': 'tengah ruang', 'L2-10': 'belakang kiri (depan pintu KTU)', 'L2-11': 'belakang kanan',
+    'L2-12': 'tengah kiri', 'L2-13': 'tengah ruang', 'L2-14': 'tengah kanan', 'L2-15': 'depan kiri', 'L2-16': 'depan kanan',
+  };
+  // Rekomendasi 03-12-2026 (sebelum tinggi plafon dikoreksi) memakai lubang D125 di titik ini.
+  const LUBANG_LAMA = { D125: ['L2-03', 'L2-04', 'L2-05', 'L2-06', 'L2-10', 'L2-13'] };
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lubang = (p) => 'D' + P[p].nama.match(/D(\d+)/)[1];
+  const namaRuang = (t) => (/lt2/.test(t.ruang) ? t.ruang : `${t.ruang} ${t.lvl}`);
+  const h = H.sni;
+  let baris = '';
+  h.belanja.forEach((b, i) => {
+    const g = {};
+    for (const id of b.ids) { const t = SNI.titik.find((q) => q.id === id); (g[namaRuang(t)] ||= []).push(t); }
+    const grup = Object.entries(g);
+    const cadangan = +(b.cara.match(/\+(\d+) cadangan/)?.[1] || 0);
+    if (cadangan) grup.push(['Cadangan', null]);
+    grup.forEach(([ruang, ts], k) => {
+      const awal = k === 0 ? `<td rowspan="${grup.length}" class="no">${i + 1}</td><td rowspan="${grup.length}"><b>${esc(P[b.p].nama)}</b><div class="d">lubang ${lubang(b.p)} · ${nf(P[b.p].lm)} lm</div></td>`
+        + `<td rowspan="${grup.length}" class="var${b.K === 6500 ? ' putih' : ''}">${VARIAN[b.K]}</td><td rowspan="${grup.length}" class="beli">${esc(b.cara.replace(/ \(\+\d+ cadangan\)/, ''))}</td>`
+        + `<td rowspan="${grup.length}" class="rp">${rp(b.harga)}</td>` : '';
+      const isi = ts ? ts.map((t) => { const jarak = posisi(t); return `<div><b>${t.id}</b> ${esc(LETAK[t.id] || jarak)}${LETAK[t.id] && !/^tengah ruang$/.test(jarak) ? ` <span class="d">· ${esc(jarak)}</span>` : ''}</div>`; }).join('') : `<div class="d">sisa ${cadangan} buah</div>`;
+      baris += `<tr class="${k === 0 ? 'mulai' : ''}">${awal}<td class="ruang">${esc(ruang)}${ts && ts.length > 1 ? ` <span class="d">(${ts.length})</span>` : ''}</td><td>${isi}</td></tr>\n`;
+    });
+  });
+  const jmlLubang = {};
+  for (const t of SNI.titik) { const d = lubang(SNI.pilih(t)[0]); jmlLubang[d] = (jmlLubang[d] || 0) + 1; }
+  const lubangTxt = Object.entries(jmlLubang).sort((a, b) => b[0].slice(1) - a[0].slice(1)).map(([d, n]) => `${d} ×${n}`).join(', ');
+  const beda = Object.entries(LUBANG_LAMA).flatMap(([d, ids]) => ids.filter((id) => lubang(SNI.pilih(SNI.titik.find((t) => t.id === id))[0]) !== d).map((id) => [id, d]));
+  // pengganti untuk lubang lama: produk satuan (bukan multipack) berlubang sama, ada varian natural
+  const g125 = beda.length ? Object.values(P).find((q) => 'D' + q.nama.match(/D(\d+)/)[1] === beda[0][1] && q.K.includes(4000) && !q.pak) : null;
+  const catatan = [
+    `Pilih varian <b>Semi Putih 4000K</b> (natural) untuk semua ruang dan <b>Putih 6500K</b> untuk toilet. Jangan pilih varian <b>Kuning 3000K</b>.`,
+    `Ukuran lubang plafon: ${lubangTxt}. Lubang yang sudah terlanjur dipotong bisa diperbesar, tidak bisa diperkecil.`,
+    beda.length ? `<b>Cek sebelum checkout:</b> kalau lubang di ${beda.map(([id]) => id).join(', ')} sudah terlanjur dipotong ${beda[0][1]}, lampu ${lubang(SNI.pilih(SNI.titik.find((t) => t.id === beda[0][0]))[0])} tidak pas → titik itu ganti <b>${esc(g125.nama)} Semi Putih 4000K</b> (${rp(g125.rp)}/buah).` : '',
+    `Harga promo toko resmi Philips Lighting Indonesia (Tokopedia) 03-12-2026; cek lagi saat checkout. Belum termasuk lampu kerja dapur (LED strip bawah kabinet).`,
+  ].filter(Boolean);
+  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Belanja lampu interior</title><style>
+@page { size: A4 landscape; margin: 10mm 12mm; }
+* { box-sizing: border-box; }
+body { font: 9.5pt/1.35 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 2pt; } .sub { color: #555; margin: 0 0 8pt; }
+.ringkas { display: flex; gap: 18pt; margin: 0 0 8pt; font-size: 10pt; } .ringkas b { font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 8.5pt; color: #555; border-bottom: 1.5pt solid #1d1d1f; padding: 4pt 5pt; }
+td { vertical-align: top; padding: 4pt 5pt; border-bottom: 0.5pt solid #ddd; }
+tr.mulai td { border-top: 1pt solid #888; }
+td.no { font-weight: 700; } td.rp { text-align: right; white-space: nowrap; font-weight: 600; } td.ruang { white-space: nowrap; font-weight: 600; }
+td.var, td.beli { white-space: nowrap; } tr { break-inside: avoid; }
+col.c-no { width: 3%; } col.c-produk { width: 17%; } col.c-var { width: 11%; } col.c-beli { width: 9%; } col.c-rp { width: 9%; } col.c-ruang { width: 15%; } td.var.putih { color: #0b5cad; font-weight: 600; }
+.d { color: #777; font-size: 8pt; } td div + div { margin-top: 1.5pt; }
+tr.total td { border-top: 1.5pt solid #1d1d1f; border-bottom: none; font-weight: 700; font-size: 10.5pt; }
+ul { margin: 10pt 0 0; padding-left: 14pt; } li { margin: 0 0 3pt; }
+.kaki { color: #888; font-size: 7.5pt; margin-top: 8pt; }
+</style></head><body>
+<h1>Belanja lampu interior · Rumah Mbak Alfi</h1>
+<p class="sub">Downlight Philips dari toko resmi Philips Lighting Indonesia di Tokopedia. Kiri/kanan dilihat dari jalan (berdiri di depan rumah menghadap rumah), belakang = arah dapur; angka abu-abu = jarak tengah lampu ke tembok / batas ruang.</p>
+<div class="ringkas"><div><b>${h.n}</b> lampu</div><div><b>${h.belanja.length}</b> item di keranjang</div><div><b>${rp(h.harga)}</b> total</div><div>${nf(h.W)} W · ${nf(h.lm)} lm · memenuhi SNI 6197:2020</div></div>
+<table><colgroup><col class="c-no"><col class="c-produk"><col class="c-var"><col class="c-beli"><col class="c-rp"><col class="c-ruang"><col></colgroup><thead><tr><th>#</th><th>Produk</th><th>Varian</th><th>Beli</th><th style="text-align:right">Harga</th><th>Ruang</th><th>Titik &amp; posisi</th></tr></thead>
+<tbody>
+${baris}<tr class="total"><td></td><td colspan="3">Total</td><td class="rp">${rp(h.harga)}</td><td colspan="2"></td></tr></tbody></table>
+<ul>${catatan.map((c) => `<li>${c}</li>`).join('')}</ul>
+<p class="kaki">Dibuat otomatis dari scripts/lampu-terang.mjs (rincian hitungan: docs/pilihan-lampu.md). Nomor titik L1-xx / L2-xx sama dengan denah listrik dan model 3D (tekan E). Tinggi plafon lt1 3,40 m, lt2 3,05 m.</p>
+</body></html>`;
+  const htmlPath = new URL('../docs/belanja-lampu.html', import.meta.url).pathname;
+  writeFileSync(htmlPath, html);
+  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  if (existsSync(chrome)) {
+    const pdf = htmlPath.replace(/\.html$/, '.pdf');
+    spawnSync(chrome, ['--headless=new', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, `--user-data-dir=/tmp/rumah-lampu-pdf-${process.pid}`, `file://${htmlPath}`], { stdio: 'ignore', timeout: 90000 });
+    console.error(existsSync(pdf) ? `pdf ok ${pdf}` : `pdf gagal ${pdf}`);
+  }
+}
 console.log(md);
