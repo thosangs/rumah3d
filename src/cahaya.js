@@ -7,6 +7,7 @@ import { LEVELS } from './data.js';
 import { LAMPU, PERANGKAT } from './layout/elektrik.js';
 import { PILIHAN_LAMPU } from './layout/lampu-pilihan.js';
 import { MAT_PLAFON } from './plafon-dalam.js';
+import { maskLampu, hitungPantul, tambalMaterial, UZ, ZONA } from './cahaya-pantul.js';
 
 const KOTA = {
   metro: { n: 'Metro, Lampung (lokasi rumah)', lat: -5.1331, lon: 105.3014, tz: 7 },
@@ -37,11 +38,14 @@ const WARNA_LAMPU = { 3000: 'Kuning', 4000: 'Natural', 6500: 'Putih' };
 const snapWarna = (k) => +Object.keys(WARNA_LAMPU).reduce((a, b) => (Math.abs(b - k) < Math.abs(a - k) ? b : a));
 // Lampu downlight dalam rumah: per titik dari scripts/lampu-terang.mjs (lumen + Kelvin tiap produk), atau manual (watt DED × efikasi).
 const PILIHAN = { sni: 'Rekomendasi SNI (docs/pilihan-lampu.md)', awal: 'Daftar awal pemilik', manual: 'Manual: watt DED × efikasi, satu warna' };
+// Pembagian warna downlight dalam rumah (untuk rekomendasi & daftar awal; lumen tetap dari produknya).
+const SKEMA = { a: 'Opsi A: semua natural, toilet putih', b: 'Opsi B: kamar natural, sisanya putih', produk: 'Sesuai warna produk di daftar' };
+const jenisRuang = (r = '') => (/^KT/.test(r) ? 'kamar' : /toilet/i.test(r) ? 'toilet' : 'lain');
 const SOROT = { lebar: [100, 'Downlight lebar 100°'], sedang: [60, 'Downlight 60°'], spot: [36, 'Spotlight 36°'], sempit: [24, 'Spotlight sempit 24°'] };
 
 const DEFAULT = {
   kota: 'metro', hadap: 115.5, tgl: new Date().toISOString().slice(0, 10), jam: 16,
-  lampu: true, pilihan: 'sni', kDalam: 4000, kGantung: 3000, kLuar: 3000, lmw: 90, sorot: 'lebar',
+  lampu: true, pilihan: 'sni', skema: 'a', kDalam: 4000, kGantung: 3000, kLuar: 3000, lmw: 90, sorot: 'lebar',
   cat: { luar: '#e9dfcd', dalam: '#ebebe8', plafon: '#ebebe8', atap: '#33373d' }, finish: 'doff', // dalam & plafon: cat putih bersih (pantulan ±0,8)
   auto: true, ev: 12, komp: 0, wb: 'mata',
 };
@@ -163,7 +167,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     const p = new THREE.Vector3(l.x, y, l.z);
     if (jenis === 'gantung') titik.push({ grup: 'gantung', watt, p: new THREE.Vector3(l.x, LEVELS[l.lvl] + (/makan/.test(l.r) ? 1.65 : 2.25), l.z), arah: null });
     else if (jenis === 'uplight' || jenis === 'tanam') titik.push({ grup: 'luar', watt, p: p.setY(y + 0.05), arah: 1, sudut: 30 });
-    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', id: l.lid, watt, p: p.setY(y - 0.03), arah: -1 });
+    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', id: l.lid, ruang: jenisRuang(l.r), watt, p: p.setY(y - 0.03), arah: -1 });
   }
   const NORMAL = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] };
   for (const s of PERANGKAT) {
@@ -173,22 +177,34 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     titik.push({ grup: 'luar', watt: 2.5, p, arah: 1, sudut: 20 }, { grup: 'luar', watt: 2.5, p: p.clone(), arah: -1, sudut: 20 });
   }
   for (const t of titik) {
+    Object.assign(t, maskLampu(t.p)); // zona ruang lampu → hanya menerangi ruangnya sendiri (cahaya-pantul.js)
+    if (t.grup === 'luar') t.zona = -1;
     if (t.arah == null) { t.light = new THREE.PointLight(0xffffff, 1, 0, 2); t.light.position.copy(t.p); }
     else {
       t.light = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 0.5, 2);
       t.light.position.copy(t.p);
       t.light.target.position.copy(t.p).add(new THREE.Vector3(0, t.arah, 0));
       t.light.radius = 0.035; // bukaan armatur (bayangan lembut di path tracer)
+      const sh = t.light.shadow; // bayangan furnitur: hanya BAYANG lampu terdekat kamera (pilihLampu)
+      sh.mapSize.set(1024, 1024); sh.camera.near = 0.1; sh.bias = -0.0002; sh.normalBias = 0.05; // tembok yang tersorot miring tidak bergaris
       lampu.add(t.light.target);
     }
     lampu.add(t.light);
   }
+  /** Warna (Kelvin) downlight dalam rumah: dari produk, atau menurut opsi pembagian warna per ruang. */
+  const kelvinDalam = (t, pil) => {
+    if (!pil) return st.kDalam;
+    if (st.skema === 'produk') return pil.K;
+    if (t.ruang === 'toilet') return 6500;
+    if (t.ruang === 'kamar') return 4000;
+    return st.skema === 'b' ? 6500 : 4000;
+  };
 
   function aturLampu() {
     const beam = SOROT[st.sorot][0];
     for (const t of titik) {
       const pil = t.grup === 'dalam' ? PILIHAN_LAMPU[st.pilihan]?.[t.id] : null;
-      const k = pil ? pil.K : { dalam: st.kDalam, gantung: st.kGantung, luar: st.kLuar }[t.grup];
+      const k = t.grup === 'dalam' ? kelvinDalam(t, pil) : { gantung: st.kGantung, luar: st.kLuar }[t.grup];
       t.light.color.copy(warnaKelvin(k)).multiply(wbMul);
       const lm = st.lampu ? (pil ? pil.lm : t.watt * st.lmw) : 0;
       if (t.light.isSpotLight) {
@@ -197,16 +213,38 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
         t.light.penumbra = 0.6;
         t.light.intensity = lm / (2 * Math.PI * (1 - Math.cos(half))); // candela = lumen / sudut ruang berkas
       } else t.light.intensity = lm / (4 * Math.PI);
+      t.lm = lm;
+      t.light.distance = ptOn ? 0 : 100 + t.mask; // kode zona untuk shader (lihat cahaya-pantul.js); path tracer: tanpa batas
     }
     aturEmisi();
   }
+  /** Cahaya pantul per zona ruang dari lumen & warna lampu + warna cat (mode biasa saja; path tracer menghitung sendiri). */
+  function aturPantul() {
+    const per = new Map();
+    for (const t of titik) {
+      if (t.zona < 0 || !t.lm) continue;
+      if (!per.has(t.zona)) per.set(t.zona, []);
+      per.get(t.zona).push({ lm: t.lm, y: t.p.y, color: t.light.color });
+    }
+    pantul = hitungPantul(per, st.cat);
+    UZ.uZnOn.value = aktif && !ptOn ? 1 : 0;
+  }
+  let pantul = [];
   /** Mode biasa: hanya MAKS_SPOT lampu sorot terdekat kamera yang menyala (jumlah tetap → shader tidak dikompilasi ulang,
    *  tetap ringan di HP). Path tracer memakai semua lampu. */
-  const MAKS_SPOT = 16;
+  const MAKS_SPOT = 16, BAYANG = 8; // BAYANG lampu di arah pandang ikut membuat bayangan (jumlah tetap → tanpa kompilasi ulang)
+  const fokus = new THREE.Vector3();
   function pilihLampu(semua) {
     const spots = titik.filter((t) => t.light.isSpotLight);
-    if (!semua) spots.sort((a, b) => a.p.distanceToSquared(camera.position) - b.p.distanceToSquared(camera.position));
-    spots.forEach((t, i) => { t.light.visible = semua || i < MAKS_SPOT; });
+    if (semua) { spots.forEach((t) => { t.light.visible = true; }); return; }
+    spots.sort((a, b) => a.p.distanceToSquared(camera.position) - b.p.distanceToSquared(camera.position));
+    spots.forEach((t, i) => { t.light.visible = i < MAKS_SPOT; });
+    // bayangan: lampu yang menyala paling dekat titik ±2,5 m di depan kamera (yang terlihat menerangi furnitur)
+    camera.getWorldDirection(fokus).multiplyScalar(2.5).add(camera.position);
+    const dekat = spots.slice(0, MAKS_SPOT).sort((a, b) => a.p.distanceToSquared(fokus) - b.p.distanceToSquared(fokus)).slice(0, BAYANG);
+    let ubah = false;
+    for (const t of spots) { const b = dekat.includes(t); if (t.light.castShadow !== b) { t.light.castShadow = b; ubah = true; } }
+    if (ubah) renderer.shadowMap.needsUpdate = true;
   }
   /** Permukaan lampu (armatur SKP, LED strip, lampu gantung) diterangkan ke ±7000 nit, mati saat lampu dimatikan. */
   function aturEmisi() {
@@ -215,17 +253,32 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m.emissive || (!emisi.has(m) && (m.emissiveIntensity === 0 || m.emissive.getHex() === 0))) continue;
         if (!emisi.has(m)) emisi.set(m, m.emissiveIntensity);
+        if (/screen|layar/i.test(m.name)) { m.emissiveIntensity = aktif ? 0 : emisi.get(m); continue; } // layar TV mati
         m.emissiveIntensity = aktif ? (st.lampu ? emisi.get(m) * 2800 : 0) : emisi.get(m);
       }
     });
   }
 
-  /** White balance (von Kries sederhana): semua sumber cahaya dikali 1/warna putih acuan. Mata beradaptasi sebagian
-   *  ke sumber cahaya utama, kamera HP hampir penuh, tanpa adaptasi = acuan cahaya siang. */
-  let wbMul = new THREE.Color(1, 1, 1);
+  /** Suhu warna lampu dalam di ruang tempat kamera berada (rata-rata mired berbobot lumen); null di luar semua ruang. */
+  function kelvinKamera() {
+    const { x, y, z } = camera.position, zn = ZONA.cari(x, y, z);
+    if (zn < 0) return null;
+    let w = 0, m = 0;
+    for (const t of titik) {
+      if (t.grup !== 'dalam' || t.zona !== zn) continue;
+      const pil = PILIHAN_LAMPU[st.pilihan]?.[t.id], l = pil ? pil.lm : t.watt * st.lmw;
+      w += l; m += (l * 1e6) / kelvinDalam(t, pil);
+    }
+    return w ? Math.round(1e6 / (m / w)) : null;
+  }
+  /** White balance (von Kries sederhana): semua sumber cahaya dikali 1/warna putih acuan. Malam hari mata beradaptasi
+   *  sebagian ke lampu ruang tempat kamera berada (masuk kamar natural dari selasar putih: kamar tampak putih agak hangat,
+   *  bukan oranye), kamera HP hampir penuh, tanpa adaptasi = acuan cahaya siang. */
+  let wbMul = new THREE.Color(1, 1, 1), kWb = null;
   function aturWb(elev) {
-    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? (PILIHAN_LAMPU[st.pilihan] ? 4000 : st.kDalam) : 5500;
-    const f = { mata: 0.6, hp: 0.9, siang: 0 }[st.wb];
+    kWb = kelvinKamera();
+    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? (kWb ?? (PILIHAN_LAMPU[st.pilihan] ? (st.skema === 'b' ? 6500 : 4000) : st.kDalam)) : 5500;
+    const f = { mata: 0.8, hp: 0.9, siang: 0 }[st.wb]; // mata beradaptasi cukup kuat ke lampu ruangan (natural tampak putih agak hangat)
     const ref = warnaKelvin(5500 + (utama - 5500) * f);
     const d65 = warnaKelvin(5500);
     wbMul = new THREE.Color(d65.r / ref.r, d65.g / ref.g, d65.b / ref.b);
@@ -301,9 +354,16 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     renderer.setRenderTarget(ukur); renderer.render(scene, camera); renderer.setRenderTarget(null); // render target: tanpa tone mapping
     renderer.readRenderTargetPixels(ukur, 0, 0, 48, 32, piksel);
     let s = 0, nn = 0;
-    for (let i = 0; i < piksel.length; i += 4) { const y = 0.2126 * piksel[i] + 0.7152 * piksel[i + 1] + 0.0722 * piksel[i + 2]; if (isFinite(y)) { s += Math.log(1e-3 + y); nn++; } }
+    const ys = [];
+    for (let i = 0; i < piksel.length; i += 4) { const y = 0.2126 * piksel[i] + 0.7152 * piksel[i + 1] + 0.0722 * piksel[i + 2]; if (isFinite(y)) { s += Math.log(1e-3 + y); nn++; ys.push(y); } }
     const lavg = Math.exp(s / Math.max(nn, 1));
-    return THREE.MathUtils.clamp(Math.log2(Math.max(lavg, 1e-3) / 0.125), 1, 16);
+    // rata-rata log (abu-abu 18%) + batas sorotan: permukaan terang (persentil 85, mis. tembok putih) tidak boleh lebih dari
+    // ±0,65 sebelum tone mapping. Tanpa batas ini benda gelap (gorden, TV, kayu) menaikkan eksposur sampai tembok & lantai
+    // putih rata dan sorot lampu di tembok hilang.
+    ys.sort((a, b) => a - b);
+    const l85 = ys[Math.floor(ys.length * 0.85)] || 0;
+    const ev = Math.max(Math.log2(Math.max(lavg, 1e-3) / 0.125), Math.log2(Math.max(l85, 1e-3) * 1.44 / 0.65));
+    return THREE.MathUtils.clamp(ev, 1, 16);
   }
 
   // ---------- path tracer ----------
@@ -320,6 +380,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       if (st.auto) { evAuto = ukurEv(); renderer.toneMappingExposure = evKeExposure(evAuto + st.komp); }
       await new Promise((r) => setTimeout(r, 30));
       pilihLampu(true);
+      ptOn = true; aturLampu(); aturPantul(); ptOn = false; // tanpa kode zona & cahaya pantul tiruan
       scene.environment = langit; scene.environmentIntensity = 1;
       pt.setScene(scene, camera);
       lastCam.copy(camera.matrixWorld);
@@ -327,7 +388,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     } catch (err) { console.error(err); status('Path tracer gagal dimuat di browser ini.'); ptOn = false; }
     ptBusy = false; syncUi();
   }
-  function stopPt() { ptOn = false; pilihLampu(false); if (aktif) aturMatahari(); status(''); syncUi(); }
+  function stopPt() { ptOn = false; pilihLampu(false); if (aktif) terapkan(); status(''); syncUi(); }
 
   // ---------- aktif / nonaktif ----------
   function aktifkan(on) {
@@ -343,11 +404,16 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       scene.background = langit; scene.backgroundIntensity = 1;
       scene.fog = null;
       renderer.toneMapping = THREE.NeutralToneMapping; // tidak menggeser rona warna cat seperti ACES
+      saved.shadowAuto = renderer.shadowMap.autoUpdate;
+      renderer.shadowMap.autoUpdate = false; // scene diam: peta bayangan dibuat ulang hanya saat ada perubahan
+      tambalMaterial(scene);
       scene.add(lampu);
       pilihLampu(false);
       terapkan();
     } else {
       stopPt();
+      UZ.uZnOn.value = 0;
+      renderer.shadowMap.autoUpdate = saved.shadowAuto;
       scene.remove(lampu);
       for (const l of legacyLights) l.visible = true;
       Object.assign(scene, { environment: saved.env, environmentIntensity: saved.envI, background: saved.bg, backgroundIntensity: saved.bgI, fog: saved.fog });
@@ -360,7 +426,8 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
   function terapkan() {
     if (!aktif) return;
     const info = aturMatahari();
-    aturLampu(); aturCat();
+    aturLampu(); aturCat(); aturPantul();
+    renderer.shadowMap.needsUpdate = true;
     if (!st.auto) renderer.toneMappingExposure = evKeExposure(st.ev);
     tulisUrl();
     if (ui) ui.sunInfo.textContent = info.elev > 0 ? `matahari ${info.elev.toFixed(0)}° di atas cakrawala, arah ${kompas(info.az)} (${info.az.toFixed(0)}°)` : 'matahari sudah terbenam';
@@ -369,14 +436,17 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
   }
   const kompas = (az) => ['U', 'TL', 'T', 'TG', 'S', 'BD', 'B', 'BL'][Math.round(az / 45) % 8];
 
+  /** Benda baru di scene (furnitur termuat): emisi lampu, tambalan shader & peta bayangan diperbarui. */
+  function segarkan() { if (!aktif) return; aturEmisi(); tambalMaterial(scene); renderer.shadowMap.needsUpdate = true; ukurLagi = Math.max(ukurLagi, 2); }
   /** Dipanggil tiap frame dari loop app. true = frame sudah digambar di sini (path tracing). */
   function render() {
     if (!aktif) return false;
     frame++;
-    if (frame % 120 === 0) aturEmisi(); // furnitur GLB termuat belakangan
+    if (frame % 120 === 0) segarkan(); // furnitur GLB termuat belakangan
     if (!ptOn && frame % 15 === 0) {
       pilihLampu(false);
       if (RUMAH.containsPoint(camera.position) !== diDalam) { diDalam = !diDalam; aturMatahari(); ukurLagi = 2; }
+      if (kelvinKamera() !== kWb) { aturMatahari(); aturLampu(); aturPantul(); ukurLagi = 2; } // pindah ruang: mata beradaptasi ke lampunya
     }
     if (st.auto && !ptOn && (ukurLagi > 0 || frame % 20 === 0)) {
       evAuto += (ukurEv() - evAuto) * (ukurLagi-- > 0 ? 1 : 0.5);
@@ -406,6 +476,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       if (s.hadap in ARAH) s.hadap = ARAH[s.hadap];
       if (!KOTA[s.kota]) s.kota = DEFAULT.kota;
       if (!PILIHAN[s.pilihan]) s.pilihan = DEFAULT.pilihan;
+      if (!SKEMA[s.skema]) s.skema = DEFAULT.skema;
       for (const k of ['kDalam', 'kGantung', 'kLuar']) s[k] = snapWarna(+s[k] || DEFAULT[k]); // tautan lama: nilai bebas → kuning / natural / putih
       return s;
     } catch { return null; }
@@ -439,12 +510,14 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       <section>
         <h4>💡 Lampu <label class="inline"><input type="checkbox" data-f="lampu" ${st.lampu ? 'checked' : ''}/> nyala</label></h4>
         <label>Lampu dalam rumah <select data-f="pilihan">${opt(PILIHAN, st.pilihan)}</select></label>
+        <label>Warna downlight dalam <select data-f="skema">${opt(SKEMA, st.skema)}</select></label>
+        <div class="chips">${Object.keys(SKEMA).filter((k) => k !== 'produk').map((k) => `<button data-skema="${k}">Opsi ${k.toUpperCase()}</button>`).join('')}</div>
         ${kRow('kDalam', 'Downlight dalam (manual)')}
         ${kRow('kGantung', 'Lampu gantung')}
         ${kRow('kLuar', 'Lampu luar & taman')}
         <label>Efikasi LED <output data-out="lmw"></output><input type="range" min="50" max="150" step="5" data-f="lmw" value="${st.lmw}" /></label>
         <label>Jenis sorot downlight <select data-f="sorot">${opt(Object.fromEntries(Object.entries(SOROT).map(([k, v]) => [k, v[1]])), st.sorot)}</select></label>
-        <p class="muted">Rekomendasi & daftar awal: lumen dan warna tiap titik sesuai produknya (rekomendasi: natural, toilet putih). Manual: watt DED (5 W / 9 W) × efikasi. Efikasi juga dipakai lampu luar. Kuning = hangat kekuningan · natural = putih netral (di toko: Semi Putih) · putih = putih kebiruan.</p>
+        <p class="muted">Rekomendasi & daftar awal: lumen tiap titik sesuai produknya, warnanya menurut opsi (A = rekomendasi). Kamar = KT1, KT2, KT utama. Manual: watt DED (5 W / 9 W) × efikasi, satu warna. Efikasi juga dipakai lampu luar. Kuning = hangat kekuningan · natural = putih netral (di toko: Semi Putih) · putih = putih kebiruan.</p>
       </section>
       <section>
         <h4>🎨 Cat</h4>
@@ -473,6 +546,9 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       $('[data-out="hadap"]').textContent = `° dari utara (${kompas(+st.hadap)})`;
       $('[data-out="lmw"]').textContent = `${st.lmw} lm/W → 9 W ≈ ${9 * st.lmw} lm`;
       $('[data-k="kDalam"]').disabled = st.pilihan !== 'manual';
+      $('[data-f="skema"]').disabled = st.pilihan === 'manual';
+      $('[data-f="skema"]').value = st.skema;
+      $$('[data-skema]').forEach((b) => b.classList.toggle('active', b.dataset.skema === st.skema && st.pilihan !== 'manual'));
       $('[data-out="komp"]').textContent = `${st.komp > 0 ? '+' : ''}${st.komp} EV`;
       $('[data-out="ev"]').textContent = st.auto ? '(otomatis)' : st.ev;
       $('[data-f="ev"]').disabled = st.auto; $('[data-f="komp"]').disabled = !st.auto;
@@ -492,6 +568,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       const el = e.target.closest('button');
       if (!el) return;
       if (el.dataset.jam) { st.jam = +el.dataset.jam; $('[data-f="jam"]').value = st.jam; }
+      else if (el.dataset.skema) { st.skema = el.dataset.skema; if (st.pilihan === 'manual') { st.pilihan = 'sni'; $('[data-f="pilihan"]').value = 'sni'; } }
       else if (el.dataset.sw) st.cat[catAktif] = el.dataset.sw;
       else if (el.hasAttribute('data-tutup')) return aktifkan(false);
       else if (el.hasAttribute('data-pt')) return ptOn ? stopPt() : mulaiPt();
@@ -510,6 +587,8 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
   return {
     render,
     get aktif() { return aktif; },
+    get pantul() { return pantul; },
+    segarkan,
     toggle: () => aktifkan(!aktif),
     /** model SKP termuat → cat bisa dipisah & diterapkan; aktifkan otomatis kalau link berisi setelan cahaya */
     onGlb() { if (aktif) terapkan(); else if (bacaUrl()) aktifkan(true); },

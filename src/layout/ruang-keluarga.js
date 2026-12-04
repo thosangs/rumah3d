@@ -7,29 +7,24 @@
 // pojok x > 8.9 hanya bebas mulai z 9.0. Kamera rk-dari-koridor di (8.3, 1.6, 8.6): jangan taruh benda di sekitarnya.
 // Konvensi: x,z = denah (meter), y = tinggi dari lantai, ry = putaran (radian), depan aset = +z lokal. sx:-1 = cermin.
 // Aset: lihat src/assets.js. Plafon zona depan lt1 = 3.1 m.
-// Orientasi render: TV wall di tembok kiri (x 6.575) dengan pintu utama di sisi depannya (hal. 23/24); sofa L abu
-// membelakangi tembok kanan berpanel (x 9.925); urutan dari lemari tangga ke depan: sofa, chaise (sisi pendek L di dekat
+// Orientasi render: TV di tembok kiri (muka tembok x 6.559) dengan pintu utama di sisi depannya (hal. 23/24); sofa L abu
+// membelakangi tembok kanan (x 9.88); urutan dari lemari tangga ke depan: sofa, chaise (sisi pendek L di dekat
 // jendela, revisi 03-12-2026), meja samping walnut; meja bundar kecil di ujung depan dekat gorden (kursi tong krem dibuang); gorden gelap di kedua sisi +
 // vitrase krem di tengah.
+// Revisi 04-12-2026: TANPA cladding / wall panel interior. Panel TV (krem + taupe + LED + rak hitam) dan panel krem +
+// strip walnut di belakang sofa dibuang: belakang TV dan belakang sofa langsung tembok cat putih. TV digantung di tembok
+// (bracket ±3 cm), konsol walnut melayang menempel tembok.
 // Catatan sx: holder diputar ry dulu, jadi untuk aset ber-ry=±π/2 nilai sx meregangkan panjang aset sepanjang sumbu z
-// dunia tanpa mengubah tinggi/kedalaman (mis. panel TV & konsol dipanjangkan lewat sx, bukan scale).
-// Jalur pintu utama → koridor: lorong x ≈ 7.1–7.75 di antara konsol TV dan meja kopi (seperti render hal. 24), bebas furnitur.
+// dunia tanpa mengubah tinggi/kedalaman (mis. konsol dipanjangkan lewat sx, bukan scale).
+// Jalur pintu utama → koridor: lorong x ≈ 7.0–7.75 di antara konsol TV dan meja kopi (seperti render hal. 24), bebas furnitur.
 export default [
-  // --- TV wall di tembok kiri (x 6.575), pintu utama tepat di sisi depannya (render hal. 23/24) ---
-  // Aset asimetris (lokal x −1.4..+1.204) × sx 1.25 → bentang nyata z 8.945–12.2 (sisa 0.16 m ke kusen pintu z 12.36).
-  // Panel taupe lebar + rak hitam di sisi pintu, panel krem utama berpusat z ≈ 10.63 dengan TV.
-  { a: 'tv_wall', x: 6.605, z: 10.45, ry: Math.PI / 2, sx: 1.25, note: 'panel krem+taupe+LED, z 8.945–12.2; rak hitam y 0.70 (diturunkan bersama TV)' },
-  { a: 'tv65', x: 6.73, z: 10.625, y: 0.80, ry: Math.PI / 2, note: 'TV 65" (1.46×0.84): bawah 0.80, tengah layar 1.22 m ≈ mata duduk di sofa (1.10) + 2.6°; jarak pandang ±2.65 m. Rak hitam panel di 0.70 (6 cm di bawah TV), konsol top 0.58' },
-  // Konsol walnut melayang: 2.4 → 3.12 m lewat sx (z 8.89–12.01), punggung x 6.69; tint menggelapkan walnut yang terlalu oranye di render three.js
-  { a: 'tv_console', x: 6.9, z: 10.45, y: 0.3, ry: Math.PI / 2, sx: 1.3, tint: 0xc4bcb8, note: 'fm_tv_console_walnut bentuknya bulat (tidak mirip render), jadi pakai versi Blender' },
-  // --- Tembok kanan berpanel (krem + strip walnut) di belakang sofa (hal. 22) ---
-  // Aset: 4 papan tebal 0.03 (celah 2 cm) + strip walnut tebal 0.05. Dengan ry −π/2 dan x 9.905 (2 cm di atas reng, supaya
-  // celah papan terbaca sebagai garis bayangan seperti render) → muka papan x 9.875, muka strip x 9.855. 4.8 × sx 0.85 = 4.08 m
-  // → z 9.06–13.14: bebas lemari tangga (z ≤ 9.0) dan gorden kanan (z ≥ 13.25). Tint krem-beige hangat (lebih gelap dari tembok).
-  { a: 'wall_panels', x: 9.905, z: 11.1, ry: -Math.PI / 2, sx: 0.85, tint: 0xeadbc8, note: 'strip walnut kiri z 9.06–9.31, kanan z 12.89–13.14; papan 2.5 cm dari punggung sofa (x 9.85), strip di luar bentang sofa' },
+  // --- TV di tembok kiri (muka tembok x 6.559), pintu utama tepat di sisi depannya (render hal. 23/24) ---
+  { a: 'tv65', x: 6.62, z: 10.625, y: 0.80, ry: Math.PI / 2, note: 'TV 65" (1.46×0.84) digantung bracket di tembok putih: punggung x 6.59 (3 cm dari tembok), bawah 0.80, tengah layar 1.22 m ≈ mata duduk di sofa (1.10) + 2.6°; jarak pandang ±2.75 m. Konsol top 0.58' },
+  // Konsol walnut melayang: 2.4 → 3.12 m lewat sx (z 8.89–12.01), punggung x 6.565 (menempel tembok); tint menggelapkan walnut yang terlalu oranye di render three.js
+  { a: 'tv_console', x: 6.775, z: 10.45, y: 0.3, ry: Math.PI / 2, sx: 1.3, tint: 0xc4bcb8, note: 'fm_tv_console_walnut bentuknya bulat (tidak mirip render), jadi pakai versi Blender' },
   // --- Sofa L abu (Blender) membelakangi tembok kanan, chaise (sisi pendek) di ujung dekat jendela (revisi 03-12-2026; dulu sx:-1 = chaise di ujung koridor) ---
-  { a: 'sofa_l', x: 9.4, z: 10.85, ry: -Math.PI / 2, note: 'badan 2.6×0.9 → z 9.55–12.15, punggung x 9.85 (muka panel 9.875); chaise z 11.25–12.15 menjorok ke x 8.2, dekat jendela' },
-  { a: 'fm_coffee_table_oak', x: 8.2, z: 10.35, note: 'meja kopi bundar oak gelap ⌀0.9 (x 7.75–8.65, z 9.9–10.8) di depan dudukan utama, bebas chaise (z ≥ 11.25); lorong 0.64 m ke konsol' },
+  { a: 'sofa_l', x: 9.4, z: 10.85, ry: -Math.PI / 2, note: 'badan 2.6×0.9 → z 9.55–12.15, punggung x 9.85, 3 cm dari tembok kanan (9.88) yang polos; chaise z 11.25–12.15 menjorok ke x 8.2, dekat jendela' },
+  { a: 'fm_coffee_table_oak', x: 8.2, z: 10.35, note: 'meja kopi bundar oak gelap ⌀0.9 (x 7.75–8.65, z 9.9–10.8) di depan dudukan utama, bebas chaise (z ≥ 11.25); lorong 0.76 m ke konsol' },
   // Meja samping di ujung sofa sisi jendela, menempel tembok kanan (hal. 22: kubus walnut) → tint walnut.
   // side_table_wood (lebar 0.5) terlalu lebar untuk celah sofa–kursi z 12.15–12.30+, jadi tetap nightstand 0.42 m.
   { a: 'nightstand_float', x: 9.64, z: 12.4, ry: -Math.PI / 2, tint: 0x9a7a60, note: 'x 9.44–9.84, z 12.19–12.61, di ujung chaise (12.15), di atas stop kontak tembok kanan' },

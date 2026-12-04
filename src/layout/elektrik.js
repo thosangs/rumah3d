@@ -36,11 +36,11 @@ export const PERANGKAT = [
   { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 12.3, n: '-x', h: 0.35, rev: true, r: 'R. keluarga, tembok kanan depan, di bawah meja samping melayang (bawah meja 0.41) (DED: z 10.72 di belakang sofa → digeser supaya sofa bisa mepet)' },
   { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 12.52, n: '-x', h: 0.35, rev: true, r: 'R. keluarga, tembok kanan depan, di balik meja samping (DED: z 10.94)' },
   { lvl: 'lt1', t: 'stopkontak', x: 9.865, z: 9.2, n: '-x', h: 0.4, rev: true, r: 'R. keluarga, tembok kanan dekat lemari bawah tangga (DED: z 11.19)' },
-  { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.30, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, di bawah TV di atas konsol, kotak 1 dari 4 (TV) — tambahan' },
-  { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.52, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) — tambahan' },
-  { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.74, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 3 dari 4 (soundbar) — tambahan' },
-  { lvl: 'lt1', t: 'stopkontak', x: 6.679, z: 10.96, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 4 dari 4 (konsol game / router) — tambahan' },
-  { lvl: 'lt1', t: 'antena', x: 6.679, z: 11.18, n: '+x', h: 0.78, baru: true, r: 'REVISI: stop kontak antena TV (coax) di bawah TV, kotak ke-5 di kanan 4 stop kontak — tambahan' },
+  { lvl: 'lt1', t: 'stopkontak', x: 6.563, z: 10.30, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV (tembok putih polos, tanpa panel), di bawah TV di atas konsol, kotak 1 dari 4 (TV) — tambahan' },
+  { lvl: 'lt1', t: 'stopkontak', x: 6.563, z: 10.52, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) — tambahan' },
+  { lvl: 'lt1', t: 'stopkontak', x: 6.563, z: 10.74, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 3 dari 4 (soundbar) — tambahan' },
+  { lvl: 'lt1', t: 'stopkontak', x: 6.563, z: 10.96, n: '+x', h: 0.78, baru: true, r: 'REVISI: dinding TV, kotak 4 dari 4 (konsol game / router) — tambahan' },
+  { lvl: 'lt1', t: 'antena', x: 6.563, z: 11.18, n: '+x', h: 0.78, baru: true, r: 'REVISI: stop kontak antena TV (coax) di bawah TV, kotak ke-5 di kanan 4 stop kontak — tambahan' },
   { lvl: 'lt1', t: 'stopkontak', x: 3.065, z: 8.75, n: '+x', h: 2.4, ac: true, baru: true, r: 'REVISI: stop kontak AC KT1, tembok kiri mepet pojok tembok belakang (17 cm), di kiri unit indoor yang di atas jendela — tambahan' },
   { lvl: 'lt1', t: 'stopkontak', x: 4.45, z: 7.095, n: '+z', h: 1.82, wh: true, baru: true, r: 'REVISI: stop kontak water heater toilet lt1 (IP44), tembok sisi r. makan, kanan unit; 1,9 m di atas lantai toilet (−0,03) — tambahan' },
   // ---------------- CCTV (revisi 06-10-2026): 4 kamera outdoor, NVR di lemari bawah tangga ----------------
@@ -57,8 +57,8 @@ export const PERANGKAT = [
   { lvl: 'lt1', t: 'saklar1', x: 5.42, z: 8.437, n: '-z', h: 1.4, r: 'lorong depan toilet → lampu toilet' },
   { lvl: 'lt1', t: 'saklar1', x: 5.42, z: 8.565, n: '+z', h: 1.4, r: 'KT1, kiri pintu → lampu KT1' },
   { lvl: 'lt1', t: 'saklar2', x: 2.937, z: 10.22, n: '-x', h: 1.4, r: 'teras samping (luar) → lampu taman/pagar' },
-  { lvl: 'lt1', t: 'saklar2', x: 6.68, z: 11.69, n: '+x', h: 1.4, r: 'R. keluarga, di muka panel TV → lampu r. keluarga' },
-  { lvl: 'lt1', t: 'saklar2', x: 6.66, z: 12.02, n: '+x', h: 1.4, r: 'R. keluarga, samping pintu utama → lampu teras & carport' },
+  { lvl: 'lt1', t: 'saklar2', x: 6.563, z: 11.69, n: '+x', h: 1.4, r: 'R. keluarga, tembok TV dekat pintu utama → lampu r. keluarga' },
+  { lvl: 'lt1', t: 'saklar2', x: 6.563, z: 12.02, n: '+x', h: 1.4, r: 'R. keluarga, samping pintu utama → lampu teras & carport' },
   // ---------------- LANTAI 1: box MCB (4 × 10 A) & kWh meter, saling membelakangi di tembok kiri KT1 ----------------
   { lvl: 'lt1', t: 'mcb', x: 3.065, z: 11.47, n: '+x', h: 1.75, r: 'box MCB 4 group di dalam KT1, tembok kiri dekat tembok depan' },
   { lvl: 'lt1', t: 'kwh', x: 2.937, z: 11.5, n: '-x', h: 1.7, r: 'kWh meter PLN di sisi luar tembok kiri (teras samping)' },
@@ -180,9 +180,9 @@ export const JALUR = [
   { lvl: 'lt1', pts: [[7.09, 6.925], [7.09, 7.74]] },
   { lvl: 'lt1', pts: [[3.87, 7.74], [3.87, 8.25], [5.42, 8.25], [5.42, 8.425]] },
   { lvl: 'lt1', pts: [[5.42, 8.575], [5.42, 10.22], [4.76, 10.22]] },
-  { lvl: 'lt1', pts: [[6.68, 11.69], [7.09, 11.69], [7.09, 8.98], [9.42, 8.98], [9.42, 12.94], [7.09, 12.94], [7.09, 11.69]] },
+  { lvl: 'lt1', pts: [[6.563, 11.69], [7.09, 11.69], [7.09, 8.98], [9.42, 8.98], [9.42, 12.94], [7.09, 12.94], [7.09, 11.69]] },
   { lvl: 'lt1', pts: [[7.09, 10.94], [9.44, 10.94]] },
-  { lvl: 'lt1', pts: [[6.68, 12.02], [6.9, 12.02], [6.9, 13.4], [3.10, 13.4], [3.10, 13.591]] },
+  { lvl: 'lt1', pts: [[6.563, 12.02], [6.9, 12.02], [6.9, 13.4], [3.10, 13.4], [3.10, 13.591]] },
   { lvl: 'lt1', pts: [[6.9, 13.4], [6.99, 13.4], [6.99, 13.56]] },
   { lvl: 'lt1', pts: [[4.69, 13.4], [4.69, 12.83]] },
   { lvl: 'lt1', pts: [[6.9, 13.4], [6.9, 18.0]] },
@@ -203,12 +203,12 @@ export const JALUR = [
   { lvl: 'lt1', data: true, pts: [[3.4, 13.25], [2.9, 13.25], [2.25, 13.25], [2.25, 11.3]] }, // CCTV-3 lewat plafon teras depan lalu bawah balkon samping
   { lvl: 'lt1', data: true, pts: [[7.85, 9.5], [7.85, 3.56], [7.85, 2.6], [9.876, 2.6]] },
   // CAT6 router di dinding TV ↔ switch PoE / mini server di lemari bawah tangga: cabang dari trunk, turun di pipa yang sama dengan coax antena (keduanya kabel lemah)
-  { lvl: 'lt1', data: true, router: true, pts: [[7.85, 11.18], [6.6, 11.18], [6.679, 11.18]] },
+  { lvl: 'lt1', data: true, router: true, pts: [[7.85, 11.18], [6.5, 11.18], [6.563, 11.18]] },
   // coax antena TV: splitter 2 way di plafon r. keluarga lt2 (9.44, 12.19); kabel dari antena di atap turun ke splitter.
   // Cabang 1 → stop kontak antena bawah meja lt2; cabang 2 → menyusur plafon lt2 ke tembok TV (x 6,5–6,68), turun di dalam tembok ke plafon lt1, lalu ke stop kontak antena bawah TV.
   { lvl: 'lt2', coax: true, pts: [[9.44, 12.19], [9.876, 12.19]] },
-  { lvl: 'lt2', coax: true, pts: [[9.44, 12.19], [6.6, 12.19]] },
-  { lvl: 'lt1', coax: true, pts: [[6.6, 12.19], [6.6, 11.18], [6.679, 11.18]] },
+  { lvl: 'lt2', coax: true, pts: [[9.44, 12.19], [6.5, 12.19]] },
+  { lvl: 'lt1', coax: true, pts: [[6.5, 12.19], [6.5, 11.18], [6.563, 11.18]] },
   // lantai 2
   { lvl: 'lt2', pts: [[7.73, 3.575], [7.73, 3.6], [8.19, 3.6], [8.19, 2.72]] },
   { lvl: 'lt2', pts: [[6.425, 5.88], [4.76, 5.88], [4.76, 5.24]] },

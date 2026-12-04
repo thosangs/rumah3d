@@ -81,7 +81,7 @@ for (const [x, y, z, i] of ROOM_LIGHTS) {
   pl.position.set(x, y, z);
   scene.add(pl); legacyLights.push(pl);
 }
-// cahaya LED hangat lembut di TV wall & lemari bawah tangga (tanpa bayangan)
+// cahaya isi hangat lembut di depan tembok TV & lemari bawah tangga (tampilan biasa saja, tanpa bayangan)
 for (const [x, y, z, i] of [[6.9, 1.6, 10.9, 3], [9.4, 1.6, 7.0, 1.5]]) { const pl = new THREE.PointLight(0xffc98a, i, 4, 2); pl.position.set(x, y, z); scene.add(pl); legacyLights.push(pl); }
 
 // ---------------------------------------------------------------------------
@@ -103,7 +103,7 @@ const SHOT = (() => {
   const q = new URLSearchParams(location.search);
   if (!q.has('shot')) return null;
   const v3 = (k, d) => { const a = (q.get(k) || '').split(',').map(Number); return a.length === 3 && a.every((n) => !isNaN(n)) ? a : d; };
-  return { cam: v3('cam', [8.3, 1.65, 8.6]), look: v3('look', [8.3, 1.4, 12]), cut: q.get('cut') || 'none', fov: +q.get('fov') || 62, nofur: q.has('nofur'), noelek: q.has('noelek') };
+  return { cam: v3('cam', [8.3, 1.65, 8.6]), look: v3('look', [8.3, 1.4, 12]), cut: q.get('cut') || 'none', fov: +q.get('fov') || 62, nofur: q.has('nofur'), noelek: q.has('noelek'), live: q.has('live') }; // live: terus merender
 })();
 if (SHOT) { document.body.classList.add('shot'); showFurniture = !SHOT.nofur; showElektrik = !SHOT.noelek; }
 let shotFrames = 0;
@@ -605,6 +605,7 @@ function perforatedMaterial() {
 }
 
 const cahaya = initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb: () => glbRoot });
+if (SHOT) window.__cahaya = cahaya; // inspeksi dari skrip tangkapan layar
 
 // Model SKP asli (export glTF) — models/rumah.glb, dikompres meshopt
 const gltfLoader = new GLTFLoader();
@@ -729,7 +730,8 @@ function animate() {
   // (halaman idle → Chrome langsung memotret, tidak menunggu virtual-time-budget habis)
   if (SHOT && window.__shotReady && assetsPending() === 0) {
     shotFrames++;
-    if (shotFrames > 6) { document.title = 'SHOT-DONE'; return; }
+    if (shotFrames === 1) cahaya.segarkan(); // semua aset sudah termuat: bayangan & shader simulator cahaya ikut furnitur
+    if (shotFrames > 6) { document.title = 'SHOT-DONE'; if (!SHOT.live) return; }
   }
   requestAnimationFrame(animate);
 }

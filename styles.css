@@ -91,7 +91,7 @@ code { background: #1c2027; padding: 1px 5px; border-radius: 4px; font-size: 12p
 #panel.open ~ #viewbar { right: min(576px, calc(100% - 16px)); }
 @media (max-width: 700px) { #viewbar { left: 8px; right: 8px; align-items: stretch; } #viewbar .grp { justify-content: space-between; } }
 
-body.shot #viewbar, body.shot #hud, body.shot #overlay, body.shot #crosshair, body.shot #toggle-panel, body.shot #panel { display: none !important; }
+body.shot #viewbar, body.shot #hud, body.shot #overlay, body.shot #crosshair, body.shot #toggle-panel, body.shot #panel, body.shot #cahaya { display: none !important; }
 
 /* simulator cahaya */
 #cahaya { position: fixed; left: 16px; top: 60px; bottom: 16px; width: 300px; overflow-y: auto; z-index: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px; }

@@ -30,13 +30,13 @@ ID kotak yang sama dipakai di tiga tempat supaya bisa dicocokkan saat evaluasi: 
 | **1-20** | KT1 | 1 stop kontak AC | 2.40 | 3.06, 8.75 | tembok kiri (muka ke kanan) | 🔴 BARU: stop kontak AC KT1, tembok kiri mepet pojok tembok belakang (17 cm), di kiri unit indoor yang di atas jendela |
 | **1-21** | KT1 | 1 stop kontak | 0.40 | 3.06, 10.22 | tembok kiri (muka ke kanan) | KT1, tembok kiri |
 | **1-22** | R. keluarga | 1 stop kontak | 0.40 | 9.87, 9.20 | tembok kanan (muka ke kiri) | 🔴 REVISI: R. keluarga, tembok kanan dekat lemari bawah tangga (DED: z 11.19) |
-| **1-23** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.30 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, di bawah TV di atas konsol, kotak 1 dari 4 (TV) |
-| **1-24** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.52 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) |
-| **1-25** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.74 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 3 dari 4 (soundbar) |
-| **1-26** | R. keluarga | 1 stop kontak | 0.78 | 6.68, 10.96 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 4 dari 4 (konsol game / router) |
-| **1-27** | R. keluarga | 1 stop kontak antena TV | 0.78 | 6.68, 11.18 | tembok kiri (muka ke kanan) | 🔴 BARU: stop kontak antena TV (coax) di bawah TV, kotak ke-5 di kanan 4 stop kontak |
-| **1-28** | R. keluarga | 2 saklar | 1.40 | 6.68, 11.69 | tembok kiri (muka ke kanan) | R. keluarga, di muka panel TV → lampu r. keluarga |
-| **1-29** | R. keluarga | 2 saklar | 1.40 | 6.66, 12.02 | tembok kiri (muka ke kanan) | R. keluarga, samping pintu utama → lampu teras & carport |
+| **1-23** | R. keluarga | 1 stop kontak | 0.78 | 6.56, 10.30 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV (tembok putih polos, tanpa panel), di bawah TV di atas konsol, kotak 1 dari 4 (TV) |
+| **1-24** | R. keluarga | 1 stop kontak | 0.78 | 6.56, 10.52 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 2 dari 4 (set-top box / Android TV box) |
+| **1-25** | R. keluarga | 1 stop kontak | 0.78 | 6.56, 10.74 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 3 dari 4 (soundbar) |
+| **1-26** | R. keluarga | 1 stop kontak | 0.78 | 6.56, 10.96 | tembok kiri (muka ke kanan) | 🔴 BARU: dinding TV, kotak 4 dari 4 (konsol game / router) |
+| **1-27** | R. keluarga | 1 stop kontak antena TV | 0.78 | 6.56, 11.18 | tembok kiri (muka ke kanan) | 🔴 BARU: stop kontak antena TV (coax) di bawah TV, kotak ke-5 di kanan 4 stop kontak |
+| **1-28** | R. keluarga | 2 saklar | 1.40 | 6.56, 11.69 | tembok kiri (muka ke kanan) | R. keluarga, tembok TV dekat pintu utama → lampu r. keluarga |
+| **1-29** | R. keluarga | 2 saklar | 1.40 | 6.56, 12.02 | tembok kiri (muka ke kanan) | R. keluarga, samping pintu utama → lampu teras & carport |
 | **1-30** | R. keluarga | 1 stop kontak | 0.35 | 9.87, 12.30 | tembok kanan (muka ke kiri) | 🔴 REVISI: R. keluarga, tembok kanan depan, di bawah meja samping melayang (bawah meja 0.41) (DED: z 10.72 di belakang sofa → digeser supaya sofa bisa mepet) |
 | **1-31** | R. keluarga | 1 stop kontak | 0.35 | 9.87, 12.52 | tembok kanan (muka ke kiri) | 🔴 REVISI: R. keluarga, tembok kanan depan, di balik meja samping (DED: z 10.94) |
 | **1-32** | Selasar samping (luar) | 2 saklar | 1.40 | 2.94, 10.22 | tembok kanan (muka ke kiri) | teras samping (luar) → lampu taman/pagar |

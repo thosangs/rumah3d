@@ -53,7 +53,8 @@ export function luas(p) {
   p.titik.forEach((a, i) => { const b = p.titik[(i + 1) % p.titik.length]; s += a[0] * b[1] - b[0] * a[1]; });
   return Math.abs(s) / 2;
 }
-function didalam(p, x, z) {
+/** Titik (x, z) di dalam poligon bidang p. */
+export function didalam(p, x, z) {
   let in_ = false;
   for (let i = 0, j = p.titik.length - 1; i < p.titik.length; j = i++) {
     const [xi, zi] = p.titik[i], [xj, zj] = p.titik[j];

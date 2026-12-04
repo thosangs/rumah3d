@@ -18,9 +18,9 @@ Dihitung otomatis oleh `scripts/rab-listrik.mjs` dari data model 3D (`src/layout
 
 | Jalur | Lantai 1 | Lantai 2 | Keterangan |
 |---|---:|---:|---|
-| Jalur lampu (polyline denah + turunan ke sakelar/lampu dinding) | 121.4 m | 66.5 m | NYM 2×1,5 |
-| Fase bersama lampu (box MCB → semua sakelar) | 33.1 m | 40.3 m | NYM 2×1,5, lt2 termasuk riser 3.8 m |
-| Jalur stop kontak (pohon dari box MCB → T-dus di atas tiap kelompok kotak → turun) | 70.7 m | 48.2 m | NYM 3×2,5 |
+| Jalur lampu (polyline denah + turunan ke sakelar/lampu dinding) | 121.6 m | 66.5 m | NYM 2×1,5 |
+| Fase bersama lampu (box MCB → semua sakelar) | 33 m | 40.3 m | NYM 2×1,5, lt2 termasuk riser 3.8 m |
+| Jalur stop kontak (pohon dari box MCB → T-dus di atas tiap kelompok kotak → turun) | 70.6 m | 48.2 m | NYM 3×2,5 |
 | Home-run AC | 5.8 m | 20.5 m | NYM 3×2,5 |
 | Home-run water heater | 9.4 m | 13 m | NYM 3×2,5 |
 | **Kabel dibeli** (+10 % potongan, +0,5 m/titik) | | | NYM 2×1,5 **322 m** → 4 roll; NYM 3×2,5 **203 m** → 3 roll |
