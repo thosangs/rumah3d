@@ -10,6 +10,7 @@ import { buildFurniture } from './furniture.js';
 import { buildElektrik } from './elektrik.js';
 import { buildWpc } from './wpc.js';
 import { buildPlafonIndex } from './plafon.js';
+import { buildPlafonDalam } from './plafon-dalam.js';
 import { LAMPU_SKP_DIBUANG } from './layout/elektrik.js';
 import { assetsPending } from './assets.js';
 import { renderHitungan, renderGalleries, bindLightbox } from './ui.js';
@@ -96,6 +97,7 @@ let showCutColors = false; // warna keping potongan/dicoak: tekan C (default sem
 let showFurniture = true; // furnitur & aksesori interior: tekan F
 let showElektrik = true; // lapisan listrik (stop kontak, saklar, MCB, kWh, titik lampu, jalur kabel): tekan E
 const QS = new URLSearchParams(location.search);
+let showPlafon = !QS.has('noplafon'); // plafon gypsum dalam rumah + shadowline: tekan U
 let showWpc = QS.has('wpc'); // lapisan WPC Duma (plafon luar, gimbal, tutup tiang): tekan J; ?wpcp=m50|m100|m150|n200|t150 &wpcc=#rrggbb
 const SHOT = (() => {
   const q = new URLSearchParams(location.search);
@@ -126,6 +128,8 @@ function rebuild() {
   fur.lt1.visible = fur.lt2.visible = showFurniture;
   built.gFloors1.add(fur.lt1); built.gFloors2.add(fur.lt2);
   built.furniture = fur;
+  built.plafon = buildPlafonDalam();
+  built.gLt1.add(built.plafon.lt1); built.gLt2.add(built.plafon.lt2);
   attachElektrik();
   scene.add(built.root);
   applyVisibility();
@@ -172,6 +176,7 @@ function applyVisibility() {
   built.gSite.visible = !on;
   built.gStruct1.visible = !on;
   built.gStruct2.visible = !on;
+  built.plafon.lt1.visible = built.plafon.lt2.visible = showPlafon;
   built.gSkpFix.visible = on; // isi dak di samping railing lt2 (void SKP lama lebih lebar dari revisi)
   // saat model SKP tampil, angkat pola granit 5 cm: lantai model SKP (tekstur 60×60) puncaknya di ±+0,07 m,
   // kalau hanya 2 cm grid 60×60-nya tembus (z-fighting) dan terlihat seperti dua pola bertumpuk
@@ -222,6 +227,7 @@ addEventListener('keydown', (e) => {
     case 'KeyK': cahaya.toggle(); break;
     case 'KeyE': setElektrik(!showElektrik); break;
     case 'KeyJ': setWpc(!showWpc); break;
+    case 'KeyU': setPlafon(!showPlafon); break;
     case 'KeyG': if (glbRoot) { glbOn = !glbOn; applyVisibility(); } break;
     case 'KeyP': togglePanel(); break;
     case 'Space': e.preventDefault(); if (mode === 'walk' && !player.air) { player.air = true; player.vy = 3.6; } break; // lompat ±0,65 m
@@ -259,7 +265,7 @@ function teleportToArea(areaId) {
 // ---------------------------------------------------------------------------
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6); // simpan titik dengan y < konstanta
 renderer.clippingPlanes = [clipPlane];
-const CUTS = { lt1: LEVELS.dak2 - 0.4, lt2: LEVELS.dakTalang - 0.2, none: 1e6 };
+const CUTS = { lt1: LEVELS.dak2 - 0.4, lt2: LEVELS.lt2 + 3.0, none: 1e6 }; // di bawah plafon dalam (lt1 +3,40, lt2 +3,05 dari lantai)
 let cut = 'none';
 function setCut(c) {
   cut = c;
@@ -535,6 +541,12 @@ function setElektrik(on) {
   document.querySelectorAll('#viewbar [data-elektrik]').forEach((b) => b.classList.toggle('active', on));
 }
 document.querySelectorAll('#viewbar [data-elektrik]').forEach((b) => b.addEventListener('click', () => setElektrik(!showElektrik)));
+function setPlafon(on) {
+  showPlafon = on;
+  applyVisibility();
+  document.querySelectorAll('#viewbar [data-plafon]').forEach((b) => b.classList.toggle('active', on));
+}
+document.querySelectorAll('#viewbar [data-plafon]').forEach((b) => { b.classList.toggle('active', showPlafon); b.addEventListener('click', () => setPlafon(!showPlafon)); });
 function setWpc(on) {
   showWpc = on;
   if (built && built.wpc) built.wpc.visible = on;

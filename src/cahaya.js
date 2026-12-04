@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { LEVELS } from './data.js';
 import { LAMPU, PERANGKAT } from './layout/elektrik.js';
 import { PILIHAN_LAMPU } from './layout/lampu-pilihan.js';
+import { MAT_PLAFON } from './plafon-dalam.js';
 
 const KOTA = {
   metro: { n: 'Metro, Lampung (lokasi rumah)', lat: -5.1331, lon: 105.3014, tz: 7 },
@@ -281,6 +282,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     return mats;
   }
   function aturCat() {
+    MAT_PLAFON.color.set(st.cat.plafon); MAT_PLAFON.roughness = 0.95;
     const glb = getGlb();
     if (!glb) return;
     if (!split) { glb.updateWorldMatrix(true, true); split = pisahTembok(glb); }

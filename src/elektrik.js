@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { loadAsset, placeAsset } from './assets.js';
 import { downlight } from './furniture.js';
+import { plafonDi, TURUN_3D } from './layout/plafon-dalam.js';
 import { PERANGKAT, LAMPU, JALUR } from './layout/elektrik.js';
 
 const RY = { '+z': 0, '+x': Math.PI / 2, '-z': Math.PI, '-x': -Math.PI / 2 };
@@ -124,7 +125,8 @@ export function buildElektrik(ceilingAt) {
   for (const l of LAMPU) {
     const c = ceilingAt ? ceilingAt(l.x, l.z, l.lvl) : null;
     const keAtas = l.j === 'uplight' || l.j === 'tanam';
-    const y = keAtas ? l.h : c ?? l.h ?? plafon(l.x, l.z, l.lvl); // sorot ke atas: di lantai/tanah, bukan plafon
+    const pd = keAtas ? null : plafonDi(l.lvl, l.x, l.z); // dalam rumah: di muka plafon gypsum (bukan bawah dak model SKP)
+    const y = keAtas ? l.h : pd != null ? pd - TURUN_3D : c ?? l.h ?? plafon(l.x, l.z, l.lvl); // sorot ke atas: di lantai/tanah, bukan plafon
     // skp: armatur sudah ada di model SKP → tidak digambar dobel (hanya label ID)
     const o = l.skp ? new THREE.Group() : l.j === 'tempel' ? silinder() : l.j === 'gantung' ? roset() : l.j === 'tanam' ? sorotTanam() : l.w === 'out' ? spotOutdoor() : downlight(l.w === 9 ? 0.06 : 0.045);
     o.position.set(l.x, y, l.z); o.name = `lampu-${l.lid || l.w}`; o.userData.lampu = l;
@@ -147,7 +149,13 @@ export function buildElektrik(ceilingAt) {
     const g = grp[j.lvl];
     const jenis = j.data ? 'data' : j.coax ? 'coax' : 'listrik';
     const mat = MAT[jenis === 'listrik' ? 'kabel' : jenis];
-    const ceil = (x, z) => { const c = ceilingAt ? ceilingAt(x, z, j.lvl) : null; return c == null ? null : c - 0.03; };
+    // kabel di dalam rumah lewat di atas plafon gypsum (di bawah dak); bidang SKP yang lebih rendah dari plafon (sisi kanan lt2
+    // +3,05) tidak dipakai supaya kabel tidak tergambar di bawah plafon
+    const ceil = (x, z) => {
+      const c = ceilingAt ? ceilingAt(x, z, j.lvl) : null; if (c == null) return null;
+      const pd = plafonDi(j.lvl, x, z);
+      return pd != null ? Math.max(c - 0.03, pd + 0.03) : c - 0.03;
+    };
     // tinggi awal: plafon di titik pertama, kalau tidak ada → titik valid pertama di sepanjang jalur, kalau tidak ada → nilai fallback
     let y = ceil(j.pts[0][0], j.pts[0][1]);
     if (y == null) {
