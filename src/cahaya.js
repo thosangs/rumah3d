@@ -40,7 +40,12 @@ const snapWarna = (k) => +Object.keys(WARNA_LAMPU).reduce((a, b) => (Math.abs(b 
 // Lampu downlight dalam rumah: per titik dari scripts/lampu-terang.mjs (lumen + Kelvin tiap produk), atau manual (watt DED × efikasi).
 const PILIHAN = { sni: 'Rekomendasi SNI (docs/pilihan-lampu.md)', awal: 'Daftar awal pemilik', manual: 'Manual: watt DED × efikasi, satu warna' };
 // Pembagian warna downlight dalam rumah (untuk rekomendasi & daftar awal; lumen tetap dari produknya).
-const SKEMA = { a: 'Opsi A: semua natural, toilet putih', b: 'Opsi B: kamar natural, sisanya putih', produk: 'Sesuai warna produk di daftar' };
+const SKEMA = {
+  a: 'Opsi A: semua natural, toilet putih',
+  b: 'Opsi B: kamar natural, sisanya putih',
+  c: 'Opsi C: kamar natural, toilet putih, sisa lt1 putih, sisa lt2 natural',
+  produk: 'Sesuai warna produk di daftar',
+};
 const jenisRuang = (r = '') => (/^KT/.test(r) ? 'kamar' : /toilet/i.test(r) ? 'toilet' : 'lain');
 const SOROT = { lebar: [100, 'Downlight lebar 100°'], sedang: [60, 'Downlight 60°'], spot: [36, 'Spotlight 36°'], sempit: [24, 'Spotlight sempit 24°'] };
 
@@ -168,7 +173,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     const p = new THREE.Vector3(l.x, y, l.z);
     if (jenis === 'gantung') titik.push({ grup: 'gantung', watt, p: new THREE.Vector3(l.x, LEVELS[l.lvl] + (/makan/.test(l.r) ? 1.65 : 2.25), l.z), arah: null });
     else if (jenis === 'uplight' || jenis === 'tanam') titik.push({ grup: 'luar', watt, p: p.setY(y + 0.05), arah: 1, sudut: 30 });
-    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', id: l.lid, ruang: jenisRuang(l.r), watt, p: p.setY(y - 0.03), arah: -1 });
+    else titik.push({ grup: RUMAH.containsPoint(p.clone().setY(y - 0.5)) ? 'dalam' : 'luar', id: l.lid, lvl: l.lvl, ruang: jenisRuang(l.r), watt, p: p.setY(y - 0.03), arah: -1 });
   }
   const NORMAL = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] };
   for (const s of PERANGKAT) {
@@ -198,7 +203,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     if (st.skema === 'produk') return pil.K;
     if (t.ruang === 'toilet') return 6500;
     if (t.ruang === 'kamar') return 4000;
-    return st.skema === 'b' ? 6500 : 4000;
+    return st.skema === 'b' || (st.skema === 'c' && t.lvl === 'lt1') ? 6500 : 4000;
   };
 
   function aturLampu() {
@@ -278,7 +283,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
   let wbMul = new THREE.Color(1, 1, 1), kWb = null;
   function aturWb(elev) {
     kWb = kelvinKamera();
-    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? (kWb ?? (PILIHAN_LAMPU[st.pilihan] ? (st.skema === 'b' ? 6500 : 4000) : st.kDalam)) : 5500;
+    const utama = elev > 5 ? suhuMatahari(elev) : st.lampu ? (kWb ?? (PILIHAN_LAMPU[st.pilihan] ? (st.skema === 'b' || (st.skema === 'c' && camera.position.y < LEVELS.lt2) ? 6500 : 4000) : st.kDalam)) : 5500;
     const f = { mata: 0.8, hp: 0.9, siang: 0 }[st.wb]; // mata beradaptasi cukup kuat ke lampu ruangan (natural tampak putih agak hangat)
     const ref = warnaKelvin(5500 + (utama - 5500) * f);
     const d65 = warnaKelvin(5500);
