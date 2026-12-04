@@ -8,6 +8,7 @@ import { LAMPU, PERANGKAT } from './layout/elektrik.js';
 import { PILIHAN_LAMPU } from './layout/lampu-pilihan.js';
 import { MAT_PLAFON } from './plafon-dalam.js';
 import { maskLampu, hitungPantul, tambalMaterial, UZ, ZONA } from './cahaya-pantul.js';
+import { LAYER_ANOTASI } from './elektrik.js';
 
 const KOTA = {
   metro: { n: 'Metro, Lampung (lokasi rumah)', lat: -5.1331, lon: 105.3014, tz: 7 },
@@ -381,6 +382,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       await new Promise((r) => setTimeout(r, 30));
       pilihLampu(true);
       ptOn = true; aturLampu(); aturPantul(); ptOn = false; // tanpa kode zona & cahaya pantul tiruan
+      scene.traverse((o) => { if (o.userData.anotasi && o.visible) { o.visible = false; anotasiPt.push(o); } }); // path tracer tidak kenal layer kamera
       scene.environment = langit; scene.environmentIntensity = 1;
       pt.setScene(scene, camera);
       lastCam.copy(camera.matrixWorld);
@@ -388,7 +390,8 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     } catch (err) { console.error(err); status('Path tracer gagal dimuat di browser ini.'); ptOn = false; }
     ptBusy = false; syncUi();
   }
-  function stopPt() { ptOn = false; pilihLampu(false); if (aktif) terapkan(); status(''); syncUi(); }
+  function stopPt() { ptOn = false; for (const o of anotasiPt.splice(0)) o.visible = true; pilihLampu(false); if (aktif) terapkan(); status(''); syncUi(); }
+  const anotasiPt = [];
 
   // ---------- aktif / nonaktif ----------
   function aktifkan(on) {
@@ -400,6 +403,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
         tm: renderer.toneMapping, exp: renderer.toneMappingExposure, sun: [sun.intensity, sun.color.clone(), sun.position.clone(), sun.visible],
       };
       for (const l of legacyLights) l.visible = false;
+      camera.layers.disable(LAYER_ANOTASI); // label ID, jalur kabel & kerucut arah sorot tidak ada di rumah sungguhan
       diDalam = RUMAH.containsPoint(camera.position);
       scene.background = langit; scene.backgroundIntensity = 1;
       scene.fog = null;
@@ -413,6 +417,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     } else {
       stopPt();
       UZ.uZnOn.value = 0;
+      camera.layers.enable(LAYER_ANOTASI);
       renderer.shadowMap.autoUpdate = saved.shadowAuto;
       scene.remove(lampu);
       for (const l of legacyLights) l.visible = true;

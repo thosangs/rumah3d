@@ -7,7 +7,7 @@ import { computeAll, DEFAULT_CONFIG } from './calc.js';
 import { LEVELS, STAIRS, SLAB2, SITE } from './data.js';
 import { buildAll } from './scene.js';
 import { buildFurniture } from './furniture.js';
-import { buildElektrik } from './elektrik.js';
+import { buildElektrik, LAYER_ANOTASI } from './elektrik.js';
 import { buildWpc } from './wpc.js';
 import { buildPlafonIndex } from './plafon.js';
 import { buildPlafonDalam } from './plafon-dalam.js';
@@ -33,6 +33,7 @@ scene.background = new THREE.Color(0xbfd8ee);
 scene.fog = new THREE.Fog(0xbfd8ee, 60, 140);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 300);
+camera.layers.enable(LAYER_ANOTASI); // label ID & jalur kabel (simulator cahaya mematikannya)
 
 // Pencahayaan: langit (environment map gradien → pantulan lembut di granit & kaca), matahari dengan bayangan halus,
 // hemisphere tipis, downlight hangat tiap ruang (point light), LED strip/lampu gantung emissive di furnitur.
@@ -95,7 +96,7 @@ let built = null;
 let showLabels = false; // label ukuran potongan: tekan L
 let showCutColors = false; // warna keping potongan/dicoak: tekan C (default semua putih)
 let showFurniture = true; // furnitur & aksesori interior: tekan F
-let showElektrik = true; // lapisan listrik (stop kontak, saklar, MCB, kWh, titik lampu, jalur kabel): tekan E
+let showElektrik = true; // lapisan listrik (stop kontak, saklar, MCB, kWh, label ID, jalur kabel): tekan E. Armatur lampu selalu tampil.
 const QS = new URLSearchParams(location.search);
 let showPlafon = !QS.has('noplafon'); // plafon gypsum dalam rumah + shadowline: tekan U
 let showWpc = QS.has('wpc'); // lapisan WPC Duma (plafon luar, gimbal, tutup tiang): tekan J; ?wpcp=m50|m100|m150|n200|t150 &wpcc=#rrggbb
@@ -151,12 +152,12 @@ function ceilingAt(x, z, lvl) {
 function attachElektrik() {
   if (!built) return;
   if (glbRoot && !plafonIdx) plafonIdx = buildPlafonIndex(glbRoot); // sekali, setelah GLB termuat
-  if (built.elektrik) { built.gLt1.remove(built.elektrik.lt1); built.gLt2.remove(built.elektrik.lt2); }
+  if (built.elektrik) { const o = built.elektrik; built.gLt1.remove(o.lt1, o.armatur.lt1); built.gLt2.remove(o.lt2, o.armatur.lt2); }
   const e = buildElektrik(ceilingAt);
   // di gLt1/gLt2 (bukan gFloors yang diangkat 5 cm saat model SKP tampil) supaya titik lampu pas di plafon/dak hasil raycast
-  e.lt1.position.y = LEVELS.lt1; e.lt2.position.y = LEVELS.lt2;
-  e.lt1.visible = e.lt2.visible = showElektrik;
-  built.gLt1.add(e.lt1); built.gLt2.add(e.lt2);
+  e.lt1.position.y = e.armatur.lt1.position.y = LEVELS.lt1; e.lt2.position.y = e.armatur.lt2.position.y = LEVELS.lt2;
+  e.lt1.visible = e.lt2.visible = showElektrik; // armatur lampu selalu tampil
+  built.gLt1.add(e.lt1, e.armatur.lt1); built.gLt2.add(e.lt2, e.armatur.lt2);
   built.elektrik = e;
   attachWpc();
 }

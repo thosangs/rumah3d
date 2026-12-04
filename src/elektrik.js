@@ -1,5 +1,8 @@
-// Lapisan listrik (tekan E): stop kontak, saklar, box MCB, kWh meter, titik lampu, dan jalur kabel —
-// posisinya dari gambar denah instalasi listrik (lihat src/layout/elektrik.js).
+// Lapisan listrik (tekan E): stop kontak, saklar, box MCB, kWh meter, label ID, dan jalur kabel —
+// posisinya dari gambar denah instalasi listrik (lihat src/layout/elektrik.js). Armatur lampu (downlight dsb.) bagian dari
+// rumah: grup terpisah (armatur.lt1/lt2) yang selalu tampil, tidak ikut tombol E.
+// Anotasi (label ID, jalur kabel, kerucut arah sorot) di layer kamera 1 + userData.anotasi: disembunyikan simulator cahaya
+// (kamera tidak melihat layer 1, path tracer menyembunyikannya) karena tidak ada di rumah sungguhan.
 // Aset: stop kontak & saklar = kotak inbow Panasonic seri baru (1 stop kontak / 1 saklar / 2 saklar per kotak), box MCB, kWh meter,
 //       lampu dinding, kamera CCTV = dibuat di Blender (scripts/blender/build_furniture.py). Tiap kotak diberi label ID (sprite)
 //       yang sama dengan ID di denah 2D (docs/denah-listrik-*.svg) dan daftar kotak (docs/daftar-kotak.md).
@@ -11,6 +14,8 @@ import { PERANGKAT, LAMPU, JALUR } from './layout/elektrik.js';
 
 const RY = { '+z': 0, '+x': Math.PI / 2, '-z': Math.PI, '-x': -Math.PI / 2 };
 const NV = { '+z': [0, 1], '+x': [1, 0], '-z': [0, -1], '-x': [-1, 0] };
+export const LAYER_ANOTASI = 1;
+const anotasi = (o) => { o.layers.set(LAYER_ANOTASI); o.userData.anotasi = true; return o; };
 const MAT = {
   kabel: new THREE.MeshBasicMaterial({ color: 0xff6a00 }),
   data: new THREE.MeshBasicMaterial({ color: 0x1e6fd9 }), // CAT6 CCTV
@@ -33,7 +38,7 @@ function labelSprite(id, merah, lampu = false) {
   }
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true }));
   sp.scale.set(lampu ? 0.15 : 0.12, lampu ? 0.0675 : 0.054, 1); sp.name = 'label-' + id;
-  return sp;
+  return anotasi(sp);
 }
 function tube(a, b, r = 0.006, mat = MAT.kabel) {
   const d = new THREE.Vector3().subVectors(b, a); const len = d.length();
@@ -41,7 +46,7 @@ function tube(a, b, r = 0.006, mat = MAT.kabel) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), mat);
   m.position.copy(a).addScaledVector(d, 0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-  return m;
+  return anotasi(m);
 }
 /** Lampu sorot outdoor di bawah dak/kanopi: trim hitam kecil + lensa menyala. */
 function spotOutdoor() {
@@ -72,7 +77,7 @@ const _berkas = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true
 function berkasKeAtas() {
   const H = 1.6, m = new THREE.Mesh(new THREE.ConeGeometry(0.32, H, 24, 1, true), _berkas);
   m.rotation.x = Math.PI; m.position.y = H / 2 + 0.02; m.name = 'berkas-sorot'; m.raycast = () => {};
-  return m;
+  return anotasi(m);
 }
 /** Titik lampu gantung: roset fitting putih di plafon (armatur lampu gantungnya ada di furnitur, ikut tombol F). */
 function roset() {
@@ -83,8 +88,8 @@ function roset() {
 }
 /** ceilingAt(x, z, lvl) → tinggi plafon/dak di atas titik itu relatif lantai lvl, atau null kalau tidak ada (luar). */
 export function buildElektrik(ceilingAt) {
-  const grp = { lt1: new THREE.Group(), lt2: new THREE.Group() };
-  grp.lt1.name = 'elektrik-lt1'; grp.lt2.name = 'elektrik-lt2';
+  const grp = { lt1: new THREE.Group(), lt2: new THREE.Group(), armatur: { lt1: new THREE.Group(), lt2: new THREE.Group() } };
+  grp.lt1.name = 'elektrik-lt1'; grp.lt2.name = 'elektrik-lt2'; grp.armatur.lt1.name = 'armatur-lt1'; grp.armatur.lt2.name = 'armatur-lt2';
   const plafon = (x, z, lvl) => {
     const c = ceilingAt ? ceilingAt(x, z, lvl) : null;
     if (c != null) return c;
@@ -130,9 +135,9 @@ export function buildElektrik(ceilingAt) {
     // skp: armatur sudah ada di model SKP → tidak digambar dobel (hanya label ID)
     const o = l.skp ? new THREE.Group() : l.j === 'tempel' ? silinder() : l.j === 'gantung' ? roset() : l.j === 'tanam' ? sorotTanam() : l.w === 'out' ? spotOutdoor() : downlight(l.w === 9 ? 0.06 : 0.045);
     o.position.set(l.x, y, l.z); o.name = `lampu-${l.lid || l.w}`; o.userData.lampu = l;
-    if (l.lid) { const sp = labelSprite(l.lid, !!(l.baru || l.rev), true); sp.position.set(0, l.j === 'tempel' ? -0.22 : keAtas ? 0.18 : -0.1, 0); o.add(sp); }
-    if (keAtas) o.add(berkasKeAtas()); // berkas cahaya tipis ke atas: arah sorot terlihat di 3D
-    grp[l.lvl].add(o);
+    grp.armatur[l.lvl].add(o); // armatur selalu tampil; label & berkas ikut lapisan listrik (tombol E)
+    if (l.lid) { const sp = labelSprite(l.lid, !!(l.baru || l.rev), true); sp.position.set(l.x, y + (l.j === 'tempel' ? -0.22 : keAtas ? 0.18 : -0.1), l.z); grp[l.lvl].add(sp); }
+    if (keAtas) { const b = berkasKeAtas(); b.position.add(o.position); grp[l.lvl].add(b); } // berkas cahaya tipis ke atas: arah sorot terlihat di 3D
   }
   // --- jalur kabel ---
   // perangkat terdekat (< 6 cm) di ujung jalur; jalur data hanya mencocokkan kamera/NVR, jalur listrik mengabaikan keduanya
