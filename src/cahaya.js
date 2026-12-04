@@ -31,14 +31,17 @@ const CAT = [
   ['#7d7a74', 'Abu tua'], ['#33373d', 'Charcoal (default atap)'], ['#1f2124', 'Hitam doff'],
 ];
 const FINISH = { doff: 0.92, satin: 0.6, gloss: 0.3 };
-const WB = { mata: 'Seperti mata (adaptasi sebagian)', hp: 'Kamera HP (white balance otomatis)', siang: 'Tanpa adaptasi (WB siang 5500K)' };
+const WB = { mata: 'Seperti mata (adaptasi sebagian)', hp: 'Kamera HP (white balance otomatis)', siang: 'Tanpa adaptasi (white balance siang)' };
+// Warna lampu seperti nama varian di toko: kuning (warm white), natural (di Tokopedia Philips: "Semi Putih"), putih (cool daylight).
+const WARNA_LAMPU = { 3000: 'Kuning', 4000: 'Natural', 6500: 'Putih' };
+const snapWarna = (k) => +Object.keys(WARNA_LAMPU).reduce((a, b) => (Math.abs(b - k) < Math.abs(a - k) ? b : a));
 // Lampu downlight dalam rumah: per titik dari scripts/lampu-terang.mjs (lumen + Kelvin tiap produk), atau manual (watt DED × efikasi).
 const PILIHAN = { sni: 'Rekomendasi SNI (docs/pilihan-lampu.md)', awal: 'Daftar awal pemilik', manual: 'Manual: watt DED × efikasi, satu warna' };
 const SOROT = { lebar: [100, 'Downlight lebar 100°'], sedang: [60, 'Downlight 60°'], spot: [36, 'Spotlight 36°'], sempit: [24, 'Spotlight sempit 24°'] };
 
 const DEFAULT = {
   kota: 'metro', hadap: 115.5, tgl: new Date().toISOString().slice(0, 10), jam: 16,
-  lampu: true, pilihan: 'sni', kDalam: 3000, kGantung: 2700, kLuar: 3000, lmw: 90, sorot: 'lebar',
+  lampu: true, pilihan: 'sni', kDalam: 4000, kGantung: 3000, kLuar: 3000, lmw: 90, sorot: 'lebar',
   cat: { luar: '#e9dfcd', dalam: '#ebebe8', plafon: '#ebebe8', atap: '#33373d' }, finish: 'doff', // dalam & plafon: cat putih bersih (pantulan ±0,8)
   auto: true, ev: 12, komp: 0, wb: 'mata',
 };
@@ -403,6 +406,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       if (s.hadap in ARAH) s.hadap = ARAH[s.hadap];
       if (!KOTA[s.kota]) s.kota = DEFAULT.kota;
       if (!PILIHAN[s.pilihan]) s.pilihan = DEFAULT.pilihan;
+      for (const k of ['kDalam', 'kGantung', 'kLuar']) s[k] = snapWarna(+s[k] || DEFAULT[k]); // tautan lama: nilai bebas → kuning / natural / putih
       return s;
     } catch { return null; }
   }
@@ -420,7 +424,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
     root.id = 'cahaya'; root.hidden = true;
     const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
     const catRow = (key, label) => `<label class="cat">${label}<input type="color" data-cat="${key}" value="${st.cat[key]}" /><input type="text" data-cathex="${key}" value="${st.cat[key]}" maxlength="7" spellcheck="false" /></label>`;
-    const kRow = (key, label) => `<label>${label} <output data-out="${key}"></output><input type="range" min="2200" max="6500" step="100" data-k="${key}" value="${st[key]}" /></label>`;
+    const kRow = (key, label) => `<label>${label} <select data-k="${key}">${opt(WARNA_LAMPU, String(st[key]))}</select></label>`;
     root.innerHTML = `
       <header><b>💡 Simulator cahaya</b><button data-tutup title="Tutup">✕</button></header>
       <section>
@@ -440,7 +444,7 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
         ${kRow('kLuar', 'Lampu luar & taman')}
         <label>Efikasi LED <output data-out="lmw"></output><input type="range" min="50" max="150" step="5" data-f="lmw" value="${st.lmw}" /></label>
         <label>Jenis sorot downlight <select data-f="sorot">${opt(Object.fromEntries(Object.entries(SOROT).map(([k, v]) => [k, v[1]])), st.sorot)}</select></label>
-        <p class="muted">Rekomendasi & daftar awal: lumen dan warna tiap titik sesuai produknya (rekomendasi: natural 4000K, toilet putih 6500K). Manual: watt DED (5 W / 9 W) × efikasi. Efikasi juga dipakai lampu luar. 2700K kuning hangat · 3000K warm white · 4000K natural · 6500K putih kebiruan.</p>
+        <p class="muted">Rekomendasi & daftar awal: lumen dan warna tiap titik sesuai produknya (rekomendasi: natural, toilet putih). Manual: watt DED (5 W / 9 W) × efikasi. Efikasi juga dipakai lampu luar. Kuning = hangat kekuningan · natural = putih netral (di toko: Semi Putih) · putih = putih kebiruan.</p>
       </section>
       <section>
         <h4>🎨 Cat</h4>
@@ -468,7 +472,6 @@ export function initCahaya({ renderer, scene, camera, sun, legacyLights, getGlb 
       $('[data-out="jam"]').textContent = fmtJam(st.jam) + ' ' + ['WIB', 'WITA', 'WIT'][KOTA[st.kota].tz - 7];
       $('[data-out="hadap"]').textContent = `° dari utara (${kompas(+st.hadap)})`;
       $('[data-out="lmw"]').textContent = `${st.lmw} lm/W → 9 W ≈ ${9 * st.lmw} lm`;
-      for (const k of ['kDalam', 'kGantung', 'kLuar']) $(`[data-out="${k}"]`).textContent = `${st[k]} K`;
       $('[data-k="kDalam"]').disabled = st.pilihan !== 'manual';
       $('[data-out="komp"]').textContent = `${st.komp > 0 ? '+' : ''}${st.komp} EV`;
       $('[data-out="ev"]').textContent = st.auto ? '(otomatis)' : st.ev;

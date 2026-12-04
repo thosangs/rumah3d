@@ -90,7 +90,9 @@ function ufRuang(L, W, H, p = PANTUL) {
 }
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 const nf = (n, d = 0) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
-const warnaK = (k) => (k === 4000 ? 'natural 4000K' : 'putih 6500K');
+// Warna lampu pakai nama, bukan Kelvin. Di toko Philips (Tokopedia) varian natural bernama "Semi Putih".
+const WARNA = { 3000: 'kuning', 4000: 'natural', 6500: 'putih' };
+const warnaK = (k) => WARNA[k];
 const wTxt = (w) => `${nf(w, w % 1 ? 1 : 0)} W`;
 
 // Nama ruang untuk lampu: elektrik.js memakai nama DED ("R. makan (sisi tangga)", "Lorong"); jalur x 6,5–8,0 di samping tangga,
@@ -197,7 +199,7 @@ let md = `# Lampu dalam rumah: kebutuhan, SNI, belanja & biaya listrik\n\n`;
 md += `Dibuat oleh \`scripts/lampu-terang.mjs\` dari titik lampu di \`src/layout/elektrik.js\` (${dalam.length} downlight dalam rumah, tanpa lampu gantung). `;
 md += `Produk & harga: toko resmi Philips Lighting Indonesia di Tokopedia, harga promo 03-12-2026 (harga normal 2–3×); lumen dari deskripsi produk. Multipack Meson Ultra Bright isi ${ISI_PAK}. Garansi 3 tahun, IP20. Lumen dan warna tiap titik juga dipakai simulator cahaya 3D (tombol K → Lampu dalam rumah), lewat \`src/layout/lampu-pilihan.js\`.\n\n`;
 md += `| Produk | Watt | Lumen | Lumen per watt | Lubang | Warna tersedia | Harga satuan | Multipack isi ${ISI_PAK} |\n|---|---:|---:|---:|---|---|---:|---:|\n`;
-for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)} | ${nf(p.lm / p.w)} lm/W | D${p.nama.match(/D(\d+)/)[1]} | ${p.K.map((k) => k / 1000 + 'K').join(', ')} | ${rp(p.rp)} | ${p.pak ? rp(p.pak) : '–'} |\n`;
+for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)} | ${nf(p.lm / p.w)} lm/W | D${p.nama.match(/D(\d+)/)[1]} | ${p.K.map((k) => WARNA[k]).join(', ')} | ${rp(p.rp)} | ${p.pak ? rp(p.pak) : '–'} |\n`;
 
 md += `\n## 1. Target SNI dan kebutuhan lumen per ruang\n\n`;
 md += `Acuan: **SNI 6197:2020** Konservasi energi pada sistem pencahayaan, tabel rumah tinggal. Standar ini memberi dua batas sekaligus: **terang minimum** (lux) dan **daya lampu maksimum** (W/m²) supaya tidak boros. `;
@@ -223,7 +225,7 @@ md += `| **Total** | | | ${nf(H.awal.lm)} lm, ${wTxt(H.awal.W)} | ${nf(H.saran.l
 md += `✅ memenuhi, ≈ kurang dari 10 %, ⬇ di bawah target. Rekomendasi SNI dipilih otomatis: per ruang, kombinasi produk termurah yang mencapai lux minimum tanpa melewati batas W/m², dengan lampu terbesar paling banyak 2× lumen lampu terkecil di ruang yang sama (supaya merata). Hanya titik yang sudah ada (plafon sudah terpasang). Lampu yang satu tuts saklar dibuat sama persis supaya tidak belang: L1-13 + L1-15 (selasar sisi tangga lt1), L2-03 + L2-04 + L2-10 (selasar lt2 + depan pintu KTU). Dapur dan selasar sisi tangga terbuka satu sama lain tapi saklarnya terpisah, jadi masing-masing dihitung harus cukup terang sendiri.\n\n`;
 
 md += `## 3. Rekomendasi per titik (memenuhi SNI 6197:2020)\n\n`;
-md += `${H.sni.n} downlight tanam di titik plafon yang sudah ada. Natural 4000K kecuali toilet (putih 6500K): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
+md += `${H.sni.n} downlight tanam di titik plafon yang sudah ada. Natural kecuali toilet (putih): ruang terbuka yang saling terlihat jadi satu warna. Posisi = titik denah listrik (x / z sama dengan label kuning di 3D, tekan E). `;
 md += `"Posisi di ruang" = jarak as lampu ke batas ruang (muka tembok atau tepi bukaan); kiri/kanan dilihat dari jalan, belakang = arah dapur.\n\n`;
 // Batas ruang (muka tembok dalam / tepi bukaan) [x0, x1, z0, z1] untuk menulis posisi titik. Kiri = x kecil (dilihat dari jalan), belakang = z kecil.
 const RECT = {
@@ -251,6 +253,7 @@ for (const lvl of ['lt1', 'lt2']) {
 }
 
 md += `\n## 4. Belanja\n\n`;
+md += `Pilih varian warna di toko: **natural** = varian *Semi Putih*, **putih** = varian *Putih*. Varian *Kuning* tidak dipakai.\n\n`;
 for (const sk of [...SKENARIO].reverse()) {
   const h = H[sk.id];
   md += `**${sk.judul}**: ${h.n} lampu, ${nf(h.W, 1)} W, ${nf(h.lm)} lm, **${rp(h.harga)}**\n\n`;
@@ -302,7 +305,7 @@ md += `Kalau beli merek atau seri lain, pegang **lumen per titik** di tabel 3 (b
 
 md += `## Catatan\n\n`;
 md += `- **Boros atau tidak:** rata-rata ${nf(H.sni.W / luasTot, 1)} W/m², di bawah batas SNI 6197 tiap ruang (4,4–6,8 W/m²). Biaya lampu dalam rumah ±${rp(H.sni.kwhBln * TARIF)} per bulan, kecil dibanding AC atau water heater.\n`;
-md += `- **Warna:** satu ruang terbuka sebaiknya satu suhu warna. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + selasar sisi tangga saling terlihat; lampu 6500K di tengah lampu 4000K terlihat belang. Toilet berpintu, jadi 6500K di toilet aman.\n`;
+md += `- **Warna:** satu ruang terbuka sebaiknya satu warna lampu. R. keluarga lt1, r. keluarga lt2 + selasar + void tangga, dan dapur + selasar sisi tangga saling terlihat; lampu putih di tengah lampu natural terlihat belang. Toilet berpintu, jadi lampu putih di toilet aman.\n`;
 {
   const r = H.sni.zona.find((q) => q.z.nama.startsWith('Dapur')), rs = H.sni.zona.find((q) => q.z.nama === 'Selasar sisi tangga');
   const pk = (id) => P[SNI.pilih(semua.find((t) => t.id === id))[0]], a = pk('L1-11'), sel = pk('L1-13');
