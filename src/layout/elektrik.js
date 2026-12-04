@@ -112,17 +112,17 @@ export const PERANGKAT = [
 // skp: true = armaturnya sudah ada di model SKP di titik itu (3D tidak menggambar dobel). rev = posisi/jenis diubah dari DED,
 // baru = tidak ada di DED. Lampu dinding outdoor ada di PERANGKAT (t: 'sconce').
 export const LAMPU = [
-  // ---------------- lantai 1, dalam rumah (DED lembar 26; plafon gypsum 3,60 m) ----------------
-  { lvl: 'lt1', x: 4.76, z: 5.24, w: 9, h: 3.60, r: 'dapur' },
-  { lvl: 'lt1', x: 7.09, z: 5.24, w: 5, h: 3.60, r: 'r. makan sisi tangga' },
-  { lvl: 'lt1', x: 3.87, z: 7.74, w: 5, h: 3.60, r: 'toilet' },
-  { lvl: 'lt1', x: 7.09, z: 7.74, w: 5, h: 3.60, ruang: 'Lorong', r: 'lorong' },
-  { lvl: 'lt1', x: 7.09, z: 8.98, w: 5, h: 3.60, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.42, z: 8.98, w: 5, h: 3.35, r: 'r. keluarga, plafon turun dekat tangga' },
-  { lvl: 'lt1', x: 4.76, z: 10.22, w: 9, h: 3.60, r: 'KT1' },
-  { lvl: 'lt1', x: 7.09, z: 10.94, w: 5, h: 3.60, r: 'r. keluarga' },
-  { lvl: 'lt1', x: 8.26, z: 10.94, w: 9, h: 3.60, zUrut: 11.2, rev: true, r: 'r. keluarga tengah: downlight 9 W DED (lampu gantung cincin dibatalkan 03-12-2026; ID tetap L1-21)' },
-  { lvl: 'lt1', x: 9.44, z: 10.94, w: 5, h: 3.60, r: 'r. keluarga' },
-  { lvl: 'lt1', x: 7.09, z: 12.94, w: 5, h: 3.60, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.44, z: 12.94, w: 5, h: 3.60, r: 'r. keluarga' },
+  // ---------------- lantai 1, dalam rumah (DED lembar 26). h = plafon 3,40 m dari lantai (ukuran lapangan 04-12-2026; model SKP 3,60 = bawah dak) ----------------
+  { lvl: 'lt1', x: 4.76, z: 5.24, w: 9, h: 3.40, r: 'dapur' },
+  { lvl: 'lt1', x: 7.09, z: 5.24, w: 5, h: 3.40, r: 'r. makan sisi tangga' },
+  { lvl: 'lt1', x: 3.87, z: 7.74, w: 5, h: 3.40, r: 'toilet' },
+  { lvl: 'lt1', x: 7.09, z: 7.74, w: 5, h: 3.40, ruang: 'Lorong', r: 'lorong' },
+  { lvl: 'lt1', x: 7.09, z: 8.98, w: 5, h: 3.40, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.42, z: 8.98, w: 5, h: 3.35, r: 'r. keluarga, plafon turun dekat tangga' },
+  { lvl: 'lt1', x: 4.76, z: 10.22, w: 9, h: 3.40, r: 'KT1' },
+  { lvl: 'lt1', x: 7.09, z: 10.94, w: 5, h: 3.40, r: 'r. keluarga' },
+  { lvl: 'lt1', x: 8.26, z: 10.94, w: 9, h: 3.40, zUrut: 11.2, rev: true, r: 'r. keluarga tengah: downlight 9 W DED (lampu gantung cincin dibatalkan 03-12-2026; ID tetap L1-21)' },
+  { lvl: 'lt1', x: 9.44, z: 10.94, w: 5, h: 3.40, r: 'r. keluarga' },
+  { lvl: 'lt1', x: 7.09, z: 12.94, w: 5, h: 3.40, r: 'r. keluarga' }, { lvl: 'lt1', x: 9.44, z: 12.94, w: 5, h: 3.40, r: 'r. keluarga' },
   // ---------------- lantai 1, luar ----------------
   { lvl: 'lt1', x: 8.19, z: 2.72, w: 9, h: 3.45, skp: true, rev: true, r: 'teras belakang (DED 8,30 / 2,74; armatur SKP 11 cm dari titik DED → dipakai posisi SKP)' },
   { lvl: 'lt1', x: 4.69, z: 12.83, w: 9, h: 3.15, skp: true, rev: true, r: 'teras depan, plafon bawah dak lt2 (DED 4,75 / 12,72; posisi SKP)' },
@@ -136,15 +136,15 @@ export const LAMPU = [
   { lvl: 'lt1', x: 9.72, z: 18.70, w: 5, j: 'tanam', h: -0.45, hKet: 'rata paving, 15 cm dari tembok (sorot ke atas)', baru: true, akhir: true, ruang: 'Carport', r: 'carport sisi gerbang, lampu sorot tanam lantai di kaki tembok batas kanan 0,75 m dari gerbang, menyorot tembok ke atas: pasangan lampu sorot dinding tekstur di sisi pintu pagar (tidak ada di DED/SKP; tambahan 09-10-2026). Wajib tipe tanam IP67 tahan dilindas mobil (drive-over). Grup lampu carport' },
   { lvl: 'lt1', x: 2.22, z: 19.23, w: 5, h: 1.64, hKet: '2,00 dari trotoar (plafon kanopi pintu pagar)', skp: true, baru: true, r: 'sisi jalan, di plafon kanopi pintu pagar pejalan kaki (hanya di SKP; dipertahankan: menerangi pintu pagar, bel & nomor rumah). 2,0 m dari trotoar' },
   { lvl: 'lt1', x: 6.45, z: 1.50, w: 5, j: 'uplight', h: -0.10, hKet: 'kepala lampu 0,17 di atas kerikil (sorot ke atas)', skp: true, baru: true, akhir: true, ruang: 'R. jemur', r: 'lampu sorot taman bertiang pendek (spike) di bak kerikil kaki dinding roster, menyorot roster ke atas (hanya di SKP; sempat salah kuanggap penutup floor drain). Dipertahankan sebagai aksen roster. Pakai tipe IP65, kabel outdoor dari grup lampu jemur lewat kolom roster lalu di bawah kerikil' },
-  // ---------------- lantai 2, dalam rumah (DED lembar 27; plafon 3,40 m, sisi kanan x ≥ 8,6 turun 3,05 m) ----------------
-  { lvl: 'lt2', x: 4.76, z: 5.24, w: 9, h: 3.40, r: 'KT2' },
-  { lvl: 'lt2', x: 7.09, z: 4.99, w: 5, h: 3.40, r: 'selasar' }, { lvl: 'lt2', x: 9.42, z: 4.99, w: 9, h: 3.05, ruang: 'Void tangga', r: 'void tangga' },
-  { lvl: 'lt2', x: 7.09, z: 6.98, w: 5, h: 3.40, r: 'selasar' }, { lvl: 'lt2', x: 9.42, z: 6.98, w: 9, h: 3.05, ruang: 'Void tangga', r: 'void tangga' },
-  { lvl: 'lt2', x: 3.87, z: 7.74, w: 5, h: 3.40, r: 'toilet kiri (KTU)' }, { lvl: 'lt2', x: 5.66, z: 7.74, w: 5, h: 3.40, r: 'toilet kanan' },
-  { lvl: 'lt2', x: 7.09, z: 8.98, w: 5, h: 3.40, r: 'r. keluarga lt2 (depan pintu KTU)' }, { lvl: 'lt2', x: 9.42, z: 8.98, w: 5, h: 3.05, r: 'r. keluarga lt2' },
-  { lvl: 'lt2', x: 4.76, z: 10.22, w: 9, h: 3.40, r: 'KT utama' },
-  { lvl: 'lt2', x: 7.09, z: 10.94, w: 5, h: 3.40, r: 'r. keluarga lt2' }, { lvl: 'lt2', x: 8.26, z: 10.94, w: 9, h: 3.40, r: 'r. keluarga lt2 tengah' }, { lvl: 'lt2', x: 9.44, z: 10.94, w: 5, h: 3.05, r: 'r. keluarga lt2' },
-  { lvl: 'lt2', x: 7.09, z: 12.94, w: 5, h: 3.40, r: 'r. keluarga lt2' }, { lvl: 'lt2', x: 9.44, z: 12.94, w: 5, h: 3.05, r: 'r. keluarga lt2' },
+  // ---------------- lantai 2, dalam rumah (DED lembar 27). h = plafon 3,05 m dari lantai, rata (ukuran lapangan 04-12-2026; model SKP 3,40 / 3,05) ----------------
+  { lvl: 'lt2', x: 4.76, z: 5.24, w: 9, h: 3.05, r: 'KT2' },
+  { lvl: 'lt2', x: 7.09, z: 4.99, w: 5, h: 3.05, r: 'selasar' }, { lvl: 'lt2', x: 9.42, z: 4.99, w: 9, h: 3.05, ruang: 'Void tangga', r: 'void tangga' },
+  { lvl: 'lt2', x: 7.09, z: 6.98, w: 5, h: 3.05, r: 'selasar' }, { lvl: 'lt2', x: 9.42, z: 6.98, w: 9, h: 3.05, ruang: 'Void tangga', r: 'void tangga' },
+  { lvl: 'lt2', x: 3.87, z: 7.74, w: 5, h: 3.05, r: 'toilet kiri (KTU)' }, { lvl: 'lt2', x: 5.66, z: 7.74, w: 5, h: 3.05, r: 'toilet kanan' },
+  { lvl: 'lt2', x: 7.09, z: 8.98, w: 5, h: 3.05, r: 'r. keluarga lt2 (depan pintu KTU)' }, { lvl: 'lt2', x: 9.42, z: 8.98, w: 5, h: 3.05, r: 'r. keluarga lt2' },
+  { lvl: 'lt2', x: 4.76, z: 10.22, w: 9, h: 3.05, r: 'KT utama' },
+  { lvl: 'lt2', x: 7.09, z: 10.94, w: 5, h: 3.05, r: 'r. keluarga lt2' }, { lvl: 'lt2', x: 8.26, z: 10.94, w: 9, h: 3.05, r: 'r. keluarga lt2 tengah' }, { lvl: 'lt2', x: 9.44, z: 10.94, w: 5, h: 3.05, r: 'r. keluarga lt2' },
+  { lvl: 'lt2', x: 7.09, z: 12.94, w: 5, h: 3.05, r: 'r. keluarga lt2' }, { lvl: 'lt2', x: 9.44, z: 12.94, w: 5, h: 3.05, r: 'r. keluarga lt2' },
   // ---------------- lantai 2, balkon (plafon bawah atap 2,40 m) ----------------
   { lvl: 'lt2', x: 8.19, z: 2.72, w: 9, h: 2.40, skp: true, rev: true, r: 'balkon belakang (DED 8,30 / 2,74; posisi SKP)' },
   { lvl: 'lt2', x: 2.14, z: 9.58, w: 9, h: 2.40, skp: true, rev: true, r: 'balkon samping (DED 2,24 / 9,48; posisi SKP)' },

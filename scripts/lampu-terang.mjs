@@ -103,7 +103,7 @@ const GRUP = { 'L1-13': 'tuts selasar lt1', 'L1-15': 'tuts selasar lt1', 'L2-03'
 const zonaTitik = (z, list) => list.filter((t) => t.lvl === z.lvl && z.ruang.includes(t.ruang));
 function geo(z, ls) {
   const L = z.x[1] - z.x[0], W = z.z[1] - z.z[0], A = L * W;
-  const h = ls.reduce((s, t) => s + t.h, 0) / ls.length;
+  const hs = ls.map((t) => t.h).sort((a, b) => a - b), h = hs[Math.floor(hs.length / 2)]; // median: satu titik di bawah tangga (L1-18) tidak menggeser tinggi plafon ruang
   const k = A / ((h - BIDANG) * (L + W));
   const H = h - BIDANG;
   return { A, h, k, u: ufRuang(L, W, H), u0: ufRuang(L, W, H, PANTUL_TABEL), f: (ufRuang(L, W, H) * MF) / A }; // f = lux per lumen
@@ -202,7 +202,8 @@ for (const p of Object.values(P)) md += `| ${p.nama} | ${wTxt(p.w)} | ${nf(p.lm)
 md += `\n## 1. Target SNI dan kebutuhan lumen per ruang\n\n`;
 md += `Acuan: **SNI 6197:2020** Konservasi energi pada sistem pencahayaan, tabel rumah tinggal. Standar ini memberi dua batas sekaligus: **terang minimum** (lux) dan **daya lampu maksimum** (W/m²) supaya tidak boros. `;
 md += `Angkanya lebih rendah dari SNI 03-6575-2001 yang lama (kamar 120–250, dapur & kamar mandi 250), yang dulu dipakai di hitungan pertama. Selasar/lorong ikut baris tangga. `;
-md += `Dapur 250 lux berlaku di meja kerja dapur, bukan rata-rata ruang: di plafon 3,6 m, 250 lux rata-rata butuh ±6 downlight 13 W dan melewati batas W/m², jadi caranya lampu kabinet di atas meja kerja + downlight umum untuk ruang makan (100 lux).\n\n`;
+const zDapur = ZONA.find((z) => z.ruang.includes('Dapur')), gDapur = geo(zDapur, zonaTitik(zDapur, semua));
+md += `Dapur 250 lux berlaku di meja kerja dapur, bukan rata-rata ruang: di plafon ${nf(gDapur.h, 1)} m, 250 lux rata-rata butuh ±${Math.ceil(250 / (gDapur.f * P.m13.lm))} downlight 13 W dan melewati batas W/m², jadi caranya lampu kabinet di atas meja kerja + downlight umum untuk ruang makan (100 lux).\n\n`;
 md += `Cara hitung: metode lumen, lux = Σ lumen × UF × ${MF} / luas lantai, di bidang kerja ${BIDANG} m. UF dari indeks ruang k = luas / ((tinggi plafon − ${BIDANG}) × (panjang + lebar)). Plafon rumah ini tinggi dan ruangnya kecil (k < 1), jadi sebagian besar cahaya jatuh ke dinding dulu. Angka ini perkiraan rata-rata, bukan simulasi titik.\n\n`;
 md += `**Pantulan:** plafon dan tembok cat putih bersih, jadi cahaya yang kena dinding sebagian besar dipantulkan lagi ke bawah. Dipakai pantulan plafon ${nf(PANTUL.c, 1)}, dinding ${nf(PANTUL.w, 1)} (cat putih baru ±0,8–0,85, dikurangi pintu, jendela, lemari, kabinet), lantai + perabot ${nf(PANTUL.f, 1)}. Tabel UF baku untuk ${nf(PANTUL_TABEL.c, 1)} / ${nf(PANTUL_TABEL.w, 1)} / ${nf(PANTUL_TABEL.f, 1)} (dinding warna sedang) dikoreksi dengan model pantulan antar-permukaan (plafon, dinding, bidang kerja; metode flux transfer). Hasilnya lumen yang dibutuhkan ${nf(Math.min(...H.sni.zona.map((r) => (1 - r.u0 / r.u) * 100)))}–${nf(Math.max(...H.sni.zona.map((r) => (1 - r.u0 / r.u) * 100)))} % lebih kecil daripada ruang berdinding warna sedang (kolom terakhir). Kalau nanti dinding dicat gelap atau tertutup banyak lemari kayu gelap, kebutuhan kembali ke kolom itu.\n\n`;
 md += `| Ruang | Fungsi SNI | Luas | Plafon | Target lux | Lumen dibutuhkan | Batas daya | Titik | Lumen per titik | (SNI lama) | (lumen dibutuhkan, dinding warna sedang) |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n`;
@@ -284,7 +285,7 @@ md += `| Harga beli lampu | ${ids.map((i) => rp(H[i].harga)).join(' | ')} |\n\n`
 md += `## 6. Lumen atau watt?\n\n`;
 md += `Terang ditentukan **lumen**, bukan watt. Lux di SNI = lumen yang sampai ke bidang kerja dibagi luas lantai, jadi semua hitungan di atas memakai lumen dari deskripsi produk. Watt hanya dipakai untuk dua hal: batas daya SNI (W/m²) dan tagihan listrik. `;
 md += `Lumen per watt (efikasi) menunjukkan seberapa irit lampunya: Meson Ultra Bright ${nf(Math.min(...['m55', 'm9', 'm13', 'm17', 'm24'].map((k) => P[k].lm / P[k].w)))}–${nf(Math.max(...['m55', 'm9', 'm13', 'm17', 'm24'].map((k) => P[k].lm / P[k].w)))} lm/W, Eridani ${nf(Math.min(...['e4', 'e7', 'e10'].map((k) => P[k].lm / P[k].w)))}–${nf(Math.max(...['e4', 'e7', 'e10'].map((k) => P[k].lm / P[k].w)))} lm/W (keduanya Philips; Eridani seri murah). `;
-md += `Watt rekomendasi tetap naik karena plafon 3,0–3,6 m dan ruangnya kecil: hanya ${nf(Math.min(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)}–${nf(Math.max(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)} % lumen lampu yang sampai ke bidang kerja (UF), sisanya kena dinding dulu.\n\n`;
+md += `Watt rekomendasi tetap naik karena plafon ${nf(Math.min(...H.sni.zona.map((r) => r.h)), 2)}–${nf(Math.max(...H.sni.zona.map((r) => r.h)), 2)} m dan ruangnya kecil: hanya ${nf(Math.min(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)}–${nf(Math.max(...H.sni.zona.map((r) => r.f * r.A / MF)) * 100)} % lumen lampu yang sampai ke bidang kerja (UF), sisanya kena dinding dulu.\n\n`;
 md += `Kalau dipilih kombinasi dengan watt sekecil mungkin (lebih banyak Meson yang lumen per wattnya tinggi) dan tetap memenuhi SNI:\n\n`;
 md += `| | Rekomendasi (termurah) | Watt sekecil mungkin |\n|---|---:|---:|\n`;
 md += `| Total lumen | ${nf(H.sni.lm)} lm | ${nf(H.hemat.lm)} lm |\n`;
