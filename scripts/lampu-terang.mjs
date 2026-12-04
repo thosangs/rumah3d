@@ -331,85 +331,160 @@ writeFileSync(new URL('../src/layout/lampu-pilihan.js', import.meta.url),
   `// Dibuat oleh scripts/lampu-terang.mjs (jangan diedit manual). Lampu tiap titik downlight dalam rumah:\n` +
   `// sni = rekomendasi docs/pilihan-lampu.md, awal = daftar awal pemilik. lm = lumen, K = suhu warna.\n` +
   `export const PILIHAN_LAMPU = {\n${Object.entries(ekspor).map(([k, o]) => `  ${k}: {\n${blok(o)}\n  },`).join('\n')}\n};\n`);
-// ---- Daftar belanja siap cetak (rekomendasi): docs/belanja-lampu.html → docs/belanja-lampu.pdf (Chrome headless) ----
-{
-  const VARIAN = { 3000: 'Kuning 3000K', 4000: 'Semi Putih 4000K', 6500: 'Putih 6500K' }; // nama varian di toko Philips (Tokopedia)
-  // Letak tiap titik dengan kata sehari-hari (kiri/kanan dilihat dari jalan, belakang = arah dapur); jarak tepat dari posisi().
-  const LETAK = {
-    'L1-11': 'tengah ruang', 'L1-13': 'dekat pintu belakang', 'L1-14': 'tengah', 'L1-15': 'dekat pintu masuk r. keluarga', 'L1-16': 'tengah ruang',
-    'L1-17': 'belakang kiri', 'L1-18': 'belakang kanan (dekat tangga)', 'L1-19': 'tengah kiri', 'L1-20': 'tengah kanan', 'L1-21': 'tengah ruang',
-    'L1-22': 'depan kiri', 'L1-23': 'depan kanan',
-    'L2-02': 'tengah ruang', 'L2-03': 'sisi belakang', 'L2-04': 'sisi depan', 'L2-05': 'di atas tangga, sisi belakang', 'L2-06': 'di atas tangga, sisi depan',
-    'L2-07': 'tengah', 'L2-08': 'tengah', 'L2-09': 'tengah ruang', 'L2-10': 'belakang kiri (depan pintu KTU)', 'L2-11': 'belakang kanan',
-    'L2-12': 'tengah kiri', 'L2-13': 'tengah ruang', 'L2-14': 'tengah kanan', 'L2-15': 'depan kiri', 'L2-16': 'depan kanan',
-  };
-  // Rekomendasi 03-12-2026 (sebelum tinggi plafon dikoreksi) memakai lubang D125 di titik ini.
-  const LUBANG_LAMA = { D125: ['L2-03', 'L2-04', 'L2-05', 'L2-06', 'L2-10', 'L2-13'] };
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const lubang = (p) => 'D' + P[p].nama.match(/D(\d+)/)[1];
-  const namaRuang = (t) => (/lt2/.test(t.ruang) ? t.ruang : `${t.ruang} ${t.lvl}`);
-  const h = H.sni;
+// ---- Daftar belanja siap cetak (Chrome headless → PDF) ----
+// docs/belanja-lampu.pdf = rekomendasi (Opsi A: natural, toilet putih).
+// docs/belanja-lampu-opsi-c.pdf = Opsi C (rencana 04-12-2026): produk sama, warna kamar natural, toilet putih, sisa lt1 putih,
+// sisa lt2 natural; + halaman denah warna per titik untuk tukang & render 3D (docs/render-opsi-c/, dari scripts/shot.mjs).
+const VARIAN = { 3000: 'Kuning 3000K', 4000: 'Semi Putih 4000K', 6500: 'Putih 6500K' }; // nama varian di toko Philips (Tokopedia)
+// Letak tiap titik dengan kata sehari-hari (kiri/kanan dilihat dari jalan, belakang = arah dapur); jarak tepat dari posisi().
+const LETAK = {
+  'L1-11': 'tengah ruang', 'L1-13': 'dekat pintu belakang', 'L1-14': 'tengah', 'L1-15': 'dekat pintu masuk r. keluarga', 'L1-16': 'tengah ruang',
+  'L1-17': 'belakang kiri', 'L1-18': 'belakang kanan (dekat tangga)', 'L1-19': 'tengah kiri', 'L1-20': 'tengah kanan', 'L1-21': 'tengah ruang',
+  'L1-22': 'depan kiri', 'L1-23': 'depan kanan',
+  'L2-02': 'tengah ruang', 'L2-03': 'sisi belakang', 'L2-04': 'sisi depan', 'L2-05': 'di atas tangga, sisi belakang', 'L2-06': 'di atas tangga, sisi depan',
+  'L2-07': 'tengah', 'L2-08': 'tengah', 'L2-09': 'tengah ruang', 'L2-10': 'belakang kiri (depan pintu KTU)', 'L2-11': 'belakang kanan',
+  'L2-12': 'tengah kiri', 'L2-13': 'tengah ruang', 'L2-14': 'tengah kanan', 'L2-15': 'depan kiri', 'L2-16': 'depan kanan',
+};
+// Rekomendasi 03-12-2026 (sebelum tinggi plafon dikoreksi) memakai lubang D125 di titik ini.
+const LUBANG_LAMA = { D125: ['L2-03', 'L2-04', 'L2-05', 'L2-06', 'L2-10', 'L2-13'] };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const lubang = (p) => 'D' + P[p].nama.match(/D(\d+)/)[1];
+const namaRuang = (t) => (/lt2/.test(t.ruang) ? t.ruang : `${t.ruang} ${t.lvl}`);
+const CSS = `@page { size: A4 landscape; margin: 10mm 12mm; }
+* { box-sizing: border-box; }
+body { font: 9.5pt/1.35 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 2pt; } h2 { font-size: 13pt; margin: 0 0 2pt; } .sub { color: #555; margin: 0 0 8pt; }
+.ringkas { display: flex; gap: 18pt; margin: 0 0 8pt; font-size: 10pt; } .ringkas b { font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 8.5pt; color: #555; border-bottom: 1.5pt solid #1d1d1f; padding: 4pt 5pt; }
+td { vertical-align: top; padding: 3pt 5pt; border-bottom: 0.5pt solid #ddd; }
+tr.mulai td { border-top: 1pt solid #888; }
+td.no { font-weight: 700; } td.rp { text-align: right; white-space: nowrap; font-weight: 600; } td.ruang { white-space: nowrap; font-weight: 600; }
+td.var, td.beli { white-space: nowrap; } tr { break-inside: avoid; }
+col.c-no { width: 3%; } col.c-produk { width: 17%; } col.c-var { width: 11%; } col.c-beli { width: 9%; } col.c-rp { width: 9%; } col.c-ruang { width: 15%; } td.var.putih { color: #0b5cad; font-weight: 600; } td.var.natural { color: #9a5b00; font-weight: 600; }
+.d { color: #777; font-size: 8pt; } td div + div { margin-top: 1.5pt; }
+tr.total td { border-top: 1.5pt solid #1d1d1f; border-bottom: none; font-weight: 700; font-size: 10.5pt; }
+ul { margin: 10pt 0 0; padding-left: 14pt; } li { margin: 0 0 3pt; }
+.kaki { color: #888; font-size: 7.5pt; margin-top: 8pt; }
+.hal { break-before: page; }
+.denah { display: flex; gap: 8mm; justify-content: center; } .denah svg { height: 158mm; width: auto; }
+.legenda { display: flex; gap: 16pt; align-items: center; margin: 0 0 6pt; } .sw { display: inline-block; width: 11pt; height: 11pt; border-radius: 50%; vertical-align: -2pt; margin-right: 4pt; border: 1.2pt solid; }
+.render { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; max-width: 232mm; margin: 0 auto; } .render figure { margin: 0; } .render img { width: 100%; display: block; border-radius: 2pt; }
+.render figcaption { font-size: 8.5pt; color: #444; margin-top: 2pt; }`;
+const WARNA_DENAH = { 6500: { isi: '#e3efff', garis: '#2f6fc0', ruang: '#f1f7ff' }, 4000: { isi: '#ffe6bf', garis: '#c27a12', ruang: '#fff7ea' } };
+// Denah skematik satu lantai: ruang (ZONA) diwarnai menurut warna lampunya, titik lampu + ID + watt. Satuan viewBox = cm denah.
+// Depan (jalan) di bawah, belakang (dapur) di atas, kiri/kanan seperti dilihat dari jalan (x kecil = kiri).
+function denahSvg(sk, lvl) {
+  const c = (v) => Math.round(v * 100);
+  const x0 = 3.061, x1 = 9.88, z0 = 3.56, z1 = 13.441;
+  let g = '';
+  for (const z of ZONA.filter((q) => q.lvl === lvl)) {
+    const ls = zonaTitik(z, sk.titik), K = ls.length ? sk.pilih(ls[0])[1] : null, w = K ? WARNA_DENAH[K] : null;
+    const zx0 = Math.max(z.x[0], x0), zx1 = Math.min(z.x[1], x1);
+    g += `<rect x="${c(zx0)}" y="${c(z.z[0])}" width="${c(zx1 - zx0)}" height="${c(z.z[1] - z.z[0])}" fill="${w ? w.ruang : '#fff'}" stroke="#9a9a9a" stroke-width="2"/>`;
+    g += `<text x="${c(zx0) + 10}" y="${c(z.z[0]) + 28}" font-size="23" font-weight="700" fill="#333">${esc(z.nama.replace('Toilet kiri (KTU)', 'Toilet KTU').replace(' + meja makan', ' + makan').replace('Selasar sisi tangga', 'Selasar'))}</text>`;
+  }
+  if (lvl === 'lt1') g += `<rect x="800" y="357" width="${988 - 800}" height="${842 - 357}" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="10 7"/><text x="894" y="600" font-size="20" fill="#777" text-anchor="middle">tangga</text>`;
+  if (lvl === 'lt2') g += `<rect x="843" y="357" width="${988 - 843}" height="${842 - 357}" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="10 7"/><text x="853" y="${842 - 14}" font-size="18" fill="#777">void tangga</text>`;
+  g += `<rect x="${c(x0)}" y="${c(z0)}" width="${c(x1 - x0)}" height="${c(z1 - z0)}" fill="none" stroke="#1d1d1f" stroke-width="5"/>`;
+  for (const t of sk.titik.filter((q) => q.lvl === lvl)) {
+    // label di bawah titik, rata tengah (titik berjarak ≥ ±1 m); baris depan (dekat tembok depan) di atas titik
+    const [p, K] = sk.pilih(t), w = WARNA_DENAH[K], dy = t.z > 12.7 ? -82 : 0;
+    g += `<circle cx="${c(t.x)}" cy="${c(t.z)}" r="15" fill="${w.isi}" stroke="${w.garis}" stroke-width="5"/>`;
+    g += `<text x="${c(t.x)}" y="${c(t.z) + 40 + dy}" font-size="19" font-weight="700" text-anchor="middle" fill="#1d1d1f">${t.id}</text>`;
+    g += `<text x="${c(t.x)}" y="${c(t.z) + 59 + dy}" font-size="16" text-anchor="middle" fill="${w.garis}">${wTxt(P[p].w)} ${K === 6500 ? 'putih' : 'natural'}</text>`;
+  }
+  const cx = c((x0 + x1) / 2);
+  g += `<text x="${cx}" y="${c(z0) - 16}" font-size="21" text-anchor="middle" fill="#555">belakang (dapur)</text>`;
+  g += `<text x="${cx}" y="${c(z1) + 34}" font-size="21" text-anchor="middle" fill="#555">depan (jalan)</text>`;
+  g += `<text x="${cx}" y="${c(z0) - 50}" font-size="30" font-weight="700" text-anchor="middle">Lantai ${lvl.slice(2)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c(x0) - 40} ${c(z0) - 90} ${c(x1 - x0) + 80} ${c(z1 - z0) + 140}" font-family="-apple-system, Helvetica Neue, Arial, sans-serif">${g}</svg>`;
+}
+const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function cetak(nama, sk, { judul, warnaTxt, catatanAwal = [], tambahan = '' }) {
+  const h = hitung(sk);
   let baris = '';
   h.belanja.forEach((b, i) => {
     const g = {};
-    for (const id of b.ids) { const t = SNI.titik.find((q) => q.id === id); (g[namaRuang(t)] ||= []).push(t); }
+    for (const id of b.ids) { const t = sk.titik.find((q) => q.id === id); (g[namaRuang(t)] ||= []).push(t); }
     const grup = Object.entries(g);
     const cadangan = +(b.cara.match(/\+(\d+) cadangan/)?.[1] || 0);
     if (cadangan) grup.push(['Cadangan', null]);
     grup.forEach(([ruang, ts], k) => {
       const awal = k === 0 ? `<td rowspan="${grup.length}" class="no">${i + 1}</td><td rowspan="${grup.length}"><b>${esc(P[b.p].nama)}</b><div class="d">lubang ${lubang(b.p)} · ${nf(P[b.p].lm)} lm</div></td>`
-        + `<td rowspan="${grup.length}" class="var${b.K === 6500 ? ' putih' : ''}">${VARIAN[b.K]}</td><td rowspan="${grup.length}" class="beli">${esc(b.cara.replace(/ \(\+\d+ cadangan\)/, ''))}</td>`
+        + `<td rowspan="${grup.length}" class="var${b.K === 6500 ? ' putih' : ' natural'}">${VARIAN[b.K]}</td><td rowspan="${grup.length}" class="beli">${esc(b.cara.replace(/ \(\+\d+ cadangan\)/, ''))}</td>`
         + `<td rowspan="${grup.length}" class="rp">${rp(b.harga)}</td>` : '';
       const isi = ts ? ts.map((t) => { const jarak = posisi(t); return `<div><b>${t.id}</b> ${esc(LETAK[t.id] || jarak)}${LETAK[t.id] && !/^tengah ruang$/.test(jarak) ? ` <span class="d">· ${esc(jarak)}</span>` : ''}</div>`; }).join('') : `<div class="d">sisa ${cadangan} buah</div>`;
       baris += `<tr class="${k === 0 ? 'mulai' : ''}">${awal}<td class="ruang">${esc(ruang)}${ts && ts.length > 1 ? ` <span class="d">(${ts.length})</span>` : ''}</td><td>${isi}</td></tr>\n`;
     });
   });
   const jmlLubang = {};
-  for (const t of SNI.titik) { const d = lubang(SNI.pilih(t)[0]); jmlLubang[d] = (jmlLubang[d] || 0) + 1; }
+  for (const t of sk.titik) { const d = lubang(sk.pilih(t)[0]); jmlLubang[d] = (jmlLubang[d] || 0) + 1; }
   const lubangTxt = Object.entries(jmlLubang).sort((a, b) => b[0].slice(1) - a[0].slice(1)).map(([d, n]) => `${d} ×${n}`).join(', ');
-  const beda = Object.entries(LUBANG_LAMA).flatMap(([d, ids]) => ids.filter((id) => lubang(SNI.pilih(SNI.titik.find((t) => t.id === id))[0]) !== d).map((id) => [id, d]));
-  // pengganti untuk lubang lama: produk satuan (bukan multipack) berlubang sama, ada varian natural
-  const g125 = beda.length ? Object.values(P).find((q) => 'D' + q.nama.match(/D(\d+)/)[1] === beda[0][1] && q.K.includes(4000) && !q.pak) : null;
+  const titikId = (id) => sk.titik.find((t) => t.id === id);
+  const beda = Object.entries(LUBANG_LAMA).flatMap(([d, ids]) => ids.filter((id) => lubang(sk.pilih(titikId(id))[0]) !== d).map((id) => [id, d]));
+  // pengganti untuk lubang lama: produk satuan (bukan multipack) berlubang sama, ada varian warna titik itu
+  const Kbeda = beda.length ? sk.pilih(titikId(beda[0][0]))[1] : null;
+  const g125 = beda.length ? Object.values(P).find((q) => 'D' + q.nama.match(/D(\d+)/)[1] === beda[0][1] && q.K.includes(Kbeda) && !q.pak) : null;
   const catatan = [
-    `Pilih varian <b>Semi Putih 4000K</b> (natural) untuk semua ruang dan <b>Putih 6500K</b> untuk toilet. Jangan pilih varian <b>Kuning 3000K</b>.`,
+    ...catatanAwal,
     `Ukuran lubang plafon: ${lubangTxt}. Lubang yang sudah terlanjur dipotong bisa diperbesar, tidak bisa diperkecil.`,
-    beda.length ? `<b>Cek sebelum checkout:</b> kalau lubang di ${beda.map(([id]) => id).join(', ')} sudah terlanjur dipotong ${beda[0][1]}, lampu ${lubang(SNI.pilih(SNI.titik.find((t) => t.id === beda[0][0]))[0])} tidak pas → titik itu ganti <b>${esc(g125.nama)} Semi Putih 4000K</b> (${rp(g125.rp)}/buah).` : '',
+    beda.length && g125 ? `<b>Cek sebelum checkout:</b> kalau lubang di ${beda.map(([id]) => id).join(', ')} sudah terlanjur dipotong ${beda[0][1]}, lampu ${lubang(sk.pilih(titikId(beda[0][0]))[0])} tidak pas → titik itu ganti <b>${esc(g125.nama)} ${VARIAN[Kbeda]}</b> (${rp(g125.rp)}/buah).` : '',
     `Harga promo toko resmi Philips Lighting Indonesia (Tokopedia) 03-12-2026; cek lagi saat checkout. Belum termasuk lampu kerja dapur (LED strip bawah kabinet).`,
   ].filter(Boolean);
-  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Belanja lampu interior</title><style>
-@page { size: A4 landscape; margin: 10mm 12mm; }
-* { box-sizing: border-box; }
-body { font: 9.5pt/1.35 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
-h1 { font-size: 16pt; margin: 0 0 2pt; } .sub { color: #555; margin: 0 0 8pt; }
-.ringkas { display: flex; gap: 18pt; margin: 0 0 8pt; font-size: 10pt; } .ringkas b { font-size: 13pt; }
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 8.5pt; color: #555; border-bottom: 1.5pt solid #1d1d1f; padding: 4pt 5pt; }
-td { vertical-align: top; padding: 4pt 5pt; border-bottom: 0.5pt solid #ddd; }
-tr.mulai td { border-top: 1pt solid #888; }
-td.no { font-weight: 700; } td.rp { text-align: right; white-space: nowrap; font-weight: 600; } td.ruang { white-space: nowrap; font-weight: 600; }
-td.var, td.beli { white-space: nowrap; } tr { break-inside: avoid; }
-col.c-no { width: 3%; } col.c-produk { width: 17%; } col.c-var { width: 11%; } col.c-beli { width: 9%; } col.c-rp { width: 9%; } col.c-ruang { width: 15%; } td.var.putih { color: #0b5cad; font-weight: 600; }
-.d { color: #777; font-size: 8pt; } td div + div { margin-top: 1.5pt; }
-tr.total td { border-top: 1.5pt solid #1d1d1f; border-bottom: none; font-weight: 700; font-size: 10.5pt; }
-ul { margin: 10pt 0 0; padding-left: 14pt; } li { margin: 0 0 3pt; }
-.kaki { color: #888; font-size: 7.5pt; margin-top: 8pt; }
+  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(judul)}</title><style>
+${CSS}
 </style></head><body>
-<h1>Belanja lampu interior · Rumah Mbak Alfi</h1>
-<p class="sub">Downlight Philips dari toko resmi Philips Lighting Indonesia di Tokopedia. Kiri/kanan dilihat dari jalan (berdiri di depan rumah menghadap rumah), belakang = arah dapur; angka abu-abu = jarak tengah lampu ke tembok / batas ruang.</p>
+<h1>${esc(judul)} · Rumah Mbak Alfi</h1>
+<p class="sub">${warnaTxt ? warnaTxt + ' ' : ''}Downlight Philips dari toko resmi Philips Lighting Indonesia di Tokopedia. Kiri/kanan dilihat dari jalan (berdiri di depan rumah menghadap rumah), belakang = arah dapur; angka abu-abu = jarak tengah lampu ke tembok / batas ruang.</p>
 <div class="ringkas"><div><b>${h.n}</b> lampu</div><div><b>${h.belanja.length}</b> item di keranjang</div><div><b>${rp(h.harga)}</b> total</div><div>${nf(h.W)} W · ${nf(h.lm)} lm · memenuhi SNI 6197:2020</div></div>
 <table><colgroup><col class="c-no"><col class="c-produk"><col class="c-var"><col class="c-beli"><col class="c-rp"><col class="c-ruang"><col></colgroup><thead><tr><th>#</th><th>Produk</th><th>Varian</th><th>Beli</th><th style="text-align:right">Harga</th><th>Ruang</th><th>Titik &amp; posisi</th></tr></thead>
 <tbody>
 ${baris}<tr class="total"><td></td><td colspan="3">Total</td><td class="rp">${rp(h.harga)}</td><td colspan="2"></td></tr></tbody></table>
 <ul>${catatan.map((c) => `<li>${c}</li>`).join('')}</ul>
 <p class="kaki">Dibuat otomatis dari scripts/lampu-terang.mjs (rincian hitungan: docs/pilihan-lampu.md). Nomor titik L1-xx / L2-xx sama dengan denah listrik dan model 3D (tekan E). Tinggi plafon lt1 3,40 m, lt2 3,05 m.</p>
-</body></html>`;
-  const htmlPath = new URL('../docs/belanja-lampu.html', import.meta.url).pathname;
+${tambahan}</body></html>`;
+  const htmlPath = new URL(`../docs/${nama}.html`, import.meta.url).pathname;
   writeFileSync(htmlPath, html);
-  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (existsSync(chrome)) {
     const pdf = htmlPath.replace(/\.html$/, '.pdf');
     spawnSync(chrome, ['--headless=new', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, `--user-data-dir=/tmp/rumah-lampu-pdf-${process.pid}`, `file://${htmlPath}`], { stdio: 'ignore', timeout: 90000 });
     console.error(existsSync(pdf) ? `pdf ok ${pdf}` : `pdf gagal ${pdf}`);
   }
+  return h;
+}
+cetak('belanja-lampu', SNI, {
+  judul: 'Belanja lampu interior',
+  warnaTxt: '',
+  catatanAwal: [`Pilih varian <b>Semi Putih 4000K</b> (natural) untuk semua ruang dan <b>Putih 6500K</b> untuk toilet. Jangan pilih varian <b>Kuning 3000K</b>.`],
+});
+{
+  const warnaC = (t) => (peran(t) === 'toilet' ? 6500 : peran(t) === 'kamar' ? 4000 : t.lvl === 'lt1' ? 6500 : 4000);
+  const C = { id: 'c', titik: semua, pilih: (t) => {
+    const p = SNI.pilih(t)[0], K = warnaC(t);
+    if (!P[p].K.includes(K)) throw new Error(`${t.id}: ${P[p].nama} tidak ada varian ${VARIAN[K]}`);
+    return [p, K];
+  } };
+  const jml = (K) => semua.filter((t) => warnaC(t) === K).length;
+  const render = [['r-keluarga-lt1', 'Ruang keluarga lt1 (putih)'], ['dapur-lt1', 'Dapur lt1 (putih)'], ['tangga-dari-lt1', 'Dari r. keluarga lt1 ke tangga: ujung atas tangga sedikit kekuningan karena lampu void lt2 natural. Ini satu-satunya tempat dua warna terlihat bersamaan.'], ['selasar-lt2', 'Selasar lt2 (natural), void tangga di kiri']]
+    .filter(([f]) => existsSync(new URL(`../docs/render-opsi-c/${f}.jpg`, import.meta.url)));
+  const hA = H.sni;
+  const tambahan = `<div class="hal"><h2>Peta warna per titik (untuk pemasangan)</h2>
+<p class="sub">Kotak lampu Putih dan Semi Putih hampir sama. Sebelum diserahkan ke tukang, tulis ID titik di tiap kotak (spidol) sesuai peta ini.</p>
+<div class="legenda"><span><span class="sw" style="background:${WARNA_DENAH[6500].isi};border-color:${WARNA_DENAH[6500].garis}"></span><b>Putih 6500K</b> (varian Putih) · ${jml(6500)} titik</span><span><span class="sw" style="background:${WARNA_DENAH[4000].isi};border-color:${WARNA_DENAH[4000].garis}"></span><b>Natural 4000K</b> (varian Semi Putih) · ${jml(4000)} titik</span></div>
+<div class="denah">${denahSvg(C, 'lt1')}${denahSvg(C, 'lt2')}</div></div>
+${render.length ? `<div class="hal"><h2>Tampilan di simulator 3D (Opsi C, jam 20.00)</h2>
+<p class="sub">Simulator cahaya model 3D (tombol 💡, pilih Opsi C). Mata diasumsikan sudah menyesuaikan dengan lampu ruang tempat berdiri. Gambar perkiraan: warna cat, layar dan bahan asli bisa sedikit berbeda.</p>
+<div class="render">${render.map(([f, cap]) => `<figure><img src="render-opsi-c/${f}.jpg"><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div></div>` : ''}`;
+  const hC = cetak('belanja-lampu-opsi-c', C, {
+    judul: 'Belanja lampu interior · Opsi C',
+    warnaTxt: `<b>Opsi C:</b> kamar natural, toilet putih, sisa lantai 1 putih, sisa lantai 2 natural. Produk dan jumlah sama dengan rekomendasi (Opsi A), hanya varian warnanya; total ${rp(hitung(C).harga - hA.harga)} lebih mahal karena Meson D100 9W terbagi dua warna sehingga tidak semuanya bisa dibeli multipack.`,
+    catatanAwal: [
+      `Varian tiap titik: kolom <b>Varian</b> di atas dan peta warna di halaman berikut (${jml(6500)} Putih, ${jml(4000)} Semi Putih). Jangan pilih varian <b>Kuning 3000K</b>.`,
+      `Lampu void tangga <b>L2-05 dan L2-06 tetap Semi Putih</b> (ikut lantai 2). Kalau dibuat putih, keduanya bersebelahan dengan lampu selasar lt2 yang natural di plafon yang sama dan terlihat belang.`,
+    ],
+    tambahan,
+  });
+  console.error(`opsi C: ${rp(hC.harga)} (opsi A ${rp(hA.harga)}, selisih ${rp(hC.harga - hA.harga)})`);
 }
 console.log(md);
