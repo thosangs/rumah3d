@@ -2,7 +2,7 @@
   "cfg": {
     "wastePct": 7,
     "floorPcsPerBox": 3,
-    "wallPcsPerBox": 8,
+    "wallPcsPerBox": 5,
     "bathFloorMode": "80",
     "wallZones": {
       "bottomH": null,
@@ -3691,15 +3691,15 @@
       "pieces": 116,
       "area": 18.72,
       "withWaste": 125,
-      "boxes": 16,
-      "boxesNoWaste": 15
+      "boxes": 25,
+      "boxesNoWaste": 24
     },
     "atas": {
       "pieces": 262,
       "area": 37.98,
       "withWaste": 281,
-      "boxes": 36,
-      "boxesNoWaste": 33
+      "boxes": 57,
+      "boxesNoWaste": 53
     }
   },
   "total80": {
@@ -3745,12 +3745,12 @@
     "kmBawah": {
       "m2": 30,
       "pcs": 167,
-      "boxes": 21
+      "boxes": 34
     },
     "kmAtas": {
       "m2": 42,
       "pcs": 234,
-      "boxes": 30
+      "boxes": 47
     },
     "total80": {
       "m2": 179.5,
@@ -3760,7 +3760,7 @@
     "wall": {
       "m2": 72,
       "pcs": 401,
-      "boxes": 51
+      "boxes": 81
     }
   },
   "riil": {
@@ -5028,15 +5028,15 @@
         "pieces": 116,
         "area": 18.72,
         "withWaste": 125,
-        "boxes": 16,
-        "boxesNoWaste": 15
+        "boxes": 25,
+        "boxesNoWaste": 24
       },
       "atas": {
         "pieces": 262,
         "area": 37.98,
         "withWaste": 281,
-        "boxes": 36,
-        "boxesNoWaste": 33
+        "boxes": 57,
+        "boxesNoWaste": 53
       }
     }
   },
