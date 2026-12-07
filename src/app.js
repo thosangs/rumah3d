@@ -576,7 +576,7 @@ if (panel) {
   bindLightbox();
   $('s-apply').addEventListener('click', () => {
     cfg.floorPcsPerBox = +$('s-pcs').value || 2;
-    cfg.wallPcsPerBox = +$('s-wpcs').value || 5;
+    cfg.wallPcsPerBox = +$('s-wpcs').value || 8;
     cfg.wastePct = +$('s-waste').value || 0;
     cfg.bathFloorMode = $('s-bath').value;
     const [b, t] = $('s-zones').value.split('/');

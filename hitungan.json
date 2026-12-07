@@ -2,11 +2,11 @@
   "cfg": {
     "wastePct": 7,
     "floorPcsPerBox": 3,
-    "wallPcsPerBox": 5,
+    "wallPcsPerBox": 8,
     "bathFloorMode": "80",
     "wallZones": {
-      "bottomH": null,
-      "topH": null
+      "bottomH": 1.2,
+      "topH": 2
     },
     "plinthStrips": 8,
     "includeOptional": false,
@@ -3002,8 +3002,8 @@
       "name": "Toilet Lt.1",
       "zones": {
         "bottomH": 1.2,
-        "topH": 2.48,
-        "toSlab": true
+        "topH": 2,
+        "toSlab": false
       },
       "ceilH": 3.68,
       "walls": [
@@ -3024,493 +3024,32 @@
               ]
             },
             "atas": {
-              "full": 16,
-              "cuts": 14,
-              "cutTiles": 10,
-              "total": 26,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 8
-                },
-                {
-                  "ukuran": "8×30",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "8×20",
-                  "jumlah": 2
-                }
-              ]
-            }
-          },
-          "total": 38,
-          "slivers": 6,
-          "score": 47.9,
-          "wall": "Sisi dapur (y=7.0)",
-          "len": 1.6,
-          "area": 5.89,
-          "areaBawah": 1.92
-        },
-        {
-          "name": "simetris",
-          "ox": -0.07499999999999996,
-          "byZone": {
-            "bawah": {
-              "full": 2,
-              "cuts": 4,
-              "cutTiles": 3,
-              "total": 5,
-              "cutList": [
-                {
-                  "ukuran": "13×60",
-                  "jumlah": 2
-                },
-                {
-                  "ukuran": "23×60",
-                  "jumlah": 2
-                }
-              ]
-            },
-            "atas": {
-              "full": 8,
-              "cuts": 15,
-              "cutTiles": 11,
-              "total": 19,
-              "cutList": [
-                {
-                  "ukuran": "23×60",
-                  "jumlah": 6
-                },
-                {
-                  "ukuran": "8×30",
-                  "jumlah": 3
-                },
-                {
-                  "ukuran": "8×23",
-                  "jumlah": 2
-                },
-                {
-                  "ukuran": "13×60",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "23×50",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "30×50",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "30×60 (L)",
-                  "jumlah": 1
-                }
-              ]
-            }
-          },
-          "total": 24,
-          "slivers": 5,
-          "score": 32.45,
-          "wall": "Sisi koridor (x=4.75) — pintu",
-          "len": 1.35,
-          "area": 3.64,
-          "areaBawah": 0.78
-        },
-        {
-          "name": "simetris",
-          "ox": -0.09999999999999987,
-          "byZone": {
-            "bawah": {
-              "full": 8,
-              "cuts": 4,
-              "cutTiles": 4,
-              "total": 12,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 4
-                }
-              ]
-            },
-            "atas": {
-              "full": 16,
-              "cuts": 14,
-              "cutTiles": 10,
-              "total": 26,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 8
-                },
-                {
-                  "ukuran": "8×30",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "8×20",
-                  "jumlah": 2
-                }
-              ]
-            }
-          },
-          "total": 38,
-          "slivers": 6,
-          "score": 47.9,
-          "wall": "Sisi KT1 (y=8.5)",
-          "len": 1.6,
-          "area": 5.89,
-          "areaBawah": 1.92
-        },
-        {
-          "name": "simetris",
-          "ox": -0.07499999999999996,
-          "byZone": {
-            "bawah": {
-              "full": 6,
-              "cuts": 4,
-              "cutTiles": 4,
-              "total": 10,
-              "cutList": [
-                {
-                  "ukuran": "23×60",
-                  "jumlah": 4
-                }
-              ]
-            },
-            "atas": {
-              "full": 6,
-              "cuts": 19,
-              "cutTiles": 15,
+              "full": 12,
+              "cuts": 12,
+              "cutTiles": 9,
               "total": 21,
               "cutList": [
                 {
-                  "ukuran": "23×60",
-                  "jumlah": 8
-                },
-                {
-                  "ukuran": "30×60 (L)",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "8×30",
-                  "jumlah": 3
-                },
-                {
-                  "ukuran": "8×23",
-                  "jumlah": 2
-                },
-                {
-                  "ukuran": "30×38",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "30×42",
-                  "jumlah": 1
-                }
-              ]
-            }
-          },
-          "total": 31,
-          "slivers": 5,
-          "score": 39.65,
-          "wall": "Sisi luar (x=3.0) — jendela",
-          "len": 1.35,
-          "area": 4.73,
-          "areaBawah": 1.62
-        }
-      ],
-      "bawah": {
-        "full": 24,
-        "cuts": 16,
-        "cutTiles": 15,
-        "total": 39
-      },
-      "atas": {
-        "full": 46,
-        "cuts": 62,
-        "cutTiles": 46,
-        "total": 92
-      },
-      "areaBawah": 6.24,
-      "areaAtas": 13.91,
-      "perimeter": 5.9
-    },
-    {
-      "id": "km-lt2a",
-      "name": "Toilet Lt.2 kiri",
-      "zones": {
-        "bottomH": 1.2,
-        "topH": 2.15,
-        "toSlab": true
-      },
-      "ceilH": 3.35,
-      "walls": [
-        {
-          "name": "simetris",
-          "ox": -0.09999999999999987,
-          "byZone": {
-            "bawah": {
-              "full": 8,
-              "cuts": 4,
-              "cutTiles": 4,
-              "total": 12,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 4
-                }
-              ]
-            },
-            "atas": {
-              "full": 12,
-              "cuts": 12,
-              "cutTiles": 12,
-              "total": 24,
-              "cutList": [
-                {
                   "ukuran": "20×60",
                   "jumlah": 6
                 },
                 {
-                  "ukuran": "30×35",
+                  "ukuran": "20×30",
                   "jumlah": 4
                 },
                 {
-                  "ukuran": "20×35",
+                  "ukuran": "20×20",
                   "jumlah": 2
                 }
               ]
             }
           },
-          "total": 36,
+          "total": 33,
           "slivers": 0,
-          "score": 36.8,
-          "wall": "Sisi KT2 (y=7.0)",
+          "score": 33.8,
+          "wall": "Sisi dapur (y=7.0)",
           "len": 1.6,
-          "area": 5.36,
-          "areaBawah": 1.92
-        },
-        {
-          "name": "dari kiri",
-          "ox": 0,
-          "byZone": {
-            "bawah": {
-              "full": 8,
-              "cuts": 2,
-              "cutTiles": 2,
-              "total": 10,
-              "cutList": [
-                {
-                  "ukuran": "15×60",
-                  "jumlah": 2
-                }
-              ]
-            },
-            "atas": {
-              "full": 12,
-              "cuts": 8,
-              "cutTiles": 8,
-              "total": 20,
-              "cutList": [
-                {
-                  "ukuran": "30×35",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "15×60",
-                  "jumlah": 3
-                },
-                {
-                  "ukuran": "15×35",
-                  "jumlah": 1
-                }
-              ]
-            }
-          },
-          "total": 30,
-          "slivers": 0,
-          "score": 30.5,
-          "wall": "Sisi toilet kanan (x=4.75)",
-          "len": 1.35,
-          "area": 4.52,
-          "areaBawah": 1.62
-        },
-        {
-          "name": "dari kiri",
-          "ox": 0,
-          "byZone": {
-            "bawah": {
-              "full": 6,
-              "cuts": 0,
-              "cutTiles": 0,
-              "total": 6,
-              "cutList": []
-            },
-            "atas": {
-              "full": 11,
-              "cuts": 10,
-              "cutTiles": 9,
-              "total": 20,
-              "cutList": [
-                {
-                  "ukuran": "30×35",
-                  "jumlah": 5
-                },
-                {
-                  "ukuran": "30×45",
-                  "jumlah": 2
-                },
-                {
-                  "ukuran": "10×45",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "10×60",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "10×35",
-                  "jumlah": 1
-                }
-              ]
-            }
-          },
-          "total": 26,
-          "slivers": 3,
-          "score": 31,
-          "wall": "Sisi KT Utama (y=8.5) — pintu",
-          "len": 1.6,
-          "area": 3.99,
-          "areaBawah": 1.08
-        },
-        {
-          "name": "simetris",
-          "ox": -0.07499999999999996,
-          "byZone": {
-            "bawah": {
-              "full": 6,
-              "cuts": 4,
-              "cutTiles": 4,
-              "total": 10,
-              "cutList": [
-                {
-                  "ukuran": "23×60",
-                  "jumlah": 4
-                }
-              ]
-            },
-            "atas": {
-              "full": 3,
-              "cuts": 17,
-              "cutTiles": 17,
-              "total": 20,
-              "cutList": [
-                {
-                  "ukuran": "23×60",
-                  "jumlah": 6
-                },
-                {
-                  "ukuran": "30×60 (L)",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "30×35",
-                  "jumlah": 3
-                },
-                {
-                  "ukuran": "23×35",
-                  "jumlah": 2
-                },
-                {
-                  "ukuran": "30×38",
-                  "jumlah": 1
-                },
-                {
-                  "ukuran": "30×42",
-                  "jumlah": 1
-                }
-              ]
-            }
-          },
-          "total": 30,
-          "slivers": 0,
-          "score": 31.05,
-          "wall": "Sisi luar (x=3.0) — jendela",
-          "len": 1.35,
-          "area": 4.28,
-          "areaBawah": 1.62
-        }
-      ],
-      "bawah": {
-        "full": 28,
-        "cuts": 10,
-        "cutTiles": 10,
-        "total": 38
-      },
-      "atas": {
-        "full": 38,
-        "cuts": 47,
-        "cutTiles": 46,
-        "total": 84
-      },
-      "areaBawah": 6.24,
-      "areaAtas": 11.91,
-      "perimeter": 5.9
-    },
-    {
-      "id": "km-lt2b",
-      "name": "Toilet Lt.2 kanan",
-      "zones": {
-        "bottomH": 1.2,
-        "topH": 2.15,
-        "toSlab": true
-      },
-      "ceilH": 3.35,
-      "walls": [
-        {
-          "name": "simetris",
-          "ox": -0.09999999999999987,
-          "byZone": {
-            "bawah": {
-              "full": 8,
-              "cuts": 4,
-              "cutTiles": 4,
-              "total": 12,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 4
-                }
-              ]
-            },
-            "atas": {
-              "full": 12,
-              "cuts": 12,
-              "cutTiles": 12,
-              "total": 24,
-              "cutList": [
-                {
-                  "ukuran": "20×60",
-                  "jumlah": 6
-                },
-                {
-                  "ukuran": "30×35",
-                  "jumlah": 4
-                },
-                {
-                  "ukuran": "20×35",
-                  "jumlah": 2
-                }
-              ]
-            }
-          },
-          "total": 36,
-          "slivers": 0,
-          "score": 36.8,
-          "wall": "Sisi KT2 (y=7.0)",
-          "len": 1.6,
-          "area": 5.36,
+          "area": 5.12,
           "areaBawah": 1.92
         },
         {
@@ -3536,19 +3075,19 @@
             "atas": {
               "full": 5,
               "cuts": 13,
-              "cutTiles": 13,
-              "total": 18,
+              "cutTiles": 11,
+              "total": 16,
               "cutList": [
                 {
                   "ukuran": "23×60",
                   "jumlah": 4
                 },
                 {
-                  "ukuran": "30×35",
+                  "ukuran": "20×30",
                   "jumlah": 3
                 },
                 {
-                  "ukuran": "23×35",
+                  "ukuran": "20×23",
                   "jumlah": 2
                 },
                 {
@@ -3556,11 +3095,11 @@
                   "jumlah": 1
                 },
                 {
-                  "ukuran": "23×45",
+                  "ukuran": "23×50",
                   "jumlah": 1
                 },
                 {
-                  "ukuran": "30×45",
+                  "ukuran": "30×50",
                   "jumlah": 1
                 },
                 {
@@ -3570,12 +3109,12 @@
               ]
             }
           },
-          "total": 23,
+          "total": 21,
           "slivers": 0,
-          "score": 23.85,
-          "wall": "Sisi selasar (x=6.5) — pintu",
+          "score": 21.85,
+          "wall": "Sisi koridor (x=4.75) — pintu",
           "len": 1.35,
-          "area": 3.16,
+          "area": 2.99,
           "areaBawah": 0.78
         },
         {
@@ -3597,30 +3136,159 @@
             "atas": {
               "full": 12,
               "cuts": 12,
-              "cutTiles": 12,
-              "total": 24,
+              "cutTiles": 9,
+              "total": 21,
               "cutList": [
                 {
                   "ukuran": "20×60",
                   "jumlah": 6
                 },
                 {
-                  "ukuran": "30×35",
+                  "ukuran": "20×30",
                   "jumlah": 4
                 },
                 {
-                  "ukuran": "20×35",
+                  "ukuran": "20×20",
                   "jumlah": 2
                 }
               ]
             }
           },
-          "total": 36,
+          "total": 33,
           "slivers": 0,
-          "score": 36.8,
-          "wall": "Sisi KT Utama (y=8.5)",
+          "score": 33.8,
+          "wall": "Sisi KT1 (y=8.5)",
           "len": 1.6,
-          "area": 5.36,
+          "area": 5.12,
+          "areaBawah": 1.92
+        },
+        {
+          "name": "simetris",
+          "ox": -0.07499999999999996,
+          "byZone": {
+            "bawah": {
+              "full": 6,
+              "cuts": 4,
+              "cutTiles": 4,
+              "total": 10,
+              "cutList": [
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 4
+                }
+              ]
+            },
+            "atas": {
+              "full": 3,
+              "cuts": 17,
+              "cutTiles": 14,
+              "total": 17,
+              "cutList": [
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 6
+                },
+                {
+                  "ukuran": "30×60 (L)",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 3
+                },
+                {
+                  "ukuran": "20×23",
+                  "jumlah": 2
+                },
+                {
+                  "ukuran": "30×38",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "30×42",
+                  "jumlah": 1
+                }
+              ]
+            }
+          },
+          "total": 27,
+          "slivers": 0,
+          "score": 28.05,
+          "wall": "Sisi luar (x=3.0) — jendela",
+          "len": 1.35,
+          "area": 4.08,
+          "areaBawah": 1.62
+        }
+      ],
+      "bawah": {
+        "full": 24,
+        "cuts": 16,
+        "cutTiles": 15,
+        "total": 39
+      },
+      "atas": {
+        "full": 32,
+        "cuts": 54,
+        "cutTiles": 43,
+        "total": 75
+      },
+      "areaBawah": 6.24,
+      "areaAtas": 11.07,
+      "perimeter": 5.9
+    },
+    {
+      "id": "km-lt2a",
+      "name": "Toilet Lt.2 kiri",
+      "zones": {
+        "bottomH": 1.2,
+        "topH": 2,
+        "toSlab": false
+      },
+      "ceilH": 3.35,
+      "walls": [
+        {
+          "name": "simetris",
+          "ox": -0.09999999999999987,
+          "byZone": {
+            "bawah": {
+              "full": 8,
+              "cuts": 4,
+              "cutTiles": 4,
+              "total": 12,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 4
+                }
+              ]
+            },
+            "atas": {
+              "full": 12,
+              "cuts": 12,
+              "cutTiles": 9,
+              "total": 21,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 6
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×20",
+                  "jumlah": 2
+                }
+              ]
+            }
+          },
+          "total": 33,
+          "slivers": 0,
+          "score": 33.8,
+          "wall": "Sisi KT2 (y=7.0)",
+          "len": 1.6,
+          "area": 5.12,
           "areaBawah": 1.92
         },
         {
@@ -3642,11 +3310,11 @@
             "atas": {
               "full": 12,
               "cuts": 8,
-              "cutTiles": 8,
-              "total": 20,
+              "cutTiles": 6,
+              "total": 18,
               "cutList": [
                 {
-                  "ukuran": "30×35",
+                  "ukuran": "20×30",
                   "jumlah": 4
                 },
                 {
@@ -3654,18 +3322,350 @@
                   "jumlah": 3
                 },
                 {
-                  "ukuran": "15×35",
+                  "ukuran": "15×20",
                   "jumlah": 1
                 }
               ]
             }
           },
-          "total": 30,
+          "total": 28,
           "slivers": 0,
-          "score": 30.5,
+          "score": 28.5,
+          "wall": "Sisi toilet kanan (x=4.75)",
+          "len": 1.35,
+          "area": 4.32,
+          "areaBawah": 1.62
+        },
+        {
+          "name": "dari kiri",
+          "ox": 0,
+          "byZone": {
+            "bawah": {
+              "full": 6,
+              "cuts": 0,
+              "cutTiles": 0,
+              "total": 6,
+              "cutList": []
+            },
+            "atas": {
+              "full": 11,
+              "cuts": 10,
+              "cutTiles": 6,
+              "total": 17,
+              "cutList": [
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 5
+                },
+                {
+                  "ukuran": "30×45",
+                  "jumlah": 2
+                },
+                {
+                  "ukuran": "10×45",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "10×60",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "10×20",
+                  "jumlah": 1
+                }
+              ]
+            }
+          },
+          "total": 23,
+          "slivers": 3,
+          "score": 28,
+          "wall": "Sisi KT Utama (y=8.5) — pintu",
+          "len": 1.6,
+          "area": 3.76,
+          "areaBawah": 1.08
+        },
+        {
+          "name": "simetris",
+          "ox": -0.07499999999999996,
+          "byZone": {
+            "bawah": {
+              "full": 6,
+              "cuts": 4,
+              "cutTiles": 4,
+              "total": 10,
+              "cutList": [
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 4
+                }
+              ]
+            },
+            "atas": {
+              "full": 3,
+              "cuts": 17,
+              "cutTiles": 14,
+              "total": 17,
+              "cutList": [
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 6
+                },
+                {
+                  "ukuran": "30×60 (L)",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 3
+                },
+                {
+                  "ukuran": "20×23",
+                  "jumlah": 2
+                },
+                {
+                  "ukuran": "30×38",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "30×42",
+                  "jumlah": 1
+                }
+              ]
+            }
+          },
+          "total": 27,
+          "slivers": 0,
+          "score": 28.05,
+          "wall": "Sisi luar (x=3.0) — jendela",
+          "len": 1.35,
+          "area": 4.08,
+          "areaBawah": 1.62
+        }
+      ],
+      "bawah": {
+        "full": 28,
+        "cuts": 10,
+        "cutTiles": 10,
+        "total": 38
+      },
+      "atas": {
+        "full": 38,
+        "cuts": 47,
+        "cutTiles": 35,
+        "total": 73
+      },
+      "areaBawah": 6.24,
+      "areaAtas": 11.04,
+      "perimeter": 5.9
+    },
+    {
+      "id": "km-lt2b",
+      "name": "Toilet Lt.2 kanan",
+      "zones": {
+        "bottomH": 1.2,
+        "topH": 2,
+        "toSlab": false
+      },
+      "ceilH": 3.35,
+      "walls": [
+        {
+          "name": "simetris",
+          "ox": -0.09999999999999987,
+          "byZone": {
+            "bawah": {
+              "full": 8,
+              "cuts": 4,
+              "cutTiles": 4,
+              "total": 12,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 4
+                }
+              ]
+            },
+            "atas": {
+              "full": 12,
+              "cuts": 12,
+              "cutTiles": 9,
+              "total": 21,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 6
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×20",
+                  "jumlah": 2
+                }
+              ]
+            }
+          },
+          "total": 33,
+          "slivers": 0,
+          "score": 33.8,
+          "wall": "Sisi KT2 (y=7.0)",
+          "len": 1.6,
+          "area": 5.12,
+          "areaBawah": 1.92
+        },
+        {
+          "name": "simetris",
+          "ox": -0.07499999999999996,
+          "byZone": {
+            "bawah": {
+              "full": 2,
+              "cuts": 4,
+              "cutTiles": 3,
+              "total": 5,
+              "cutList": [
+                {
+                  "ukuran": "13×60",
+                  "jumlah": 2
+                },
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 2
+                }
+              ]
+            },
+            "atas": {
+              "full": 5,
+              "cuts": 13,
+              "cutTiles": 11,
+              "total": 16,
+              "cutList": [
+                {
+                  "ukuran": "23×60",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 3
+                },
+                {
+                  "ukuran": "20×23",
+                  "jumlah": 2
+                },
+                {
+                  "ukuran": "13×60",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "23×45",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "30×45",
+                  "jumlah": 1
+                },
+                {
+                  "ukuran": "30×60 (L)",
+                  "jumlah": 1
+                }
+              ]
+            }
+          },
+          "total": 21,
+          "slivers": 0,
+          "score": 21.85,
+          "wall": "Sisi selasar (x=6.5) — pintu",
+          "len": 1.35,
+          "area": 2.96,
+          "areaBawah": 0.78
+        },
+        {
+          "name": "simetris",
+          "ox": -0.09999999999999987,
+          "byZone": {
+            "bawah": {
+              "full": 8,
+              "cuts": 4,
+              "cutTiles": 4,
+              "total": 12,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 4
+                }
+              ]
+            },
+            "atas": {
+              "full": 12,
+              "cuts": 12,
+              "cutTiles": 9,
+              "total": 21,
+              "cutList": [
+                {
+                  "ukuran": "20×60",
+                  "jumlah": 6
+                },
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "20×20",
+                  "jumlah": 2
+                }
+              ]
+            }
+          },
+          "total": 33,
+          "slivers": 0,
+          "score": 33.8,
+          "wall": "Sisi KT Utama (y=8.5)",
+          "len": 1.6,
+          "area": 5.12,
+          "areaBawah": 1.92
+        },
+        {
+          "name": "dari kiri",
+          "ox": 0,
+          "byZone": {
+            "bawah": {
+              "full": 8,
+              "cuts": 2,
+              "cutTiles": 2,
+              "total": 10,
+              "cutList": [
+                {
+                  "ukuran": "15×60",
+                  "jumlah": 2
+                }
+              ]
+            },
+            "atas": {
+              "full": 12,
+              "cuts": 8,
+              "cutTiles": 6,
+              "total": 18,
+              "cutList": [
+                {
+                  "ukuran": "20×30",
+                  "jumlah": 4
+                },
+                {
+                  "ukuran": "15×60",
+                  "jumlah": 3
+                },
+                {
+                  "ukuran": "15×20",
+                  "jumlah": 1
+                }
+              ]
+            }
+          },
+          "total": 28,
+          "slivers": 0,
+          "score": 28.5,
           "wall": "Sisi toilet kiri (x=4.75)",
           "len": 1.35,
-          "area": 4.52,
+          "area": 4.32,
           "areaBawah": 1.62
         }
       ],
@@ -3678,11 +3678,11 @@
       "atas": {
         "full": 41,
         "cuts": 45,
-        "cutTiles": 45,
-        "total": 86
+        "cutTiles": 35,
+        "total": 76
       },
       "areaBawah": 6.24,
-      "areaAtas": 12.16,
+      "areaAtas": 11.28,
       "perimeter": 5.9
     }
   ],
@@ -3691,15 +3691,15 @@
       "pieces": 116,
       "area": 18.72,
       "withWaste": 125,
-      "boxes": 25,
-      "boxesNoWaste": 24
+      "boxes": 16,
+      "boxesNoWaste": 15
     },
     "atas": {
-      "pieces": 262,
-      "area": 37.98,
-      "withWaste": 281,
-      "boxes": 57,
-      "boxesNoWaste": 53
+      "pieces": 224,
+      "area": 33.39,
+      "withWaste": 240,
+      "boxes": 30,
+      "boxesNoWaste": 28
     }
   },
   "total80": {
@@ -3745,12 +3745,12 @@
     "kmBawah": {
       "m2": 30,
       "pcs": 167,
-      "boxes": 34
+      "boxes": 21
     },
     "kmAtas": {
       "m2": 42,
       "pcs": 234,
-      "boxes": 47
+      "boxes": 30
     },
     "total80": {
       "m2": 179.5,
@@ -3760,7 +3760,7 @@
     "wall": {
       "m2": 72,
       "pcs": 401,
-      "boxes": 81
+      "boxes": 51
     }
   },
   "riil": {
@@ -5028,15 +5028,15 @@
         "pieces": 116,
         "area": 18.72,
         "withWaste": 125,
-        "boxes": 25,
-        "boxesNoWaste": 24
+        "boxes": 16,
+        "boxesNoWaste": 15
       },
       "atas": {
-        "pieces": 262,
-        "area": 37.98,
-        "withWaste": 281,
-        "boxes": 57,
-        "boxesNoWaste": 53
+        "pieces": 224,
+        "area": 33.39,
+        "withWaste": 240,
+        "boxes": 30,
+        "boxesNoWaste": 28
       }
     }
   },
