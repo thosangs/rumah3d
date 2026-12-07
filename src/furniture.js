@@ -34,7 +34,9 @@ export const FM = {
   led: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc772, emissiveIntensity: 2.2, roughness: 1 }),
   downlight: new THREE.MeshStandardMaterial({ color: 0xfff4e0, emissive: 0xfff0d0, emissiveIntensity: 4, roughness: 1 }),
   cabWhite: std(0xe9e9e6, { roughness: 0.35 }), // pintu kabinet bawah putih satin (render hal. 29–31)
-  marbleDark: std(0x2b2e32, { roughness: 0.45 }), // top & backsplash marmer hitam (render); tidak terlalu mengilap supaya tidak memantulkan langit
+  marbleDark: std(0x2b2e32, { roughness: 0.45 }), // top (& dulu backsplash) marmer hitam (render); tidak terlalu mengilap supaya tidak memantulkan langit
+  tileWhite: std(0xf4f4f1, { roughness: 0.12 }), // keramik dinding putih glossy (Roman Vinson Bianco 30×60)
+  grout: std(0xc9c9c4, { roughness: 0.9 }), // nat abu muda 2 mm
   steel: std(0xb9bcc0, { roughness: 0.35, metalness: 0.9 }),
   glassBlack: std(0x0e0f11, { roughness: 0.15, metalness: 0.2 }),
   ledWarm: new THREE.MeshStandardMaterial({ color: 0xffe9c8, emissive: 0xffd9a0, emissiveIntensity: 2.5, roughness: 1 }),
@@ -223,10 +225,57 @@ export function buildFurniture(stairHeightAt) {
   return { lt1, lt2 };
 }
 
+/** Backsplash keramik putih 30×60 (sisa Vinson Bianco), nat 2 mm abu muda. Mulai dari top meja (0.76) sampai masuk ±16 cm ke
+ *  belakang kabinet atas (1.66, kabinet mulai 1.50) supaya tidak ada potongan mendatar yang kelihatan; di zona hood
+ *  (z 4.55–5.25, kabinet atas pendek mulai 1.95) naik sampai 1.96. Keping disusun dari sudut dalam L, potongan di ujung.
+ *  pola: lurus = rebah 60×30 sambungan segaris; bata = rebah, baris selang-seling geser 30 cm; berdiri = tegak 30×60. */
+function backsplashKeramik(g, pola, WIN) {
+  const Y0 = 0.76, NAT = 0.002, T = 0.008, berdiri = pola === 'berdiri';
+  const tw = berdiri ? 0.3 : 0.6, th = berdiri ? 0.6 : 0.3;
+  const minus = (r, h) => { // persegi r dikurangi lubang h → potongan persegi
+    if (h.u2 <= r.u1 || h.u1 >= r.u2 || h.y2 <= r.y1 || h.y1 >= r.y2) return [r];
+    const out = [], a = Math.max(r.u1, h.u1), b = Math.min(r.u2, h.u2);
+    if (h.u1 > r.u1) out.push({ ...r, u2: h.u1 });
+    if (h.u2 < r.u2) out.push({ ...r, u1: h.u2 });
+    if (h.y1 > r.y1) out.push({ u1: a, u2: b, y1: r.y1, y2: h.y1 });
+    if (h.y2 < r.y2) out.push({ u1: a, u2: b, y1: h.y2, y2: r.y2 });
+    return out;
+  };
+  const put = (w, r, mat, depth, off) => {
+    const du = r.u2 - r.u1, dy = r.y2 - r.y1;
+    if (du < 0.003 || dy < 0.003) return;
+    if (w.axis === 'z') g.add(B(depth, dy, du, mat, w.face + off, (r.y1 + r.y2) / 2, (r.u1 + r.u2) / 2));
+    else g.add(B(du, dy, depth, mat, (r.u1 + r.u2) / 2, (r.y1 + r.y2) / 2, w.face + off));
+  };
+  const walls = [
+    { axis: 'x', face: 3.568, start: 3.065, segs: [[3.065, 5.44, 1.66]], holes: [] }, // tembok belakang, dari sudut dalam ke kulkas
+    { axis: 'z', face: 3.065, start: 3.577, segs: [[3.577, 4.55, 1.66], [4.55, 5.25, 1.96], [5.25, 6.94, 1.66]], // tembok kiri
+      holes: [{ u1: WIN.z1, u2: WIN.z2, y1: WIN.y1, y2: WIN.y2 }] },
+  ];
+  for (const w of walls) {
+    for (const [s1, s2, top] of w.segs) {
+      let bg = [{ u1: s1, u2: s2, y1: Y0, y2: top }]; // nat = latar di belakang keping, 4 mm lebih dalam dari muka keping
+      for (const h of w.holes) bg = bg.flatMap((r) => minus(r, h));
+      for (const r of bg) put(w, r, FM.grout, 0.005, 0.0025);
+      for (let j = 0; Y0 + j * th < top - 1e-6; j++) {
+        const y1 = Y0 + j * th, shift = pola === 'bata' && j % 2 ? tw / 2 : 0;
+        for (let i = -1; w.start + i * tw + shift < s2; i++) {
+          const u1 = w.start + i * tw + shift;
+          let parts = [{ u1: Math.max(u1 + NAT / 2, s1), u2: Math.min(u1 + tw - NAT / 2, s2), y1: y1 + NAT / 2, y2: Math.min(y1 + th - NAT / 2, top) }];
+          if (parts[0].u2 <= parts[0].u1) continue;
+          for (const h of w.holes) parts = parts.flatMap((r) => minus(r, h));
+          for (const r of parts) put(w, r, FM.tileWhite, T, T / 2 + 0.001);
+        }
+      }
+    }
+  }
+}
+
 /** Kitchen set lengkap (menggantikan kotak kitchen set model SKP yang disembunyikan bersama lapisan furnitur, lihat app.js).
  *  Geometri: muka tembok kiri x 3.065, tembok belakang z 3.571; jendela dapur di tembok kiri (raycast SKP): kaca z 5.65–6.60,
  *  y 0.85–1.20 → kusen ±z 5.60–6.65, y 0.80–1.25 (jendela rendah & lebar tepat di atas meja seperti render hal. 29–30).
- *  Gaya render: kabinet bawah putih tanpa handle (alur hitam), kabinet atas walnut, top & backsplash marmer hitam, LED di bawah
+ *  Gaya render: kabinet bawah putih tanpa handle (alur hitam), kabinet atas walnut, top marmer hitam, backsplash keramik putih
+ *  30×60 (?bs=marmer = marmer hitam seperti render asli), LED di bawah
  *  kabinet atas, kompor tanam + oven di tembok kiri (z 4.6–5.2), hood di atasnya, microwave di kabinet atas belakang. */
 export function kitchenSet() {
   const g = new THREE.Group(); g.name = 'kitchen-set';
@@ -240,12 +289,18 @@ export function kitchenSet() {
   // --- top marmer hitam 2 cm, overhang 2 cm ---
   g.add(B(0.605, 0.02, 3.34, FM.marbleDark, 3.3775, TOP - 0.01, 5.25));
   g.add(B(1.80, 0.02, 0.605, FM.marbleDark, 4.56, TOP - 0.01, 3.8775));
-  // --- backsplash marmer 0.76–1.50, jendela dibiarkan terbuka ---
-  g.add(B(0.012, 0.74, WIN.z1 - 3.58, FM.marbleDark, 3.071, 0.76 + 0.37, (3.58 + WIN.z1) / 2)); // kiri sebelum jendela
-  g.add(B(0.012, 1.50 - WIN.y2, WIN.z2 - WIN.z1, FM.marbleDark, 3.071, (WIN.y2 + 1.50) / 2, (WIN.z1 + WIN.z2) / 2)); // di atas jendela
-  g.add(B(0.012, WIN.y1 - 0.76, WIN.z2 - WIN.z1, FM.marbleDark, 3.071, (0.76 + WIN.y1) / 2, (WIN.z1 + WIN.z2) / 2)); // strip bawah jendela 4 cm
-  g.add(B(0.012, 0.74, 6.94 - WIN.z2, FM.marbleDark, 3.071, 0.76 + 0.37, (WIN.z2 + 6.94) / 2)); // kiri setelah jendela
-  g.add(B(2.36, 0.74, 0.012, FM.marbleDark, 4.26, 0.76 + 0.37, 3.571)); // belakang x 3.08–5.44
+  // --- backsplash: ?bs=lurus (default) | bata | berdiri | marmer ---
+  const bs = (globalThis.location && new URLSearchParams(location.search).get('bs')) || 'lurus';
+  if (bs === 'marmer') {
+    // marmer hitam 0.76–1.50 sesuai render, jendela dibiarkan terbuka
+    g.add(B(0.012, 0.74, WIN.z1 - 3.58, FM.marbleDark, 3.071, 0.76 + 0.37, (3.58 + WIN.z1) / 2)); // kiri sebelum jendela
+    g.add(B(0.012, 1.50 - WIN.y2, WIN.z2 - WIN.z1, FM.marbleDark, 3.071, (WIN.y2 + 1.50) / 2, (WIN.z1 + WIN.z2) / 2)); // di atas jendela
+    g.add(B(0.012, WIN.y1 - 0.76, WIN.z2 - WIN.z1, FM.marbleDark, 3.071, (0.76 + WIN.y1) / 2, (WIN.z1 + WIN.z2) / 2)); // strip bawah jendela 4 cm
+    g.add(B(0.012, 0.74, 6.94 - WIN.z2, FM.marbleDark, 3.071, 0.76 + 0.37, (WIN.z2 + 6.94) / 2)); // kiri setelah jendela
+    g.add(B(2.36, 0.74, 0.012, FM.marbleDark, 4.26, 0.76 + 0.37, 3.571)); // belakang x 3.08–5.44
+  } else {
+    backsplashKeramik(g, bs, WIN);
+  }
   // --- pintu kabinet bawah putih (menonjol 1.8 cm), alur handle hitam di atas pintu ---
   const doorsAlong = (axis, from, to, face, skip = []) => {
     const n = Math.max(1, Math.round((to - from) / 0.6)), w = (to - from) / n;

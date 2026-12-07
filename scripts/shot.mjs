@@ -13,6 +13,7 @@ const [w, h] = (args.size || '1400x800').split('x').map(Number);
 const q = new URLSearchParams({ shot: '1', cam: args.cam || '8.3,1.65,8.6', look: args.look || '8.3,1.4,12' });
 if (args.cut) q.set('cut', args.cut);
 if (args.fov) q.set('fov', args.fov);
+if (args.bs) q.set('bs', args.bs); // backsplash dapur: lurus | bata | berdiri | marmer
 if (args.nofur) q.set('nofur', '1');
 if (args.noelek) q.set('noelek', '1');
 const url = `${base}/?${q.toString()}` + (args.cahaya ? `#cahaya=${Buffer.from(args.cahaya).toString('base64')}` : '');
