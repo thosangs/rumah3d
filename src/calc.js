@@ -4,7 +4,7 @@ import { layoutFloor, layoutBathroom, plinth, boxes, withWaste, regionArea } fro
 export const DEFAULT_CONFIG = {
   wastePct: 7, // cadangan pecah/cacat/warna (rekomendasi 5–10%)
   floorPcsPerBox: 3, // granit 80×80: 3 keping/dus (1,92 m²)
-  wallPcsPerBox: 5, // granit 30×60 Roman (Vinson Bianco W63106R): 5 keping/dus (0,90 m²) — cek Mitra10/Tokopedia 07-12-2026
+  wallPcsPerBox: 5, // granit 30×60 Roman Detincelle & Vinson Bianco: 5 keping/dus (0,90 m²), dikonfirmasi label dus 07-12-2026
   bathFloorMode: '80', // '80' pakai granit 80×80 (sesuai permintaan) | '40' keramik 40×40 kasar
   wallZones: { bottomH: null, topH: null }, // bottomH null = tinggi teraso beda tiap KM (terasoH di data.js, kini 120 semua), angka = sama semua; topH null = putih sampai dak (ceilH tiap KM), angka = tinggi zona putih (plafon)
   plinthStrips: 8,
